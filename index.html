@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Text style lab</title>
+<meta name="claude:search" content="A browser-only tool where a video creator loads their own 9:16 video, picks their video category and mixes the approved fonts for that category with text styles (outline, reverse outline, background, reverse background, shadow) and colors pulled from the video. Text always stays inside the safe zone, and the page lists the settings to rebuild it in DaVinci Resolve or Premiere Pro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Inter:wght@400;600&family=Montserrat:wght@500;800&family=Poppins:wght@400;600&family=Anton&family=Archivo+Black&family=Bebas+Neue&family=Playfair+Display:ital,wght@0,600;1,500&family=DM+Serif+Display:ital@0;1&family=EB+Garamond:ital@0;1&family=Special+Elite&family=DM+Mono:wght@500&family=Fredoka:wght@600;700&family=Luckiest+Guy&family=Caveat:wght@600&family=Permanent+Marker&family=Great+Vibes&family=Albert+Sans:wght@700&family=Chivo:wght@700&family=Amiri:wght@700&family=Oswald:wght@600&family=Courier+Prime:wght@700&family=Aboreto&family=Alumni+Sans:wght@900&family=Bowlby+One&family=Asset&family=Abril+Fatface&family=Barlow+Condensed:wght@700&family=Poiret+One&family=Akronim&family=Bungee&family=Bangers&family=Creepster&family=Barrio&family=Bigshot+One&family=Chela+One&family=Cherry+Bomb+One&family=Yellowtail&family=Petit+Formal+Script&family=Aguafina+Script&family=Dr+Sugiyama&family=Engagement&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1e9,#141414);--card:light-dark(#ffffff,#1f1f1d);--ink:light-dark(#141414,#f3f1e9);--muted:light-dark(#5c5a52,#b9b6aa);--line:light-dark(#e2dfd3,#34332f);--lime:#d3fb52;--soft:light-dark(#ecE9dd,#2a2926);--ok:light-dark(#eef7c9,#2a3313);--okInk:light-dark(#3b4a07,#e3f7a4);--warn:light-dark(#fdeceb,#3a1f22);--warnInk:light-dark(#8a1f2c,#ffb3bc);--info:light-dark(#e3f0fb,#1c2a36);--shadow:light-dark(#141414,#000)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1160px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+h1{font-size:clamp(30px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+.lead{font-size:17px;margin:0 0 22px;max-width:64ch;color:var(--muted)}
+.grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}
+.stage{display:flex;flex-direction:column;align-items:center;gap:12px;position:sticky;top:16px}
+.phone{position:relative;height:600px;aspect-ratio:9/16;background:#0d0d0d;overflow:hidden;border:2px solid var(--shadow);box-shadow:5px 5px 0 var(--shadow);touch-action:none}
+.phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.sample{position:absolute;inset:0;background:radial-gradient(120% 70% at 30% 25%,#f2c58a 0,#c9794c 35%,#5b3a2e 70%,#241a17 100%)}
+
+.layer{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
+.layer svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#txt{position:absolute;white-space:pre;cursor:grab;user-select:none;-webkit-user-select:none;paint-order:stroke fill;transform:translate(-50%,-50%)}
+#txt.drag{cursor:grabbing}
+#txt.out{outline:6px dashed #e23b4d;outline-offset:14px}
+.tag{position:absolute;left:10px;top:10px;font-size:12px;background:rgba(20,20,20,.7);color:#f3f1e9;padding:3px 8px;border-radius:6px}
+.player{width:0;min-width:100%;display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.hint{font-size:13px;color:var(--muted);text-align:center;margin:2px 0 0;max-width:340px}
+#seek{width:100%;accent-color:#141414}
+button,.btn{font:600 15px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:2px solid var(--shadow);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:hover,.btn:hover{background:color-mix(in srgb,var(--lime) 35%,var(--card))}
+button:active{transform:translate(1px,1px)}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.primary{background:var(--lime);color:#141414;box-shadow:3px 3px 0 var(--shadow)}
+.primary:hover{background:#c4ef3a}
+.mini{min-height:40px;font-size:13px;font-weight:500;border-width:1px;border-color:var(--line);padding:0 12px}
+button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.card h2{font-size:17px;font-weight:600;margin:0 0 4px}
+.card .sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+select,textarea{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+select{min-height:44px}
+textarea{resize:vertical;min-height:84px}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.sty{position:relative;height:96px;border-radius:12px;border:2px solid var(--line);background:#2b2522 linear-gradient(160deg,#6b4a3a,#1f1a18);overflow:hidden;padding:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.sty[aria-pressed=true]{border-color:var(--ink);box-shadow:3px 3px 0 var(--shadow)}
+.sty .demo{white-space:nowrap;paint-order:stroke fill;line-height:1.1}
+.sty .nm{position:absolute;left:0;right:0;bottom:0;font:500 12px/1 "Inter Tight",sans-serif;color:#f3f1e9;background:rgba(0,0,0,.5);padding:5px 8px;text-align:left}
+.sty .pk{position:absolute;right:6px;top:6px;font:600 11px/1 "Inter Tight",sans-serif;background:var(--lime);color:#141414;border-radius:99px;padding:3px 7px}
+.more{margin-top:12px}
+.lbl{display:block;font-weight:500;margin:14px 0 6px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);padding:0;min-height:0}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--card) inset}
+input[type=color]{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--card)}
+.range{display:flex;gap:10px;align-items:center}
+.range input{flex:1;accent-color:#141414;height:28px}
+:root[data-theme=dark] .range input,:root[data-theme=dark] #seek{accent-color:var(--lime)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .range input,:root:not([data-theme=light]) #seek{accent-color:var(--lime)}}
+.range span{font-size:13px;width:4.5em;text-align:right;font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{min-height:40px;border:0;border-left:1px solid var(--line);border-radius:0;font-size:13px;font-weight:500;background:transparent}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 16px;margin:0;font-size:15px}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.facts dd b{font-weight:600}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
+.grp{font-size:12px;font-weight:600;color:var(--muted);grid-column:1/-1;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.note{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:14px}
+.note.info{background:var(--info)}
+.note.ok{background:var(--ok);color:var(--okInk)}
+.note.bad{background:var(--warn);color:var(--warnInk)}
+.why{font-size:14px;margin:12px 0 0;color:var(--muted)}
+.hidden{display:none!important}
+.small{font-size:13px;color:var(--muted);margin:10px 0 0}
+.toggle{display:flex;align-items:center;gap:10px;font-size:14px;margin-top:4px}
+.toggle input{width:20px;height:20px;accent-color:#141414}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.empty{position:absolute;inset:auto 0 22px 0;display:flex;justify-content:center;z-index:3}
+.drop{position:absolute;inset:0;z-index:4;background:rgba(211,251,82,.2);outline:3px dashed var(--lime);outline-offset:-10px;pointer-events:none}
+.pack{display:flex;gap:14px;align-items:flex-start}
+.pack .ico{flex:none;width:44px;height:44px;border-radius:10px;background:var(--soft);display:flex;align-items:center;justify-content:center}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}.phone{height:auto;width:min(100%,400px)}.stage{position:static}}
+.sugs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.sugs:empty{display:none}
+.sug{flex-direction:column;align-items:stretch;gap:0;padding:0;border-radius:12px;border:2px solid var(--line);overflow:hidden;font-weight:400;text-align:left;min-height:0}
+.sug[aria-pressed=true]{border-color:var(--ink);box-shadow:3px 3px 0 var(--shadow)}
+.sug .pv{height:110px;background-size:cover;background-position:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;overflow:hidden;padding:6px}
+.sug .pv span{display:inline-block;white-space:nowrap;max-width:100%;paint-order:stroke fill;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sug .tx{padding:8px 10px;display:flex;flex-direction:column;gap:3px;background:var(--card)}
+.sug .tx b{font-size:14px;font-weight:600}
+.sug .tx i{font-style:normal;font-size:12px;color:var(--muted);line-height:1.35}
+.sug .tx .rd{color:var(--okInk);font-weight:600}
+@media(max-width:420px){.sugs{grid-template-columns:minmax(0,1fr)}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{min-height:38px;border-radius:99px;font-size:14px;font-weight:500;border:1px solid var(--line);padding:0 14px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.fnt{height:84px;border-radius:12px;border:2px solid var(--line);background:var(--soft);flex-direction:column;gap:2px;padding:4px 6px;font-weight:400}
+.fnt .a{font-size:26px;line-height:1.1;white-space:nowrap}
+.fnt .n{font:500 12px/1.2 "Inter Tight",sans-serif;color:var(--muted)}
+.fnt[aria-pressed=true],.stl[aria-pressed=true]{border-color:var(--ink);box-shadow:3px 3px 0 var(--shadow)}
+.stls{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.stl{height:88px;border-radius:12px;border:2px solid var(--line);background:#3a2d27 linear-gradient(160deg,#7a5442,#231b18);flex-direction:column;gap:8px;padding:6px;font-weight:400}
+.stl .a{font:700 26px/1.1 "DM Sans",sans-serif;paint-order:stroke fill;white-space:nowrap}
+.stl .n{font:500 12px/1.2 "Inter Tight",sans-serif;color:#f3f1e9}
+.looks{display:flex;gap:8px;flex-wrap:wrap}
+.look{min-height:40px;font-size:13px;font-weight:500;border-width:1px;border-color:var(--line);border-radius:99px}
+.sw .chip{width:36px;height:36px}
+.swl{font-size:12px;color:var(--muted);width:100%;margin-top:4px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.cats button{justify-content:flex-start;text-align:left;font-size:14px;font-weight:500;border-width:1px;border-color:var(--line);border-radius:12px;padding:6px 10px;min-height:48px;line-height:1.25;white-space:normal}
+.cats button span{flex:none;width:28px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center}
+.cats button[aria-pressed=true]{border-color:var(--ink);box-shadow:3px 3px 0 var(--lime)}
+.feel{background:var(--soft);border-radius:8px;padding:10px 14px;margin:14px 0 0;font-size:14px}
+.lks{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.lk{display:flex;flex-direction:column;align-items:stretch;padding:0;border-width:2px;border-color:var(--line);border-radius:12px;overflow:hidden;font-weight:400;min-height:0;text-align:left}
+.lk[aria-pressed=true]{border-color:var(--ink);box-shadow:3px 3px 0 var(--shadow)}
+.lk .tile{height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;text-align:center}
+.lk .tile span{line-height:1.25;-webkit-box-decoration-break:clone;box-decoration-break:clone;paint-order:stroke fill;max-width:100%;overflow-wrap:anywhere}
+.lk .meta{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.lk .meta b{font-size:14px;font-weight:600}
+.lk .meta small{font-size:12px;color:var(--muted);line-height:1.35}
+#txt{display:flex;flex-direction:column;gap:18px}
+#txt .ln{display:block}
+#txt .ln span{display:inline-block;-webkit-box-decoration-break:clone;box-decoration-break:clone;paint-order:stroke fill}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two input{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-height:44px}
+@media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
+.warns{margin-top:10px;display:flex;flex-direction:column;gap:6px}
+.facts h3{grid-column:1/-1;font-size:15px;font-weight:600;margin:10px 0 0}
+.stl:hover{background:#3a2d27 linear-gradient(160deg,#8a604c,#2c221e)}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Text style lab</h1>
+  <p class="lead">Find on-screen text that fits your video. Start with the fonts for your category, then mix styles and colors from your own footage until it feels like yours.</p>
+
+  <div class="grid">
+    <div class="stage">
+      <div class="phone" id="phone">
+        <div class="sample" id="sample"></div>
+        <video id="vid" playsinline loop preload="metadata" class="hidden"></video>
+        <div class="layer" id="layer">
+          <svg id="sz" viewBox="0 0 1080 1920" aria-hidden="true"><path fill="#e23b4d" fill-opacity=".28" fill-rule="evenodd" d="M0 0H1080V1920H0Z M65 269H1015V1152H853V1248H65Z"/><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-dasharray="18 12" d="M65 269H1015V1152H853V1248H65Z"/></svg>
+          <div id="txt" role="img" aria-label="Text preview"></div>
+        </div>
+        <span class="tag" id="tag">Sample background</span>
+        <div class="empty" id="empty"><label class="btn primary" for="file">Choose your video<input type="file" id="file" accept="video/*"></label></div>
+        <div class="drop hidden" id="drop"></div>
+      </div>
+      <div class="player">
+        <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Scrub through video" disabled>
+        <div class="prow">
+          <button class="primary" id="play" disabled>Play</button>
+          <button class="mini" id="center">Center text</button>
+          <label class="btn mini hidden" id="changeVid" for="file2">New video<input type="file" id="file2" accept="video/*" hidden></label>
+          <label class="toggle"><input type="checkbox" id="szOn" checked> Safe zone</label>
+        </div>
+        <p class="hint">Drag the text to move it. It stays inside the safe zone. Your video plays only on this computer. Nothing is uploaded.</p>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>1. Your category</h2>
+        <div class="prow" style="justify-content:space-between;flex-wrap:nowrap;margin-bottom:14px"><p class="sub" id="vidName" style="margin:0">No video yet, so you're seeing a sample background.</p><label class="btn mini" for="file3" style="flex:none">New video<input type="file" id="file3" accept="video/*" hidden></label></div>
+        <label class="lbl" for="cats" style="margin-top:0">Video category</label>
+        <select id="cats"></select>
+        <p class="feel" id="feel"></p>
+        <div class="prow" style="justify-content:flex-start;margin-top:14px">
+          <button class="primary" id="surprise">Surprise me</button>
+          <span class="small" style="margin:0">Mixes a font, style and color for you. Keep pressing until something clicks.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Your words</h2>
+        <div class="seg" role="group" aria-label="Text layout" id="mode" style="margin-bottom:12px"><button data-m="one" aria-pressed="false">Just text</button><button data-m="two" aria-pressed="true">Title + subtext</button></div>
+        <label id="oneWrap" class="hidden"><span class="lbl" style="margin-top:0">Your text <span style="font-weight:400;color:var(--muted)">(press Enter for a new line, 2 lines max)</span></span><textarea id="w0" spellcheck="true"></textarea></label>
+        <div class="two" id="twoWrap">
+          <label><span class="lbl" style="margin-top:0">Title</span><input id="w1" spellcheck="true"></label>
+          <label><span class="lbl" style="margin-top:0">Subtext</span><input id="w2" spellcheck="true"></label>
+        </div>
+        <button class="mini" id="sampleTxt" style="margin-top:10px">Try other sample words</button>
+      </div>
+
+      <div class="card" id="sugCard">
+        <h2>3. Suggestions for your video</h2>
+        <p class="sub">Uses your category, your concept and your video's colors and backgrounds. Runs on your computer, nothing is uploaded. Tap a look to try it, then change anything you like.</p>
+        <label class="lbl" for="concept" style="margin-top:0">Your concept <span style="font-weight:400;color:var(--muted)">(optional, paste it here)</span></label>
+        <textarea id="concept" spellcheck="true" placeholder="e.g. A cozy Sunday reset of my reading nook on a small budget"></textarea>
+        <div class="prow" style="justify-content:flex-start;margin-top:12px">
+          <button class="primary" id="suggest">Suggest 4 looks</button>
+          <span class="small" style="margin:0" id="sugNote">Load your video first for the best match.</span>
+        </div>
+        <div class="sugs" id="sugs"></div>
+      </div>
+
+      <div class="card">
+        <h2>4. Font</h2>
+        <p class="sub" id="fontSub">Approved fonts for this category. All free on Google Fonts.</p>
+        <span class="lbl" style="margin-top:0" id="tLbl">Title font</span>
+        <div class="tabs" role="tablist" id="fTabs"></div>
+        <div class="fonts" id="tFonts"></div>
+        <div id="sWrap">
+          <span class="lbl">Subtext font <span style="font-weight:400;color:var(--muted)">(keep it plain)</span></span>
+          <div class="fonts" id="sFonts"></div>
+        </div>
+        <div class="prow" style="justify-content:flex-start;margin-top:12px">
+          <label class="toggle"><input type="checkbox" id="caps"> All caps</label>
+          <label class="toggle"><input type="checkbox" id="spaced"> Spaced out</label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>5. Text style</h2>
+        <p class="sub">Backgrounds hug each line.</p>
+        <div class="stls" id="stls"></div>
+      </div>
+
+      <div class="card">
+        <h2>6. Color</h2>
+        <p class="sub">Pull a color from your footage, like the lip shade or the plant's green. Keep enough contrast to read it.</p>
+        <div class="sw" id="vidChips"></div>
+        <p class="swl" id="chipNote">Load your video and pause on a good frame to get its colors here.</p>
+        <div class="sw" id="palChips" style="margin-top:10px"></div>
+        <div class="sw" style="margin-top:10px">
+          <input type="color" id="acc" aria-label="Choose any color">
+          <button class="mini" id="pick">Pick from video</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>7. Size and place</h2>
+        <div class="range"><input type="range" id="size" min="70" max="150" value="100" aria-label="Size"><span id="sizeV">100%</span></div>
+        <span class="lbl">Line up</span>
+        <div class="seg" role="group" aria-label="Text alignment"><button data-a="left" aria-pressed="false">Left</button><button data-a="center" aria-pressed="true">Center</button><button data-a="right" aria-pressed="false">Right</button></div>
+        <div class="warns" id="warns"></div>
+      </div>
+
+      <div class="card">
+        <h2>8. Make it in your editor</h2>
+        <p class="sub">Each line is its own title, so highlights hug each line. DaVinci Resolve: Effects, then Titles, drag <b>Text</b> (not Text+) onto the track above your clip, once per line, and set these in the Inspector. Premiere Pro: use the Type tool once per line.</p>
+        <ol class="small" style="color:var(--ink);font-size:14px;margin:0 0 14px"><li>Download the reference image and drag it onto the track above your video (V3).</li><li>Add your Text title on V2 and set the settings below.</li><li>Change Size, Position and the box until your text sits exactly on the reference.</li><li>Delete the reference image before you export.</li></ol>
+        <dl class="facts" id="dv"></dl>
+        <div class="prow" style="justify-content:flex-start;margin-top:14px">
+          <button class="primary" id="copy">Copy settings</button>
+          <button class="mini" id="refBtn">Download reference image</button>
+          <span id="fontLinks" class="prow" style="justify-content:flex-start"></span>
+        </div>
+        <p class="small" id="copied" aria-live="polite"></p>
+        <div class="note info">Sizes are for a 1080 x 1920 timeline. Premiere: the font size is in pixels, so use these numbers. Resolve: the Text Size number isn't in pixels, so match this preview and do the phone test: export, watch it on your phone at arm's length, and go bigger if you squint. Install the font, then restart Resolve so it shows up.</div>
+      </div>
+
+      <div class="card">
+        <div class="pack">
+          <div class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></svg></div>
+          <div>
+            <h2>Text pack for DaVinci</h2>
+            <p style="margin:0">Coming soon: these fonts and styles as ready-made DaVinci titles. Drag one onto your clip, type your words, done.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<canvas id="cv" width="54" height="96" hidden></canvas>
+<script>
+{
+/* ==========================================================================
+   TUNING: the numbers that decide how the lab behaves. Change these first.
+   ========================================================================== */
+const TUNING={
+  /* Readability. WCAG large-text minimum is 3:1. All video text counts as large. */
+  minContrast:3,
+  /* Box colors are nudged until black or white text on them reaches this. */
+  boxContrast:4.5,
+  /* How "busy" footage must be before suggestions switch to a box (0 = flat color, ~0.1+ = leaves, patterns). */
+  busyCutoff:.045,
+  /* A spot counts as dark when its brightest 10% is below darkSpot (0-1), bright when its darkest 10% is above brightSpot. */
+  darkSpot:.35,
+  brightSpot:.6,
+  /* Title size at 100%, in px on a 1080 x 1920 frame. Site rule: title 70-90, subtext 50-60, never under 48. */
+  titlePx:{normal:84,script:96,condensed:112},
+  subtextPx:54,
+  /* Space between boxed lines, as a share of the title size. */
+  boxLineGap:.2
+};
+
+/* CATEGORIES. Each has emoji, name, feel, title fonts (t), subtext fonts (s), sample words (w) and highlight colors (hl). Font entry: [family, weight, italic 0/1, note]. Free Google Fonts only. */
+const CATS=[{"id":"books","emoji":"🎵","name":"Books, Music & Entertainment","feel":"Storytelling and reactions. Think book covers, setlists and hot takes.","t":[["Playfair Display",500,1,""],["Montserrat",800,0,""],["Bebas Neue",400,0,""],["Poppins",600,0,""],["Special Elite",400,0,"Typewriter"],["EB Garamond",400,1,""],["EB Garamond",400,0,"Literature"],["Creepster",400,0,"Creepster"],["Abril Fatface",400,0,"Poster"],["Akronim",400,0,"Akronim"]],"s":[["Inter",600,0],["Montserrat",500,0],["Poppins",400,0],["Inter",400,0],["EB Garamond",400,1]],"w":[["the book I finished in one night","5 stars · would reread"],["unpopular opinion:","the sequel was better"],["TOP 5 ALBUMS","#3 surprised me"],["on repeat this week","track 4, every time"],["chapter 12. I gasped.","no spoilers, I promise"],["one line I keep rereading","chapter 3"]],"hl":["#ff5c8a","#ffffff"]},{"id":"home","emoji":"🛋️","name":"Home Interior & Design","feel":"Calm, clean and natural. Think soft labels and tidy lists.","t":[["EB Garamond",400,1,""],["DM Mono",500,0,""],["Montserrat",800,0,""],["Anton",400,0,""],["DM Serif Display",400,0,""],["Caveat",600,0,""],["Aboreto",400,0,"Aboreto"],["Poiret One",400,0,"Deco"],["Albert Sans",700,0,"Albert Sans"],["Amiri",700,0,"Amiri"],["Petit Formal Script",400,0,"Petit Formal"]],"s":[["Inter",400,0],["DM Mono",500,0],["Poppins",400,0],["Caveat",600,0]],"w":[["the corner I finally fixed","2 weekends, under $60"],["lamp: $24","rug: $60"],["ENTRYWAY RESET","before → after"],["DONE IN 20 MIN","one shelf at a time"],["before","after: same budget"],["cozy corner, finally","the lamp did it"]],"hl":["#f4efe6","#ffffff"]},{"id":"gardening","emoji":"🪴","name":"Gardening & Plants","feel":"Fresh and organic. Soft serifs and handwritten notes.","t":[["Caveat",600,0,""],["Bebas Neue",400,0,""],["DM Serif Display",400,0,""],["Poppins",400,0,""],["Playfair Display",500,1,""],["Amiri",700,0,"Amiri"],["Yellowtail",400,0,"Signature"],["Dr Sugiyama",400,0,"Dr. Sugiyama"],["Fredoka",700,0,"Bubble"],["Aboreto",400,0,"Aboreto"]],"s":[["Inter",400,0],["Poppins",400,0],["Playfair Display",600,0]],"w":[["she's thriving now 🌱","week 6 after repotting"],["DAY 1 → DAY 30","same pothos, same window"],["root-bound → room to grow","spot it before it stalls"],["slow sunday repot","soil, roots, done"],["WATER ONCE A WEEK","bright, indirect light"],["Monstera deliciosa","the swiss cheese plant"]],"hl":["#e3f0c8"]},{"id":"diy","emoji":"🧵","name":"DIY, Crafts & Making","feel":"Handmade and hands-on. Think markers, labels and step numbers.","t":[["Permanent Marker",400,0,"Atomic Marker"],["Inter",600,0,""],["Anton",400,0,""],["Archivo Black",400,0,""],["Montserrat",800,0,""],["DM Serif Display",400,1,""],["Special Elite",400,0,"Typewriter"],["Bowlby One",400,0,"Bowlby"],["Barrio",400,0,"Barrio"],["Courier Prime",700,0,"Editor"]],"s":[["Inter",400,0],["Inter",600,0],["Caveat",600,0],["DM Serif Display",400,1]],"w":[["thrift find → statement chair","$12 and one weekend"],["you'll need:","glue, clamps, 1 hour"],["01","sand it smooth first"],["PROJECT TIME: 2 HRS","drying not included"],["TOTAL: $12","worth every minute"],["a slow sunday project","for the hallway"]],"hl":["#ffe36e","#ffffff"]},{"id":"food","emoji":"🍳","name":"Food & Cooking","feel":"Warm and appetizing. Think recipe cards, handwritten notes and bold steps.","t":[["Playfair Display",500,1,""],["Caveat",600,0,""],["Inter",600,0,""],["Montserrat",800,0,""],["Anton",400,0,""],["Poppins",400,0,""],["Fredoka",700,0,"Bubble"],["Yellowtail",400,0,"Signature"],["Bigshot One",400,0,"Bigshot One"],["Abril Fatface",400,0,"Poster"],["Chela One",400,0,"Chela One"]],"s":[["Inter",600,0],["Caveat",600,0],["Montserrat",800,0],["Poppins",400,0]],"w":[["5-minute snack plate","NO STOVE NEEDED"],["the secret is the salt","trust me"],["you'll need:","yogurt, berries, honey"],["$3 vs $12","can you taste it?"],["STEP 2","fold, don't stir"],["sunday batch cook","4 lunches, done"]],"hl":["#ffd9c2","#ffffff"]},{"id":"pets","emoji":"🐾","name":"Pets & Animals","feel":"Playful and friendly. Text can sound like your pet.","t":[["Fredoka",600,0,"Bubble"],["Poppins",400,0,""],["Caveat",600,0,""],["Permanent Marker",400,0,"Atomic Marker"],["Luckiest Guy",400,0,""],["Montserrat",800,0,""],["Bangers",400,0,"Bangers"],["Cherry Bomb One",400,0,"Cherry"],["Chela One",400,0,"Chela One"]],"s":[["Fredoka",600,0],["Poppins",400,0],["Inter",400,0],["Inter",600,0],["Montserrat",500,0]],"w":[["day 3 of teaching Max to spin","he gets it on try 4"],["first walk in the snow ❄️","she was not sure"],["me: one more treat?","her: absolutely not"],["*sniff sniff*","every single bush"],["TRICK #1","sit, then wait"],["MEET OLIVE","8 months, all ears"]],"hl":["#ffffff"]},{"id":"outdoor","emoji":"🧳","name":"Travel & Local Experiences","feel":"Adventurous and editorial. Think postcards, maps and trail signs.","t":[["Playfair Display",500,1,""],["Special Elite",400,0,""],["Bebas Neue",400,0,""],["Montserrat",800,0,""],["Great Vibes",400,0,""],["Anton",400,0,""],["Aboreto",400,0,"Aboreto"],["Yellowtail",400,0,"Signature"],["Alumni Sans",900,0,"Alumni Sans Black"],["Poiret One",400,0,"Deco"],["Bigshot One",400,0,"Bigshot One"]],"s":[["Montserrat",500,0],["Special Elite",400,0],["Inter",400,0]],"w":[["worth the early start","SEDONA, AZ"],["day 2. no signal.","and somehow fine"],["MILE 4 · 5,280 FT","the steep part"],["OLD TOWN MARKET","open til 2, cash only"],["hello, coast","day 2 · no signal"],["WORTH THE CLIMB","3 miles, 1 view"]],"hl":["#f3e9d2"]},{"id":"tech","emoji":"💻","name":"Technology & AI","feel":"Clean and techy. Think specs, mono fonts and condensed labels.","t":[["Inter",600,0,""],["Montserrat",800,0,""],["DM Mono",500,0,""],["Bebas Neue",400,0,""],["Archivo Black",400,0,""],["Chivo",700,0,"Chivo"],["Asset",400,0,"Asset"],["Courier Prime",700,0,"Editor"],["Albert Sans",700,0,"Albert Sans"],["Bungee",400,0,"Airone"]],"s":[["Inter",400,0],["Montserrat",500,0],["Inter",600,0]],"w":[["setup in 3 steps","no extra apps needed"],["4K · 60 FPS","on a $200 phone"],["battery: 14 hrs","tested on a full workday"],["my desk, no cables","here's how"],["$15 VS $200","which tripod wins?"],["UNBOXING","the first 10 minutes"]],"hl":["#b6f5c9","#d3fb52"]},{"id":"education","emoji":"📚","name":"Education & Learning","feel":"Clear and structured. Easy to read first, styled second.","t":[["Montserrat",800,0,""],["DM Serif Display",400,0,""],["Caveat",600,0,""],["Bebas Neue",400,0,""],["Archivo Black",400,0,""],["Inter",600,0,""],["Chivo",700,0,"Chivo"],["Oswald",600,0,"Modern"],["Courier Prime",700,0,"Editor"],["Barlow Condensed",700,0,"Modern Bold"],["EB Garamond",400,0,"Literature"]],"s":[["Montserrat",500,0],["DM Serif Display",400,1],["Inter",400,0]],"w":[["STEP 1","fold the corners in first"],["why it works","the short version"],["the trick nobody tells you","it takes 10 seconds"],["MYTH vs FACT","you don't need to memorize it"],["DON'T SKIP THIS","it changes the result"],["fold the corners in first","then crease it flat"]],"hl":["#d3fb52","#ffffff"]},{"id":"work","emoji":"💼","name":"Work, Business & Careers","feel":"Confident and professional. Clean sans and bold numbers.","t":[["Montserrat",800,0,""],["DM Mono",500,0,""],["DM Serif Display",400,0,""],["Poppins",400,0,""],["Archivo Black",400,0,""],["Inter",600,0,""],["Albert Sans",700,0,"Albert Sans"],["Chivo",700,0,"Chivo"],["Oswald",600,0,"Modern"],["Abril Fatface",400,0,"Poster"],["Barlow Condensed",700,0,"Modern Bold"]],"s":[["Inter",400,0],["Poppins",400,0],["Inter",600,0]],"w":[["3 things I'd tell new grads","#2 took me 5 years"],["9:00 AM","first call of the day"],["how I plan my week","15 minutes, every Sunday"],["small habits, big week","what I do every Monday"],["5 MIN","before every meeting"],["✓ update the resume","✓ ask for the intro"]],"hl":["#ffffff"]},{"id":"money","emoji":"💰","name":"Money & Personal Finance","feel":"Clear and trustworthy. Bold numbers, plain words.","t":[["Anton",400,0,""],["Montserrat",800,0,""],["DM Mono",500,0,""],["EB Garamond",400,1,""],["Inter",600,0,""],["Archivo Black",400,0,""],["Alumni Sans",900,0,"Alumni Sans Black"],["Asset",400,0,"Asset"],["Courier Prime",700,0,"Editor"],["Chivo",700,0,"Chivo"],["Bowlby One",400,0,"Bowlby"]],"s":[["Inter",400,0],["Montserrat",500,0]],"w":[["$1,200 SAVED","in 3 months, no side hustle"],["$410 → $260","same essentials, new plan"],["apps: $45 → $15","the math on cutting two"],["money diary, week 2","what I spent and why"],["my monthly budget, explained","what I cut and what I kept"],["THE 50/30/20 RULE","in one minute"]],"hl":["#d3fb52","#ffffff"]},{"id":"relationships","emoji":"🎉","name":"Relationships, Social & Events","feel":"Warm and personal. Scripts and soft serifs for special moments.","t":[["Great Vibes",400,0,""],["Playfair Display",500,1,""],["Poppins",400,0,""],["Caveat",600,0,""],["Bebas Neue",400,0,""],["Luckiest Guy",400,0,""],["Petit Formal Script",400,0,"Petit Formal"],["Engagement",400,0,"Engagement"],["Aguafina Script",400,0,"Aguafina Script"],["Fredoka",700,0,"Bubble"],["Bigshot One",400,0,"Bigshot One"]],"s":[["Montserrat",500,0],["Inter",400,0],["Poppins",400,0],["Caveat",600,0],["Inter",600,0]],"w":[["the setup","SATURDAY · 7 PM"],["our little game night","6 friends, 1 winner"],["telling my best friend the plan","she had notes"],["for my sister's big day","(she cried)"],["3 HOURS TO GO","still no tablecloth"],["SURPRISE!","she had no idea"]],"hl":["#ffffff"]},{"id":"fitness","emoji":"🏃","name":"Fitness, Health, Sports & Wellness","feel":"Energetic for workouts, calm for wellness. Match your pace.","t":[["Anton",400,0,""],["Archivo Black",400,0,""],["Bebas Neue",400,0,""],["Montserrat",800,0,""],["EB Garamond",400,1,""],["Poppins",400,0,""],["Alumni Sans",900,0,"Alumni Sans Black"],["Barlow Condensed",700,0,"Directional"],["Bowlby One",400,0,"Bowlby"],["Bangers",400,0,"Bangers"],["Oswald",600,0,"Modern"]],"s":[["Inter",600,0],["Inter",400,0],["Montserrat",500,0],["Poppins",400,0]],"w":[["100 PUSH-UPS","day 12 of 30"],["5K · 34:12","new personal best"],["ROUND 3 · 0:45","keep your back flat"],["KNEES OVER TOES","not past them"],["10-minute morning stretch","breathe in, hold"],["breathe in","hold for 4"]],"hl":["#d3fb52","#ffffff"]},{"id":"beauty","emoji":"💄","name":"Beauty, Fashion & Style","feel":"Soft, elegant and cute. Think magazine serifs and pretty scripts.","t":[["Playfair Display",500,1,"Elegant"],["Caveat",600,0,""],["Great Vibes",400,0,""],["Poppins",400,0,""],["Montserrat",800,0,""],["Playfair Display",600,0,""],["Petit Formal Script",400,0,"Petit Formal"],["Aboreto",400,0,"Aboreto"],["Engagement",400,0,"Engagement"],["Poiret One",400,0,"Deco"]],"s":[["Inter",600,0],["Caveat",600,0],["Montserrat",500,0],["Poppins",400,0],["Inter",400,0],["Playfair Display",500,1]],"w":[["Berry Glow Tint 🍒","$8 · 3 shades"],["the shade is everything","(I bought two)"],["get ready","WITH ME"],["5-minute curls, no heat","overnight, 3 pins"],["$8 vs $38","can you tell which?"],["OUTFIT OF THE DAY","thrifted, all of it"]],"hl":["#f6d6df"]},{"id":"daily","emoji":"☀️","name":"Lifestyle, Hobbies & Personal Interests","feel":"Casual and personal. Like a diary or a text to a friend.","t":[["Poppins",400,0,""],["Bebas Neue",400,0,""],["Caveat",600,0,""],["Inter",600,0,""],["Special Elite",400,0,""],["DM Serif Display",400,1,""],["Albert Sans",700,0,"Albert Sans"],["Poiret One",400,0,"Deco"],["Yellowtail",400,0,"Signature"],["Petit Formal Script",400,0,"Petit Formal"],["Courier Prime",700,0,"Editor"]],"s":[["Poppins",400,0],["Inter",400,0],["DM Serif Display",400,1]],"w":[["6:30am, again","small wins today"],["7:15 AM","journal, then the walk"],["romanticizing my errands","part 3"],["3 things that made today good","#2 was a nap"],["a day in my life","as a lab researcher"],["a slow start today","no plans till noon"]],"hl":["#ffffff"]}];
+/* Sample background gradient per category, shown before a video is loaded. */
+const MOOD={books:['#3b2a4a','#1d1626'],home:['#c9b8a3','#8c7a66'],gardening:['#5d7a4c','#2f4527'],diy:['#a5774f','#5c3d24'],pets:['#d8a868','#8a5a2b'],outdoor:['#7fb0d6','#e9b98a'],tech:['#1f2a3a','#0d1117'],education:['#e8e1cf','#a89c7e'],work:['#5a6472','#2b3038'],money:['#3f6b55','#1f3a2c'],relationships:['#e7a6a1','#8c4f5c'],fitness:['#2b2b2b','#111111'],beauty:['#c98b9b','#6e3b4a'],daily:['#f0d9a8','#b08a52'],food:['#e2a46b','#8a4b2a']};
+/* Fonts already on a computer [Mac, Windows]. */
+const SYS={'Montserrat':['Avenir Next','Segoe UI'],'Poppins':['Futura','Segoe UI'],'Bebas Neue':['DIN Condensed','Bahnschrift Condensed'],'Anton':['Impact','Impact'],'Inter':['Helvetica Neue','Segoe UI'],'Playfair Display':['Didot','Georgia'],'EB Garamond':['Hoefler Text','Cambria'],'DM Serif Display':['Didot','Georgia'],'Special Elite':['American Typewriter','Courier New'],'DM Mono':['Menlo','Consolas'],'Caveat':['Noteworthy','Segoe Print'],'Archivo Black':['Arial Black','Arial Black'],'Great Vibes':['Snell Roundhand','Segoe Script'],'Permanent Marker':['Marker Felt','Segoe Print'],'Fredoka':['Arial Rounded MT Bold','Segoe UI'],'Luckiest Guy':['Arial Rounded MT Bold','Segoe UI Black']};
+/* BIG = tall condensed fonts (start bigger). SCRIPTS = script/handwriting (1-3 words, never outlined in suggestions). */
+const BIG=['Bebas Neue','Anton','Alumni Sans','Barlow Condensed','Oswald'],SCRIPTS=['Great Vibes','Caveat','Permanent Marker','Yellowtail','Petit Formal Script','Aguafina Script','Dr Sugiyama','Engagement'];
+/* Font tabs: which group each font sits in. */
+const GROUP={'Inter':'Simple','Poppins':'Simple','Albert Sans':'Simple','Chivo':'Simple','Amiri':'Simple','EB Garamond':'Simple','DM Serif Display':'Simple','DM Mono':'Simple','Oswald':'Simple','Courier Prime':'Simple','Aboreto':'Retro','Anton':'Bold','Bebas Neue':'Bold','Archivo Black':'Bold','Alumni Sans':'Bold','Bowlby One':'Bold','Asset':'Bold','Abril Fatface':'Bold','Barlow Condensed':'Bold','Playfair Display':'Retro','Special Elite':'Retro','Poiret One':'Retro','Akronim':'Retro','Bungee':'Retro','Fredoka':'Playful','Luckiest Guy':'Playful','Bangers':'Playful','Creepster':'Playful','Barrio':'Playful','Bigshot One':'Playful','Chela One':'Playful','Cherry Bomb One':'Playful','Caveat':'Handwritten','Permanent Marker':'Handwritten','Great Vibes':'Handwritten','Yellowtail':'Handwritten','Petit Formal Script':'Handwritten','Aguafina Script':'Handwritten','Dr Sugiyama':'Handwritten','Engagement':'Handwritten'};
+/* Text styles, swatch palette, weight names. */
+const STY=[['plain','None'],['outline','Outline'],['routline','Reverse outline'],['bg','Background'],['rbg','Reverse background'],['shadow','Shadow']];
+const PAL=['#ffffff','#141414','#f4efe6','#d3fb52','#ffe36e','#ff9f1c','#ff6b5a','#ff5c8a','#f6d6df','#b9a3ff','#4d8bff','#b6f5c9'];
+const WN={300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold'};
+/* Concept words that nudge suggestions toward a font group, plus warm/cool words. */
+const MOODW={
+  Handwritten:['cozy','slow','calm','soft','morning','sunday','diary','journal','love','sweet','gentle','cute','wedding','date','letter','romantic','aesthetic','self-care','selfcare','relax','dreamy','little','tiny','mom','grandma','gift','note'],
+  Bold:['hack','hacks','fast','quick','mistake','mistakes','never','stop','must','best','worst','vs','save','saved','workout','challenge','tips','secret','rule','rules','top','why','budget','cheap','price','results','before','after','fix','pr','max','power','win'],
+  Retro:['vintage','thrift','thrifted','retro','old','throwback','classic','90s','80s','70s','nostalgia','nostalgic','vinyl','antique','film','record','typewriter','grandpa','heirloom','antiques'],
+  Playful:['fun','kid','kids','pet','pets','dog','cat','puppy','kitten','silly','oops','funny','party','game','candy','birthday','chaos','lol','toddler','prank','dance','snack','treat','bubbly'],
+  Simple:['clean','minimal','simple','guide','explained','step','steps','learn','plan','review','setup','organize','organized','professional','routine','how','tutorial','checklist','basics','beginner','compare']};
+const WARMW=['cozy','warm','fall','autumn','sunset','coffee','cinnamon','candle','golden','baking','bread','spice'],COOLW=['calm','ocean','beach','winter','fresh','clean','ice','snow','minimal','mint','spa'];
+/* Where suggestions can place text, in px on a 1080 x 1920 frame (inside the safe zone). */
+const BANDS=[{n:'top',y0:280,y1:560,y:420},{n:'middle',y0:560,y1:900,y:730},{n:'lower',y0:900,y1:1150,y:1020}];
+
+const $=id=>document.getElementById(id);
+const mood=id=>`linear-gradient(135deg,${MOOD[id][0]},${MOOD[id][1]})`;
+const grp=f=>f[0]==='Montserrat'?(f[1]>=700?'Bold':'Simple'):(GROUP[f[0]]||'Simple');
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+
+let st={cat:'food',mode:'two',tf:null,sf:null,ftab:'All',caps:false,spaced:false,sty:'shadow',col:'#ffffff',size:100,align:'center',x:540,y:760,w0:null,w1:null,w2:null,wi:0,concept:''};
+try{const o=JSON.parse(localStorage.getItem('tsl6')||'null');if(o&&CATS.some(c=>c.id===o.cat))st=Object.assign(st,o)}catch(e){}
+const save=()=>{try{localStorage.setItem('tsl6',JSON.stringify(st))}catch(e){}};
+const cat=()=>CATS.find(c=>c.id===st.cat);
+const fk=f=>f.slice(0,3).join('|');
+const tF=()=>{const c=cat();return c.t.find(f=>fk(f)===st.tf)||c.t[0]};
+const sF=()=>{const c=cat();return c.s.find(f=>fk(f)===st.sf)||c.s[0]};
+const words=()=>{const w=cat().w[st.wi%cat().w.length];return{w0:st.w0??w[0],w1:st.w1??w[0],w2:st.w2??w[1]}};
+let palette=[];
+
+const lum=h=>{const n=parseInt(h.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const con=h=>lum(h)>.4?'#141414':'#ffffff';
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const rgba=(h,o)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${o/100})`};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* base sizes at 1080 wide, inside the page's guide: title 70-90 (tall condensed fonts bigger), subtext 50-60 */
+const tPx=f=>BIG.includes(f[0])?TUNING.titlePx.condensed:SCRIPTS.includes(f[0])?TUNING.titlePx.script:TUNING.titlePx.normal;
+const sPx=()=>TUNING.subtextPx;
+
+function line(f,px,sty,col,isTitle){
+  const L={f,s:px,color:col,stroke:null,sh:null,bg:null,mk:null,caps:isTitle?st.caps:false,track:isTitle&&st.spaced?(f[0]==='Bebas Neue'?.03:.15):0};
+  if(!isTitle&&(sty==='outline'||sty==='routline'||sty==='plain')){sty='shadow';col='#ffffff'}
+  const c=con(col);
+  if(sty==='plain'){L.color=col}
+  if(sty==='outline'){L.color=col;L.stroke={c,w:Math.round(px*.07)}}
+  if(sty==='routline'){L.color=c;L.stroke={c:col,w:Math.round(px*.07)}}
+  if(sty==='bg'){L.color=col;L.bg={c:c,r:Math.round(px*.16),px:Math.round(px*.2),py:Math.round(px*.03)}}
+  if(sty==='rbg'){L.color=c;L.bg={c:col,r:Math.round(px*.16),px:Math.round(px*.2),py:Math.round(px*.03)}}
+  if(sty==='shadow'){L.color=col;L.sh={c:lum(col)>.03?'#000000':'#ffffff',x:0,y:Math.round(px*.08),b:Math.round(px*.22),o:55}}
+  L.sty=sty;return L;
+}
+function css(L,sc){
+  sc=sc||1;const o={fontFamily:`"${L.f[0]}"`,fontWeight:L.f[1],fontStyle:L.f[2]?'italic':'normal',fontSize:L.s*sc+'px',lineHeight:1.2,color:L.color,textTransform:L.caps?'uppercase':'none',letterSpacing:L.track+'em',textShadow:'none',webkitTextStroke:'0',background:'none',padding:'0',borderRadius:'0'};
+  if(L.stroke)o.webkitTextStroke=L.stroke.w*2*sc+'px '+L.stroke.c;
+  if(L.sh)o.textShadow=`${L.sh.x*sc}px ${L.sh.y*sc}px ${L.sh.b*sc}px ${rgba(L.sh.c,L.sh.o)}`;
+  if(L.bg){o.background=L.bg.c;o.padding=`${L.bg.py*sc}px ${L.bg.px*sc}px`;o.borderRadius=L.bg.r*sc+'px'}
+  if(L.mk){o.background=`linear-gradient(transparent 24%,${L.mk.c} 24%,${L.mk.c} 94%,transparent 94%)`;o.padding=`0 ${L.mk.px*sc}px`}
+  return o;
+}
+const apply=(el,o)=>{for(const k in o)el.style[k]=o[k]};
+const fname=f=>{const w={300:'Light',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'}[f[1]];return f[0]+(w?' '+w:'')+(f[2]?' Italic':'')};
+
+function renderCats(){
+  const c=$('cats');
+  if(!c.options.length){c.innerHTML=CATS.map(x=>`<option value="${x.id}">${x.emoji} ${esc(x.name)}</option>`).join('');c.onchange=e=>{st.cat=e.target.value;$('feel').textContent=cat().feel;st.tf=st.sf=null;renderFonts();draw()}}
+  c.value=st.cat;$('feel').textContent=cat().feel;
+}
+function renderFonts(){
+  const c=cat(),T=fk(tF()),S=fk(sF());
+  const tile=(f,cur,kind)=>`<button class="fnt" data-k="${esc(fk(f))}" data-kind="${kind}" aria-pressed="${fk(f)===cur}"><span class="a" style="font-family:'${f[0]}';font-weight:${f[1]};font-style:${f[2]?'italic':'normal'}">Aa Bb</span><span class="n">${esc(fname(f))}</span></button>`;
+  const tabs=['All','Simple','Bold','Retro','Playful','Handwritten'].filter(g=>g==='All'||c.t.some(f=>grp(f)===g));
+  if(!tabs.includes(st.ftab))st.ftab='All';
+  $('fTabs').innerHTML=tabs.map(g=>`<button role="tab" data-g="${g}" aria-selected="${g===st.ftab}">${g}</button>`).join('');
+  $('fTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.ftab=b.dataset.g;renderFonts()});
+  $('tFonts').innerHTML=c.t.filter(f=>st.ftab==='All'||grp(f)===st.ftab).map(f=>tile(f,T,'t')).join('');
+  $('sFonts').innerHTML=c.s.map(f=>tile(f,S,'s')).join('');
+  document.querySelectorAll('.fnt').forEach(b=>b.onclick=()=>{if(b.dataset.kind==='t')st.tf=b.dataset.k;else st.sf=b.dataset.k;renderFonts();draw()});
+  $('fontSub').textContent=`Fonts for ${c.name}. All free on Google Fonts.`;
+}
+function renderStyles(){
+  $('stls').innerHTML=STY.map(([k,n])=>`<button class="stl" data-s="${k}"><span class="a" data-s="${k}">Aa</span><span class="n">${n}</span></button>`).join('');
+  document.querySelectorAll('.stl').forEach(b=>b.onclick=()=>{st.sty=b.dataset.s;draw()});
+}
+function chips(el,list){
+  $(el).innerHTML=list.map(h=>`<button class="chip" style="background:${h}" data-c="${h}" aria-label="Use ${h}"></button>`).join('');
+  $(el).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{st.col=b.dataset.c;draw()});
+}
+function rowsOf(w){
+  const sp=(t,r)=>t.split('\n').filter(x=>x.trim()).map(x=>({t:x,r}));
+  return st.mode==='one'?sp(w.w0,'h'):sp(w.w1,'h').concat(sp(w.w2,'s'));
+}
+
+let fitF=1,A,B,R;
+function render(fT,fS){
+  const k=st.size/100;
+  A=line(tF(),Math.round(tPx(tF())*k*fT),st.sty,st.col,true);B=line(sF(),Math.round(sPx()*k*fS),st.sty,st.col,false);
+  const t=$('txt');
+  t.innerHTML=R.map((r,i)=>`<div class="ln"><span data-i="${i}"></span></div>`).join('')||'<div class="ln"><span> </span></div>';
+  t.querySelectorAll('span[data-i]').forEach(sp=>{const r=R[+sp.dataset.i];apply(sp,css(r.r==='h'?A:B));sp.textContent=r.t});
+  t.style.gap='0px';const gp=Math.round(A.s*((A.bg||A.mk)?TUNING.boxLineGap:.02));t.querySelectorAll('.ln').forEach((l,k)=>l.style.marginTop=k?gp+'px':'0px');
+}
+/* safe area in 1080 x 1920: x 65-1015, y 269-1248, minus the buttons notch x>853, y>1152 */
+function lock(){
+  const t=$('txt'),s=$('layer').getBoundingClientRect().width/1080,r=t.getBoundingClientRect();
+  if(!s)return;
+  const w=r.width/s,h=r.height/s;
+  let x=Math.min(Math.max(st.x,65+w/2),1015-w/2),y=Math.min(Math.max(st.y,269+h/2),1248-h/2);
+  if(x+w/2>853&&y+h/2>1152)y=1152-h/2;
+  st.x=x;st.y=y;t.style.left=x+'px';t.style.top=y+'px';
+}
+function draw(){
+  const w=words();R=rowsOf(w);
+  const t=$('txt');t.style.textAlign=st.align;t.style.alignItems=st.align==='left'?'flex-start':st.align==='right'?'flex-end':'center';
+  render(1,1);
+  const s=$('layer').getBoundingClientRect().width/1080;
+  if(s){
+    const wid=role=>Math.max(0,...[...t.querySelectorAll('span[data-i]')].filter(sp=>R[+sp.dataset.i].r===role).map(sp=>sp.getBoundingClientRect().width/s));
+    let fT=Math.min(1,930/(wid('h')||1)),fS=Math.min(1,930/(wid('s')||1));
+    if(fT<1||fS<1)render(fT,fS);
+    const h=t.getBoundingClientRect().height/s;if(h>950){const f=950/h;fT*=f;fS*=f;render(fT,fS)}
+    fitF=Math.min(fT,fS);
+  }else fitF=1;
+  lock();
+  if(document.activeElement!==$('w0'))$('w0').value=w.w0;if(document.activeElement!==$('w1'))$('w1').value=w.w1;if(document.activeElement!==$('w2'))$('w2').value=w.w2;
+  $('acc').value=st.col;$('caps').checked=st.caps;$('spaced').checked=st.spaced;
+  if(!vid.src)$('sample').style.background=mood(st.cat);
+  document.querySelectorAll('.stl').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===st.sty));
+  document.querySelectorAll('.stl .a').forEach(a=>apply(a,css(line(['Inter',600,0],74,a.dataset.s,st.col,true),26/74)));
+  document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c.toLowerCase()===st.col.toLowerCase()));
+  document.querySelectorAll('.seg button[data-a]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.align));
+  document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
+  $('oneWrap').classList.toggle('hidden',st.mode!=='one');$('twoWrap').classList.toggle('hidden',st.mode==='one');$('sWrap').classList.toggle('hidden',st.mode==='one');
+  $('tLbl').textContent=st.mode==='one'?'Font':'Title font';
+  $('sizeV').textContent=st.size+'%'+(fitF<1?' (shrunk to fit)':'');$('size').value=st.size;
+  warn();dv();save();
+}
+function box(el){const Lr=$('layer').getBoundingClientRect(),r=el.getBoundingClientRect(),s=Lr.width/1080;return{x0:(r.left-Lr.left)/s,x1:(r.right-Lr.left)/s,y0:(r.top-Lr.top)/s,y1:(r.bottom-Lr.top)/s}}
+function warn(){
+  const w=[],hw=R.filter(r=>r.r==='h').map(r=>r.t).join(' ').trim().split(/\s+/).filter(Boolean).length;
+  if(A.s<70)w.push(`Your ${st.mode==='one'?'text':'title'} is long, so it was shrunk to fit the safe zone and is now under 70 px. Shorten it or break it into 2 lines.`);
+  if(R.some(r=>r.r==='s')&&B.s<48)w.push('The subtext is under 48 px. Below this, people squint or scroll. Shorten it.');
+  if(R.length>2)w.push('Keep it to 2 lines max. Long, busy blocks of text get skipped.');
+  if(SCRIPTS.includes(tF()[0])&&hw>3)w.push('Scripts and handwriting are for 1 to 3 words. Shorten the text or pick a plainer font.');
+  if(st.caps&&hw>5)w.push('Caps work for a short label. For a full sentence, sentence case is easier to read.');
+  const lc=lowContrast();if(lc)w.push(lc);
+  $('warns').innerHTML=w.length?w.map(x=>`<div class="note bad">${x}</div>`).join(''):'<div class="note ok">Inside the safe zone and easy to read.</div>';
+}
+/* compares the text color with the video behind it; only for styles without their own backing */
+function lowContrast(){
+  if(!vid.src||!['plain','shadow'].includes(A.sty))return '';
+  const d=frame();if(!d)return '';
+  const b=box($('txt')),x0=Math.max(0,Math.floor(b.x0/20)),x1=Math.min(53,Math.ceil(b.x1/20)),y0=Math.max(0,Math.floor(b.y0/20)),y1=Math.min(95,Math.ceil(b.y1/20));
+  const Ls=[];for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=(y*54+x)*4;Ls.push(lum(hex(d[i],d[i+1],d[i+2])))}
+  if(!Ls.length)return '';Ls.sort((a,b)=>a-b);
+  /* WCAG large-text minimum is 3:1. Checked against the worst 10% of the footage behind the text, so one bright or dark patch counts. */
+  const worst=lum(A.color)>.18?Ls[Math.floor(Ls.length*.9)]:Ls[Math.floor(Ls.length*.1)];
+  const r=(Math.max(lum(A.color),worst)+.05)/(Math.min(lum(A.color),worst)+.05);
+  return r<TUNING.minContrast?`Hard to read here: the text and the footage behind it are too close in brightness (${r.toFixed(1)}:1, aim for ${TUNING.minContrast}:1 or more). Try Outline or Background, a lighter or darker color, or move it to a calmer spot.`:'';
+}
+const FACE=f=>{const n={300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold'}[f[1]]||f[1];return f[2]?(n==='Regular'?'Italic':n+' Italic'):n};
+function dv(){
+  const sw=h=>`<span class="dot" style="background:${h}"></span>${h.toUpperCase()}`;
+  const spans=[...$('txt').querySelectorAll('span[data-i]')];
+  const block=(name,L,role)=>{
+    const mine=spans.filter(sp=>R[+sp.dataset.i].r===role);if(!mine.length)return [];
+    const r=[['h',name],['s','Title, Rich Text'],
+      ['Text',mine.map(sp=>`"${esc(R[+sp.dataset.i].t)}"`).join(', then a second title: ')],
+      ['Font family',`<b>${esc(L.f[0])}</b>`],['Font face',FACE(L.f)],['Color',sw(L.color)],
+      ['Size',`Match the reference image. (In Premiere, set font size ${L.s}.)`],
+      ['Tracking',L.track?`Raise it until the letters spread like the preview (${L.track} em)`:'Default'],
+      ['Font case',L.caps?'Uppercase':'Default'],['Alignment',st.align[0].toUpperCase()+st.align.slice(1)]];
+    mine.forEach(sp=>{const b=box(sp);r.push(['Position',`"${esc(R[+sp.dataset.i].t)}": drag it in the viewer onto the reference image. Its center is ${Math.round((b.x0+b.x1)/2)} px from the left, ${Math.round((b.y0+b.y1)/2)} px from the top`])});
+    r.push(['s','Drop Shadow']);
+    r.push(...(L.sh?[['Color',sw(L.sh.c)],['Opacity',L.sh.o+'%'],['Offset','Straight down, a little (about '+L.sh.y+' px)'],['Blur','Soft (about '+L.sh.b+' px)']]:[['Opacity','0 (off)']]));
+    r.push(['s','Stroke']);
+    r.push(...(L.stroke?[['Color',sw(L.stroke.c)],['Size',L.stroke.w+' (pixels)']]:[['Size','0 (off)']]));
+    r.push(['s','Background']);
+    r.push(...(L.bg?[['Color',sw(L.bg.c)],['Opacity','100%'],['Width, Height','Just bigger than the words: about '+L.bg.px+' px past each end, '+L.bg.py+' px above and below'],['Corner radius','Rounded (about '+L.bg.r+' px)'],['Outline width','0']]:L.mk?[['Color',sw(L.mk.c)],['Opacity','100%'],['Width','About '+L.mk.px+' px past each end of the words'],['Height','About 70% of the letter height'],['Center','Move it a little down so the tops of tall letters peek out'],['Corner radius','0']]:[['Opacity','0 (off)']]));
+    const sys=SYS[L.f[0]];if(sys)r.push(['s','No time to install?'],['Mac',sys[0]],['Windows',sys[1]]);
+    return r;
+  };
+  const one=st.mode==='one';
+  const rows=block(one?'Your text':'Title',A,'h').concat(block('Subtext',B,'s'));
+  $('dv').innerHTML=rows.map(r=>r[0]==='h'?`<h3>${r[1]}</h3>`:r[0]==='s'?`<div class="grp">${r[1]}</div>`:`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+  const fams=[...new Set([A.f[0]].concat(R.some(r=>r.r==='s')?[B.f[0]]:[]))];
+  $('fontLinks').innerHTML=fams.map(f=>`<a class="btn mini" href="https://fonts.google.com/specimen/${f.replace(/ /g,'+')}" target="_blank" rel="noopener">Get ${esc(f)} (free)</a>`).join('');
+}
+/* reference image: the text alone on a clear 1080 x 1920 PNG, to line the real title up against */
+function refPng(){
+  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+  [...$('txt').querySelectorAll('span[data-i]')].forEach(sp=>{
+    const L=R[+sp.dataset.i].r==='h'?A:B,b=box(sp),t=L.caps?R[+sp.dataset.i].t.toUpperCase():R[+sp.dataset.i].t,cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,h=b.y1-b.y0;
+    x.save();
+    if(L.bg){x.fillStyle=L.bg.c;x.beginPath();x.roundRect(b.x0,b.y0,b.x1-b.x0,h,L.bg.r);x.fill()}
+    if(L.mk){x.fillStyle=L.mk.c;x.fillRect(b.x0,b.y0+h*.24,b.x1-b.x0,h*.7)}
+    x.font=`${L.f[2]?'italic ':''}${L.f[1]} ${L.s}px "${L.f[0]}"`;x.textAlign='center';x.textBaseline='middle';
+    if('letterSpacing' in x)x.letterSpacing=(L.track*L.s)+'px';
+    if(L.stroke){x.lineJoin='round';x.lineWidth=L.stroke.w*2;x.strokeStyle=L.stroke.c;x.strokeText(t,cx,cy)}
+    if(L.sh){x.shadowColor=rgba(L.sh.c,L.sh.o);x.shadowBlur=L.sh.b;x.shadowOffsetY=L.sh.y}
+    x.fillStyle=L.color;x.fillText(t,cx,cy);x.restore();
+  });
+  return c;
+}
+function copyText(){
+  return `On-screen text: ${cat().name}\nTimeline 1080 x 1920. One title per line.\n`+[...$('dv').children].map(e=>e.tagName==='H3'?'\n== '+e.textContent+' ==\n':e.tagName==='DIV'?'\n'+e.textContent+'\n':e.tagName==='DT'?e.textContent+': ':e.textContent+'\n').join('')+'\nFonts are free on Google Fonts. Install, then restart Resolve.';
+}
+$('refBtn').onclick=()=>{refPng().toBlob(bl=>{const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='text-reference-1080x1920.png';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent='If nothing downloaded, this preview blocks downloads. Open the page directly to download.'},'image/png')};
+$('copy').onclick=()=>{navigator.clipboard.writeText(copyText()).then(()=>$('copied').textContent='Copied. Paste it into your notes next to your editor.',()=>$('copied').textContent='Copy was blocked here. Select the settings above and copy them by hand.')};
+
+$('surprise').onclick=()=>{
+  const c=cat();st.tf=fk(rnd(c.t));st.sf=fk(rnd(c.s));
+  const prev=st.sty;let s;do{s=rnd(STY.slice(1))[0]}while(s===prev);st.sty=s;
+  const cols=palette.length?palette.concat(['#ffffff','#141414']):c.hl.concat(['#ffffff','#ffffff',rnd(PAL)]);
+  st.col=rnd(cols);st.caps=Math.random()<.25;st.spaced=st.caps&&Math.random()<.5;
+  /* keep it readable: no outlines on scripts, and re-roll style and color while the text fails the 3:1 check */
+  if(SCRIPTS.includes(tF()[0])&&['outline','routline'].includes(st.sty))st.sty=rnd(['bg','rbg','shadow']);
+  renderFonts();draw();
+  for(let k=0;k<12&&vid.src&&lowContrast();k++){st.sty=rnd(['outline','bg','rbg','routline']);if(SCRIPTS.includes(tF()[0])&&st.sty.includes('outline'))st.sty='rbg';st.col=rnd(cols);draw()}
+};
+$('sampleTxt').onclick=()=>{st.wi=(st.wi+1)%cat().w.length;st.w0=st.w1=st.w2=null;draw()};
+$('w0').oninput=e=>{st.w0=e.target.value;draw()};
+$('w1').oninput=e=>{st.w1=e.target.value;draw()};
+$('w2').oninput=e=>{st.w2=e.target.value;draw()};
+$('caps').onchange=e=>{st.caps=e.target.checked;draw()};
+$('spaced').onchange=e=>{st.spaced=e.target.checked;draw()};
+$('acc').oninput=e=>{st.col=e.target.value;draw()};
+$('size').oninput=e=>{st.size=+e.target.value;draw()};
+document.querySelectorAll('.seg button[data-a]').forEach(b=>b.onclick=()=>{st.align=b.dataset.a;draw()});
+document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;draw()});
+$('center').onclick=()=>{st.x=540;st.y=760;draw()};
+$('szOn').onchange=e=>$('sz').style.display=e.target.checked?'':'none';
+
+const fit=()=>{const w=$('phone').clientWidth;$('layer').style.transform=`scale(${w/1080})`;draw()};
+const ro=new ResizeObserver(fit);ro.observe($('phone'));
+
+let drag=null;
+$('txt').addEventListener('pointerdown',e=>{if(picking)return;const s=$('phone').clientWidth/1080;drag={sx:e.clientX,sy:e.clientY,x:st.x,y:st.y,s};$('txt').setPointerCapture(e.pointerId);$('txt').classList.add('drag')});
+$('txt').addEventListener('pointermove',e=>{if(!drag)return;st.x=drag.x+(e.clientX-drag.sx)/drag.s;st.y=drag.y+(e.clientY-drag.sy)/drag.s;lock();});
+const end=()=>{if(drag){drag=null;$('txt').classList.remove('drag');draw()}};
+$('txt').addEventListener('pointerup',end);$('txt').addEventListener('pointercancel',end);
+
+const vid=$('vid');let url=null;
+function load(f){
+  if(!f)return;
+  if(f.type&&!f.type.startsWith('video/')){$('vidName').textContent="That file isn't a video. Pick an .mp4 or .mov file.";return}
+  if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(f);vid.src=url;
+  $('vidName').textContent=f.name;
+}
+vid.addEventListener('loadeddata',()=>{vid.classList.remove('hidden');$('changeVid').classList.remove('hidden');sugList=[];$('sugs').innerHTML='';$('suggest').textContent='Suggest 4 looks';$('sample').classList.add('hidden');$('empty').classList.add('hidden');$('tag').classList.add('hidden');['play','seek'].forEach(i=>$(i).disabled=false);grab()});
+vid.addEventListener('error',()=>{if(vid.src)$('vidName').textContent="This video won't play in your browser. Try Chrome, or export as H.264 .mp4."});
+vid.addEventListener('timeupdate',()=>{if(vid.duration)$('seek').value=Math.round(vid.currentTime/vid.duration*1000)});
+vid.addEventListener('play',()=>$('play').textContent='Pause');
+vid.addEventListener('pause',()=>{$('play').textContent='Play';grab()});
+vid.addEventListener('seeked',()=>{if(vid.paused)grab()});
+$('play').onclick=()=>vid.paused?vid.play().catch(()=>{}):vid.pause();
+$('seek').oninput=e=>{if(vid.duration)vid.currentTime=e.target.value/1000*vid.duration};
+$('file').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+$('file2').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+$('file3').addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''});
+const ph=$('phone');
+['dragenter','dragover'].forEach(t=>ph.addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('hidden')}));
+['dragleave','drop'].forEach(t=>ph.addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('hidden')}));
+document.addEventListener('dragover',e=>e.preventDefault());
+document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer?.files?.[0];if(f)load(f)});
+
+const cv=$('cv'),cx=cv.getContext('2d',{willReadFrequently:true});
+function frame(){
+  const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw)return null;
+  const r=9/16,cw=Math.min(vw,vh*r),chh=cw/r;
+  cx.drawImage(vid,(vw-cw)/2,(vh-chh)/2,cw,chh,0,0,54,96);
+  try{return cx.getImageData(0,0,54,96).data}catch(e){return null}
+}
+const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
+function grab(){
+  if(sugBusy)return;
+  const d=frame();if(!d)return;
+  const Bk={};
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0;if(mx<50)continue;const key=(r>>5)+','+(g>>5)+','+(b>>5);const o=Bk[key]||(Bk[key]={n:0,r:0,g:0,b:0,s:0});o.n++;o.r+=r;o.g+=g;o.b+=b;o.s+=sat}
+  const L=Object.values(Bk).map(o=>({h:hex(o.r/o.n,o.g/o.n,o.b/o.n),score:o.n*(0.3+o.s/o.n)})).sort((a,b)=>b.score-a.score);
+  const out=[];for(const c of L){const n=parseInt(c.h.slice(1),16),rgb=[n>>16,n>>8&255,n&255];if(out.every(h=>{const m=parseInt(h.slice(1),16);return Math.abs((m>>16)-rgb[0])+Math.abs((m>>8&255)-rgb[1])+Math.abs((m&255)-rgb[2])>90}))out.push(c.h);if(out.length===6)break}
+  palette=out;chips('vidChips',out);
+  $('chipNote').textContent='From this frame of your video. Pause on another frame for new colors.';
+  draw();
+}
+let picking=false;
+$('pick').onclick=()=>{if(!vid.src){$('chipNote').textContent='Load your video first, then pick a color from it.';return}picking=true;vid.pause();ph.style.cursor='crosshair';$('pick').textContent='Click the video...'};
+ph.addEventListener('click',e=>{if(!picking)return;picking=false;ph.style.cursor='';$('pick').textContent='Pick from video';const r=ph.getBoundingClientRect(),d=frame();if(!d)return;const x=Math.min(53,Math.floor((e.clientX-r.left)/r.width*54)),y=Math.min(95,Math.floor((e.clientY-r.top)/r.height*96)),i=(y*54+x)*4;st.col=hex(d[i],d[i+1],d[i+2]);draw()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&vid.src&&!e.target.matches('textarea,input,select,button')){e.preventDefault();$('play').click()}});
+
+/* ---------- Suggestions for your video: category + concept words + video frames, all local ---------- */
+const hueOf=h=>{const n=parseInt(h.slice(1),16);let r=(n>>16)/255,g=(n>>8&255)/255,b=(n&255)/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let H=0;if(d){if(mx===r)H=((g-b)/d)%6;else if(mx===g)H=(b-r)/d+2;else H=(r-g)/d+4}H=(H*60+360)%360;return{h:H,s:mx?d/mx:0,v:mx}};
+const fromHsv=(H,S,V)=>{const f=n=>{const k=(n+H/60)%6;return V-V*S*Math.max(0,Math.min(k,4-k,1))};return hex(f(5)*255,f(3)*255,f(1)*255)};
+function conceptMood(t){
+  const w=(t||'').toLowerCase().match(/[a-z0-9$'-]+/g)||[],sc={};
+  for(const g in MOODW)sc[g]=w.filter(x=>MOODW[g].includes(x)).length;
+  const warm=w.filter(x=>WARMW.includes(x)).length-w.filter(x=>COOLW.includes(x)).length;
+  return{sc,warm,top:Object.keys(sc).filter(g=>sc[g]>0).sort((a,b)=>sc[b]-sc[a])};
+}
+/* bands inside the safe zone (y in 1080x1920) */
+function bandStats(frames){
+  return BANDS.map(B=>{let L=0,busy=0,n=0;const all=[];
+    for(const d of frames){for(let y=Math.floor(B.y0/20);y<Math.floor(B.y1/20);y++)for(let x=4;x<50;x++){const i=(y*54+x)*4,j=i+4,k=i+216;const l=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]);const lx=(.2126*d[j]+.7152*d[j+1]+.0722*d[j+2]),ly=(.2126*d[k]+.7152*d[k+1]+.0722*d[k+2]);L+=l;all.push(l/255);busy+=Math.abs(l-lx)+Math.abs(l-ly);n++}}
+    all.sort((a,b)=>a-b);
+    return Object.assign({},B,{L:L/n/255,busy:busy/n/255,p10:all[Math.floor(all.length*.1)],p90:all[Math.floor(all.length*.9)]})});
+}
+async function sampleFrames(){
+  if(!vid.src||!vid.duration)return[];
+  const keep=vid.currentTime,wasPaused=vid.paused,out=[];vid.pause();
+  const seek=t=>new Promise(r=>{const f=()=>{vid.removeEventListener('seeked',f);r()};vid.addEventListener('seeked',f);vid.currentTime=t;setTimeout(f,1500)});
+  sugBusy=true;
+  for(const p of [.1,.3,.5,.7,.9]){await seek(p*vid.duration);const d=frame();if(d)out.push(new Uint8ClampedArray(d))}
+  await seek(keep);sugBusy=false;if(!wasPaused)vid.play().catch(()=>{});
+  return out;
+}
+function framePalette(frames){
+  const Bk={};
+  for(const d of frames)for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b);if(mx<50)continue;const key=(r>>5)+','+(g>>5)+','+(b>>5);const o=Bk[key]||(Bk[key]={n:0,r:0,g:0,b:0});o.n++;o.r+=r;o.g+=g;o.b+=b}
+  const L=Object.values(Bk).map(o=>({h:hex(o.r/o.n,o.g/o.n,o.b/o.n),n:o.n}));
+  L.sort((a,b)=>b.n-a.n);const out=[];
+  for(const c of L){const n=parseInt(c.h.slice(1),16),rgb=[n>>16,n>>8&255,n&255];if(out.every(h=>{const m=parseInt(h.slice(1),16);return Math.abs((m>>16)-rgb[0])+Math.abs((m>>8&255)-rgb[1])+Math.abs((m&255)-rgb[2])>90}))out.push(c.h);if(out.length===8)break}
+  return out;
+}
+/* brighten a video color into a usable text/box color */
+const far=(a,b)=>{const x=parseInt(a.slice(1),16),y=parseInt(b.slice(1),16);return Math.abs((x>>16)-(y>>16))+Math.abs((x>>8&255)-(y>>8&255))+Math.abs((x&255)-(y&255))};
+const pop=h=>{const c=hueOf(h);return c.s<.18?h:fromHsv(c.h,Math.max(c.s,.55),Math.max(c.v,.85))};
+let sugBusy=false,sugList=[],sugRound=0,sugShot=null;
+function snapshot(){
+  if(!vid.src||!vid.videoWidth)return null;
+  try{const c=document.createElement('canvas');c.width=216;c.height=384;const vw=vid.videoWidth,vh=vid.videoHeight,cw=Math.min(vw,vh*9/16),chh=cw*16/9;c.getContext('2d').drawImage(vid,(vw-cw)/2,(vh-chh)/2,cw,chh,0,0,216,384);return c.toDataURL('image/jpeg',.7)}catch(e){return null}
+}
+async function suggest(){
+  if(sugBusy)return;
+  const c=cat(),m=conceptMood($('concept').value);
+  $('suggest').disabled=true;$('sugNote').textContent=vid.src?'Looking at your video...':'No video yet, so this uses your category and concept only.';
+  const frames=await sampleFrames();sugShot=snapshot();
+  const bands=frames.length?bandStats(frames):BANDS.map(b=>Object.assign({},b,{L:.5,p10:.2,p90:.8,busy:.03}));
+  let vpal=frames.length?framePalette(frames):[];
+  /* category's own groups, nudged by the concept */
+  const gs={};c.t.forEach(f=>{const g=grp(f);gs[g]=(gs[g]||0)+1});
+  m.top.forEach((g,i)=>{if(gs[g])gs[g]+=6-i*2});
+  const order=Object.keys(gs).sort((a,b)=>gs[b]-gs[a]);
+  const fontsIn=g=>c.t.filter(f=>grp(f)===g);
+  const used=new Set();
+  const pickFont=(prefer)=>{for(const g of prefer.concat(order)){const fs=fontsIn(g).filter(f=>!used.has(fk(f)));if(fs.length){const f=fs[(sugRound+used.size)%fs.length];used.add(fk(f));return f}}const f=c.t.find(f=>!used.has(fk(f)))||c.t[0];used.add(fk(f));return f};
+  /* colors: video colors made vivid, sorted by the concept's warm/cool lean, then category highlights */
+  let accents=vpal.map(pop).filter(h=>hueOf(h).s>.25);
+  if(m.warm)accents.sort((a,b)=>{const w=h=>{const H=hueOf(h).h;return (H<60||H>320)?1:(H>160&&H<280)?-1:0};return (w(b)-w(a))*Math.sign(m.warm)});
+  if(!accents.length)accents=c.hl.filter(h=>h.toLowerCase()!=='#ffffff').concat(['#ffe36e','#ff9f1c','#4d8bff','#ff5c8a']);
+  /* nudge a color darker or lighter until black or white text on it reaches 4.5:1 (keeps its hue) */
+  const fixBox=h=>{const q=hueOf(h);if(q.s<.05||ratio(con(h),h)>=TUNING.boxContrast)return h;
+    /* fails with black or white text: make it a soft pastel of the same hue (no muddy darkening) */
+    let S=Math.min(q.s,.5);let c=fromHsv(q.h,S,1);for(let i=0;i<12&&ratio(con(c),c)<TUNING.boxContrast;i++){S-=.05;c=fromHsv(q.h,Math.max(.08,S),1)}return c};
+  const acc=k=>fixBox(accents[(k+sugRound)%accents.length]);
+  const comp=h=>{const q=hueOf(h);return fromHsv((q.h+180)%360,Math.max(.6,q.s),.95)};
+  const byCalm=[...bands].sort((a,b)=>a.busy-b.busy),calm=byCalm[0],busiest=byCalm[byCalm.length-1];
+  const busyT=TUNING.busyCutoff,dark=b=>b.p90<TUNING.darkSpot,light=b=>b.p10>TUNING.brightSpot;
+  const g=v=>{const x=Math.round(Math.min(1,Math.max(0,v))*255);return hex(x,x,x)};
+  /* checks against the worst part of the spot: light text vs its brightest 10%, dark text vs its darkest 10% */
+  const okOn=(col,b,min)=>ratio(col,lum(col)>.18?g(b.p90):g(b.p10))>=min;
+  const readable=(col,b)=>okOn(col,b,TUNING.minContrast)?col:(dark(b)?'#ffffff':'#141414');
+  const where=b=>b.n==='middle'?'the middle':b.n==='top'?'the top':'the lower part';
+  const S=[];
+  /* 1. Easy read: calmest spot, style chosen by what's behind it */
+  {const b=calm,f=pickFont(['Simple']);let sty,col,why;const V=frames.length;
+    if(b.busy>busyT){sty='rbg';col='#ffffff';why=`Even the calmest spot is busy, so a box behind the words keeps them readable. Placed in ${where(b)}.`}
+    else if(V&&dark(b)){sty='shadow';col=readable(acc(0),b);why=`${where(b)[0].toUpperCase()+where(b).slice(1)} of your video is calm and dark, so light text with a soft shadow is enough.`}
+    else if(V&&light(b)){sty='outline';col='#ffffff';why=`${where(b)[0].toUpperCase()+where(b).slice(1)} of your video is calm and bright, so white text with a dark outline stays crisp.`}
+    else{sty='bg';col='#ffffff';why=V?`The background behind the text is mid-tone or mixed, so a box keeps it easy to read. Placed in ${where(b)}.`:'A simple font on a box, readable on any footage. Load your video so this can check what sits behind the text.'}
+    S.push({name:'Easy read',f,sty,col,caps:false,y:b.y,why,bandW:lum(col)>.18?b.p90:b.p10})}
+  /* 2. Punchy: bold font, box in a color from the video */
+  {const b=bands.find(x=>x.n==='top')||calm,f=pickFont(['Bold']);const col=acc(1);
+    S.push({name:'Punchy',f,sty:'rbg',col,caps:true,y:b.y,why:`Bold font on a box in ${vpal.length?'a color from your video':"this category's colors"}. Good for a hook in the first seconds.`})}
+  /* 3. Your mood: concept's group */
+  {const g=m.top[0]||order[0],f=pickFont([g]),b=byCalm[1]||calm;const scr=SCRIPTS.includes(f[0]);const sty=scr?((b.busy>busyT||!dark(b))?'rbg':'shadow'):(b.busy>busyT?'bg':(light(b)?'routline':'outline'));const fresh=[2,0,3,4,5].map(acc).concat(c.hl.map(fixBox)).find(h=>!S.some(x=>far(x.col,h)<120))||fixBox(comp(acc(1)));const col=sty==='shadow'?readable(fresh,b):sty==='outline'?'#ffffff':fresh;
+    S.push({name:m.top.length?'Matches your concept':'Category mood',f,sty,col,caps:false,y:b.y,why:m.top.length?`Your concept reads ${g==='Handwritten'?'cozy and personal':g==='Bold'?'punchy and direct':g==='Retro'?'vintage':g==='Playful'?'fun and playful':'clean and clear'}, so this uses a ${g.toLowerCase()} font.`:`Paste your concept to tune this one. For now it follows the ${c.name} mood.`})}
+  /* 4. Wildcard: a font group not used yet, a soft tint or a video color on a box; outlines only on calm footage and never on scripts */
+  {const left=order.filter(g=>!S.some(s=>grp(s.f)===g));const f=pickFont(left.length?[left[sugRound%left.length]]:[]);
+    const scr=SCRIPTS.includes(f[0])||['Playful','Handwritten'].includes(grp(f));const b=calm;const busy=b.busy>busyT;
+    const tints=['#f6d6df','#ffe36e','#b6f5c9','#f4efe6','#d3fb52','#ffffff'];
+    const col=fixBox(c.hl.filter(h=>h.toLowerCase()!=='#ffffff').concat([3,4].map(acc),tints).find(h=>!S.some(x=>far(x.col,h)<120))||'#ffe36e');
+    let sty=(busy||scr)?'rbg':'routline';
+    S.push({name:'Wildcard',f,sty,col,caps:false,y:b.y,why:busy?'Something different in a font group you haven\'t tried yet. It sits on a box because the footage behind it is busy.':'Something different in a font group you haven\'t tried yet.'})}
+  /* remember what sits behind looks without a box or outline, for the contrast line */
+  S.forEach(s=>{if(s.bandW==null){const b=bands.find(x=>x.y===s.y)||calm;s.bandW=lum(s.col)>.18?b.p90:b.p10}});
+  sugList=S;sugRound++;
+  renderSugs();
+  $('suggest').disabled=false;$('suggest').textContent='Show 4 more';
+  $('sugNote').textContent=frames.length?'Based on 5 frames from across your video.':'Load your video to match its colors and find a calm spot.';
+}
+function rd(s){
+  const L=line(s.f,84,s.sty,s.col,true);let r;
+  if(L.bg)r=ratio(L.color,L.bg.c);else if(L.stroke)r=ratio(L.color,L.stroke.c);else if(s.bandW!=null){const w=lum(hex(s.bandW*255,s.bandW*255,s.bandW*255));r=(Math.max(lum(L.color),w)+.05)/(Math.min(lum(L.color),w)+.05)}else return '';
+  return r>=TUNING.minContrast?`Easy to read: ${r.toFixed(1)}:1 contrast`:`Check it on your video: ${r.toFixed(1)}:1 contrast`;
+}
+function renderSugs(){
+  const rows=rowsOf(words()).slice(0,3);
+$('sugs').innerHTML=sugList.map((s,i)=>`<button class="sug" data-i="${i}" aria-pressed="false"><span class="pv" style="background-image:${sugShot?`url(${sugShot})`:mood(st.cat)};background-position:center ${Math.round(s.y/1920*100)}%">${rows.map((r,k)=>`<span data-r="${k}"></span>`).join('')}</span><span class="tx"><b>${esc(s.name)}</b><i>${esc(fname(s.f))} · ${esc(STY.find(x=>x[0]===s.sty)[1])} · ${s.col.toUpperCase()}</i><i>${esc(s.why)}</i><i class="rd">${rd(s)}</i></span></button>`).join('');
+  $('sugs').querySelectorAll('.sug').forEach(b=>{
+    const s=sugList[+b.dataset.i],save0=st.caps;st.caps=s.caps;
+    const sc=.2;b.querySelectorAll('[data-r]').forEach(sp=>{const r=rows[+sp.dataset.r];apply(sp,css(r.r==='h'?line(s.f,84,s.sty,s.col,true):line(sF(),54,s.sty,s.col,false),sc));sp.textContent=r.t});
+    st.caps=save0;
+    b.onclick=()=>{st.tf=fk(s.f);st.sty=s.sty;st.col=s.col;st.caps=s.caps;st.spaced=false;st.y=s.y;st.x=540;st.ftab='All';
+      $('sugs').querySelectorAll('.sug').forEach(x=>x.setAttribute('aria-pressed',x===b));renderFonts();draw();
+      if(innerWidth<=800)$('phone').scrollIntoView({behavior:'smooth',block:'center'})};
+  });
+}
+$('suggest').onclick=suggest;
+$('concept').value=st.concept||'';
+$('concept').oninput=e=>{st.concept=e.target.value;save()};
+chips('palChips',PAL);
+renderStyles();renderCats();renderFonts();draw();
+document.fonts&&document.fonts.ready.then(()=>{renderFonts();draw()});
+/* read-only hooks for tests/run.mjs */
+window.__lab={get sugList(){return sugList},rd,box,SCRIPTS,TUNING};
+
+}
+</script>
+</body>
+</html>
