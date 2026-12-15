@@ -1,13 +1,20 @@
 # Text style lab
 
-A browser-only tool for video creators. Load your own 9:16 video, pick your video category, and mix the approved fonts for that category with text styles (outline, reverse outline, background, reverse background, shadow) and colors pulled from the video. Text always stays inside the safe zone, and the page lists the settings to rebuild it in DaVinci Resolve or Premiere Pro.
+A browser-only tool for creators of short vertical videos. Pick your video category, load your 9:16 video and add your words, then choose from designed text looks: shadows, outlines, reverse outlines, boxes, pills, stickers, retro and long shadows, glows, highlighters and wavy text. Each look takes its colors from your footage, switches to a readable version when the footage behind it is light or busy, and stays inside the safe zone with letters big enough to read. Fine-tune the font, style, colors, size and place, then get the settings and a reference image to rebuild it in free DaVinci Resolve.
 
 Everything runs locally in the browser; videos are never uploaded.
 
 ## Run it
 
-It's a single file: open `index.html` in a browser (Chrome works best). Fonts load from Google Fonts, so you need an internet connection for them.
+Open `index.html` in a browser (Chrome works best). It loads the files in `looks/`, so keep the folder together. Fonts load from Google Fonts, so you need an internet connection for them.
 
-## Tuning
+## Files
 
-The `TUNING` object and the `CATS` list at the top of the script in `index.html` hold the numbers and category data (fonts, sample words, highlight colors) that decide how the lab behaves.
+- `index.html`: the app. The `TUNING` object at the top of its script holds the numbers that decide how it behaves.
+- `looks/*.js`: the look recipes for each category (`LOOKS`: the 6 shown first, `MORE` and `EXTRA`: behind Show more looks).
+- `looks/render.js`: draws a look; shared by the app and the review board.
+- `looks/caps.js`: each font's capital height, for the letter-size rule.
+- `looks/categories.js`: category names and the stand-in footage used without a video.
+- `design/look-review.html`: the review board for approving looks.
+- `davinci/`: DaVinci Resolve presets and the safe-zone guide.
+- `docs/design/`: the brief, audit, look recipes and research.
