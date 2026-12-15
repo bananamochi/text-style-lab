@@ -140,6 +140,21 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
         <div class="layer" id="layer">
           <svg id="sz" viewBox="0 0 1080 1920" aria-hidden="true"><path fill="#e23b4d" fill-opacity=".25" fill-rule="evenodd" d="M0 0H1080V1920H0Z M65 269H1015V1152H853V1249H65Z"/><path fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-dasharray="18 12" d="M65 269H1015V1152H853V1249H65Z"/></svg>
           <div id="txt" role="img" aria-label="Text preview"></div>
+          <svg id="ui" viewBox="0 0 1080 1920" aria-hidden="true" font-family="Inter, system-ui, sans-serif" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+            <defs><filter id="uish" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter></defs>
+            <g filter="url(#uish)">
+              <path d="M92 70H34M62 42 34 70l28 28"/><path d="M870 42v56M842 70h56"/><path d="M970 55h56M970 88h56"/><circle cx="988" cy="55" r="9" fill="#fff"/><circle cx="1008" cy="88" r="9" fill="#fff"/>
+              <path d="M1000 1210c-30-20-38-36-38-50 0-14 10-24 22-24 8 0 13 4 16 10 3-6 8-10 16-10 12 0 22 10 22 24 0 14-8 30-38 50z"/>
+              <path d="M1032 1374a32 32 0 1 0-10 12l14 6z"/>
+              <path d="M966 1502l70-2-34 62-6-34zM996 1528l40-28"/>
+              <path d="M974 1676h52v56l-26-20-26 20z"/>
+              <path d="M974 1866h52M974 1892h52"/>
+              <circle cx="100" cy="1737" r="55" fill="rgba(255,255,255,.22)"/>
+              <rect x="606" y="1703" width="180" height="74" rx="22"/>
+              <g fill="#fff" stroke="none" font-weight="600" text-anchor="middle" font-size="30"><text x="1000" y="1268">12.4K</text><text x="1000" y="1442">152</text><text x="1000" y="1620">2,113</text><text x="1000" y="1790">5,774</text><text x="696" y="1752" font-size="34">Follow</text></g>
+              <g fill="#fff" stroke="none"><text x="178" y="1728" font-size="38" font-weight="600">your.handle</text><text x="178" y="1778" font-size="30">Original audio</text><text x="44" y="1858" font-size="32">Your caption shows here...</text></g>
+            </g>
+          </svg>
         </div>
         <span class="tag" id="tag">Sample footage</span>
         <div class="empty" id="empty"><label class="btn primary" for="file">Choose your video<input type="file" id="file" accept="video/*"></label></div>
@@ -149,7 +164,8 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
         <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Scrub through video" disabled>
         <div class="prow">
           <button class="primary" id="play" disabled>Play</button>
-          <label class="toggle"><input type="checkbox" id="szOn"> Show safe zone</label>
+          <label class="toggle"><input type="checkbox" id="szOn"> Safe zone</label>
+          <label class="toggle"><input type="checkbox" id="uiOn"> App buttons</label>
         </div>
         <div class="prow" id="sampleRow"><span class="small" style="margin:0">Sample footage:</span><div class="seg" role="group" aria-label="Sample footage" id="samplePick"><button data-k="light">Light</button><button data-k="dark">Dark</button><button data-k="busy">Busy</button></div></div>
         <p class="hint">Drag the text to move it. It can't leave the safe zone. Your video stays on this computer; nothing is uploaded.</p>
@@ -200,6 +216,8 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
           <span class="lbl" style="margin-top:0">Title style</span>
           <div class="trts" id="trts"></div>
           <p class="small">There's no "None": a look always has a style, so it never goes plain.</p>
+          <label class="toggle" style="margin-top:10px"><input type="checkbox" id="waveOn"> Wavy letters</label>
+          <p class="small" id="waveNote" style="margin-top:4px">Moves the letters up and down. Works with any style above; turn on Box or Pill if you want a background.</p>
         </div>
         <div class="tp" data-t="2" role="tabpanel">
           <span class="lbl" style="margin-top:0">Title color</span>
@@ -289,7 +307,8 @@ const TUNING={
 const FEEL={"books":"Storytelling and reactions. Think book covers, setlists and hot takes.","home":"Calm, clean and natural. Think soft labels and tidy lists.","gardening":"Fresh and organic. Soft serifs and handwritten notes.","diy":"Handmade and hands-on. Think markers, labels and step numbers.","food":"Warm and appetizing. Think recipe cards, handwritten notes and bold steps.","pets":"Playful and friendly. Text can sound like your pet.","outdoor":"Adventurous and editorial. Think postcards, maps and trail signs.","tech":"Clean and techy. Think specs, mono fonts and condensed labels.","education":"Clear and structured. Easy to read first, styled second.","work":"Confident and professional. Clean sans and bold numbers.","money":"Clear and trustworthy. Bold numbers, plain words.","relationships":"Warm and personal. Scripts and soft serifs for special moments.","fitness":"Energetic for workouts, calm for wellness. Match your pace.","beauty":"Soft, elegant and cute. Think magazine serifs and pretty scripts.","daily":"Casual and personal. Like a diary or a text to a friend."};
 const ORDER=['food','beauty','fitness','pets','home','books','gardening','diy','outdoor','tech','education','work','money','relationships','daily'];
 const TOPS={top:330,middle:640,bottom:860};
-const TRT=[['shadow','Shadow'],['box','Box'],['pill','Pill'],['outline','Outline'],['routline','Reverse outline'],['hollow','Hollow'],['sticker','Sticker'],['hard','Retro shadow'],['long','Long shadow'],['glow','Glow'],['marker','Highlighter'],['wave','Wave']];
+const TRT=[['shadow','Shadow'],['box','Box'],['pill','Pill'],['outline','Outline'],['routline','Reverse outline'],['hollow','Hollow'],['sticker','Sticker'],['hard','Retro shadow'],['long','Long shadow'],['glow','Glow'],['marker','Highlighter']];
+const WAVE_OK=['shadow','box','pill','outline','routline'];
 const ROLES=[['white','White'],['cream','Cream'],['ink','Ink'],['accent','Bold color from your video'],['tint','Soft color from your video'],['deep','Dark color from your video']];
 const WN={300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
 const {lum,ratio,col,isLight,adapt,lineEl}=TSL;
@@ -301,7 +320,7 @@ const capOf=f=>(window.CAPS[f]||.7);
 const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
 /* ---------- state ---------- */
-let st={stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false};
+let st={stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false,ui:false};
 try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o)}catch(e){}
 const save=()=>{try{localStorage.setItem('tsl-app',JSON.stringify(st))}catch(e){}};
 let sig={};try{sig=JSON.parse(localStorage.getItem('tsl-signature')||'{}')}catch(e){}
@@ -312,7 +331,7 @@ const allLooks=()=>(sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
 const SCRIPT=['Caveat','Great Vibes','Yellowtail','Petit Formal Script','Aguafina Script','Kalam','Permanent Marker','Dr Sugiyama','Engagement'];
 /* Style families for the filter in Pick a look. A look can be in more than one. */
 const FAM=[['box','Boxes & labels'],['outline','Outlines'],['shadow','Shadows & glows'],['script','Handwritten'],['fun','Fun effects']];
-function famsOf(r){const t=r.title,k=treatmentOf(t),f=new Set();if(['box','pill','marker'].includes(k))f.add('box');if(['outline','routline','hollow','sticker','double'].includes(k))f.add('outline');if(['shadow','hard','long','glow'].includes(k))f.add('shadow');if(SCRIPT.includes(t.font))f.add('script');if(['wave','sticker','glow','double','long'].includes(k)||r.rotate)f.add('fun');return f}
+function famsOf(r){const t=r.title,k=treatmentOf(t),f=new Set();if(['box','pill','marker'].includes(k))f.add('box');if(['outline','routline','hollow','sticker','double'].includes(k))f.add('outline');if(['shadow','hard','long','glow'].includes(k))f.add('shadow');if(SCRIPT.includes(t.font))f.add('script');if(['sticker','glow','double','long'].includes(k)||t.fx==='wave'||r.rotate)f.add('fun');return f}
 const place=r=>r.place||(window.PLACE||{})[st.cat]||'middle';
 const curRec=()=>allLooks().find(r=>r.id===st.look)||firstSix()[0];
 
@@ -375,7 +394,7 @@ function sceneFor(y,h){
 
 /* ---------- the look as tuned ---------- */
 function treatmentOf(t){
-  if(t.fx==='wave')return 'wave';if(t.fx)return t.fx;if(t.box)return t.round?'pill':'box';
+  if(t.fx&&t.fx!=='wave')return t.fx;if(t.box)return t.round?'pill':'box';
   if(t.stroke)return isLight(t.color)?'outline':'routline';return 'shadow';
 }
 function applyTrt(t,k){
@@ -391,13 +410,13 @@ function applyTrt(t,k){
   if(k==='long'){n.fx='long';n.fxc='deep';if(!lc)n.color='tint'}
   if(k==='glow'){n.fx='glow';n.fxc='accent';n.color='white'}
   if(k==='marker'){n.fx='marker';n.fxc='accent';n.color='white'}
-  if(k==='wave'){n.fx='wave';n.box='white';n.color='ink'}
   return n;
 }
 const fxSlot=t=>t.box?'box':t.fx&&t.fx!=='wave'&&t.fx!=='hollow'&&t.fx!=='sticker'?'fxc':t.stroke?'stroke':null;
 function tuned(r){
   const o=clone(r),T=st.tune;
   if(T.trt)o.title=applyTrt(o.title,T.trt);
+  {const on=T.wave!=null?T.wave:r.title.fx==='wave';if(!o.title.fx||o.title.fx==='wave'){if(on)o.title.fx='wave';else delete o.title.fx}}
   if(T.font){o.title.font=T.font[0];o.title.w=T.font[1];o.title.i=T.font[2]}
   if(T.color)o.title.color=T.color;
   if(T.fxc){const s=fxSlot(o.title);if(s)o.title[s]=T.fxc}
@@ -406,7 +425,7 @@ function tuned(r){
   if(T.subFont){o.sub.font=T.subFont[0];o.sub.w=T.subFont[1];o.sub.i=T.subFont[2]}
   const k=(T.size||100)/100;
   o.title.px=Math.max(minPx(o.title.font),Math.round(o.title.px*k));o.sub.px=Math.max(minPx(o.sub.font),Math.round(o.sub.px*Math.min(1.15,Math.max(1,k))));
-  if(T.trt||T.color||T.fxc){delete o.light;delete o.busy}
+  if(T.trt||T.color||T.fxc||T.wave!=null){delete o.light;delete o.busy}
   return o;
 }
 
@@ -481,7 +500,7 @@ function draw(){
   t.style.transform=`translateX(-50%)${r.rotate?` rotate(${r.rotate}deg)`:''}`;
   lock();
   $('scene').style.cssText=frames.length?'display:none':'background:'+(window.SCENES[st.cat]||window.SCENES.food)[st.sample].css;
-  $('sz').style.display=st.sz?'':'none';$('szOn').checked=st.sz;
+  $('sz').style.display=st.sz?'':'none';$('szOn').checked=st.sz;$('ui').style.display=st.ui?'':'none';$('uiOn').checked=st.ui;
   t.setAttribute('aria-label',`Preview: ${spans.map(s=>s._text).join(', ')} in ${r.name}`);
   renderTune(r);checks();dv(r);save();
 }
@@ -532,6 +551,8 @@ function renderTune(r){
       const sp=lineEl(Object.assign(applyTrt({font:'Inter',w:700,px:30,color:'white'},b.dataset.k),{px:30}),{pal:{accent:'#ff9f1c',tint:'#ffe0b3',deep:'#8a3d0c'},bg:['#3a2d27']});sp._set('Aa');b.querySelector('.a').appendChild(sp)});
   }
   $('trts').querySelectorAll('.trt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===tr));
+  {const ok=WAVE_OK.includes(tr);$('waveOn').disabled=!ok;$('waveOn').checked=T.fx==='wave';
+   $('waveNote').textContent=ok?'Moves the letters up and down. Works without a background; pick Box or Pill if you want one.':'Wavy letters work with Shadow, Box, Pill, Outline or Reverse outline. Pick one of those first.'}
   const sc=scNow,vids=(vtop||[]).slice(0,4);
   const sw=(el,cur,on)=>{const opts=ROLES.map(([k,n])=>[k,n,col(k,sc)]).concat(vids.map(h=>[h,'Color from your video '+h,h]));
     $(el).innerHTML=opts.map(([k,n,h])=>`<button class="chip" style="background:${h}" data-c="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===cur}"></button>`).join('');
@@ -649,6 +670,8 @@ document.querySelectorAll('#align button').forEach(b=>b.onclick=()=>{st.align=b.
 document.querySelectorAll('#kindPick button').forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;draw();renderLooks()});
 document.querySelectorAll('#samplePick button').forEach(b=>b.onclick=()=>{st.sample=b.dataset.k;draw();renderLooks()});
 $('szOn').onchange=e=>{st.sz=e.target.checked;draw()};
+$('waveOn').onchange=e=>{st.tune.wave=e.target.checked;draw()};
+$('uiOn').onchange=e=>{st.ui=e.target.checked;draw()};
 $('reset').onclick=()=>{const r=curRec();st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw()};
 $('saveSig').onclick=()=>{const r=tuned(curRec());r.id='signature';r.name='My signature look';r.alias=r.alias||'Signature';r.place=Object.keys(TOPS).find(k=>TOPS[k]===Math.round(st.y))||place(r);delete r.isNew;sig[st.cat]=r;try{localStorage.setItem('tsl-signature',JSON.stringify(sig))}catch(e){}st.look='signature';st.tune={};$('sigNote').textContent='Saved on this computer. Use it again from Pick a look, with Use my signature look.';renderLooks();draw()};
 /* Inside the Claude artifact viewer, files are saved through its downloads capability; opened as a plain file, a normal download link works. */
