@@ -108,6 +108,20 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--line)}
 ol.steps{margin:0 0 14px;padding-left:20px;font-size:14px}
 .small{font-size:13px;color:var(--muted);margin:10px 0 0}
+.stages{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.stages button{border-radius:999px;border-color:var(--line);font-weight:500}
+.stages button[aria-current=step]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:650}
+.stg{display:none}.stg.on{display:block}
+.stagecard{padding:24px}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+.tabs button{min-height:40px;border:0;border-radius:8px;background:var(--soft);font-size:14px;font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);font-weight:650}
+.tp{display:none}.tp.on{display:block}
+.dirs{margin-bottom:14px}
+.dirs button{min-height:36px;border-radius:999px;border-width:1px;border-color:var(--line);font-size:13px;font-weight:500;padding:0 14px}
+.dirs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.stage{position:static;margin:0 auto}}
 @media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -117,6 +131,7 @@ ol.steps{margin:0 0 14px;padding-left:20px;font-size:14px}
   <h1>Text style lab</h1>
   <p class="lead">Designed text looks for your video. Pick your category and load your video. Each look takes its colors from your footage, stays easy to read and stays inside the safe zone. Fine-tune it, then rebuild it in free DaVinci Resolve.</p>
 
+  <nav class="stages" id="stages" aria-label="Stages"><button data-s="0">1. Set up</button><button data-s="1">2. Pick a look</button><button data-s="2">3. Fine-tune</button><button data-s="3">4. Export</button></nav>
   <div class="grid">
     <div class="stage">
       <div class="phone" id="phone">
@@ -142,10 +157,10 @@ ol.steps{margin:0 0 14px;padding-left:20px;font-size:14px}
       <ul class="checks" id="checks" aria-live="polite"></ul>
     </div>
 
-    <div>
-      <div class="card">
+    <div class="card stagecard">
+      <div id="st0" class="stg">
         <h2>1. Set up</h2>
-        <p class="sub">Only the category is needed. Your video, words and concept make the looks fit better.</p>
+        <p class="sub">Everything the lab needs to suggest looks. Only the category is required.</p>
         <label class="lbl" for="cat" style="margin-top:0">Video category</label>
         <select id="cat"></select>
         <p class="feel" id="feel"></p>
@@ -155,63 +170,80 @@ ol.steps{margin:0 0 14px;padding-left:20px;font-size:14px}
         <div class="seg" role="group" aria-label="Lines" id="mode" style="margin-bottom:10px"><button data-m="two">Title + subtext</button><button data-m="one">Title only</button></div>
         <div class="two">
           <label><span class="lbl" style="margin-top:0">Title</span><input type="text" id="wT" spellcheck="true" placeholder="Uses the look's sample words"></label>
-          <label id="wSwrap"><span class="lbl" style="margin-top:0">Subtext</span><input type="text" id="wS" spellcheck="true" placeholder="Uses the look's sample words"></label>
+          <label id="wSwrap"><span class="lbl" style="margin-top:0">Subtext <i>(optional)</i></span><input type="text" id="wS" spellcheck="true" placeholder="Uses the look's sample words"></label>
         </div>
-        <label class="lbl" for="concept">Your concept <i>(optional)</i></label>
+        <label class="lbl" for="concept">Your concept <i>(optional, helps pick a direction)</i></label>
         <textarea id="concept" spellcheck="true" placeholder="e.g. A cozy Sunday snack plate for one, no cooking"></textarea>
       </div>
 
-      <div class="card">
+      <div id="st1" class="stg">
         <h2>2. Pick a look</h2>
         <p class="sub" id="looksSub"></p>
+        <div class="chips dirs" id="dirs" role="group" aria-label="Directions"></div>
         <div class="looks" id="looks"></div>
-        <div class="more"><button class="mini" id="moreBtn"></button></div>
+        <div class="prow" style="justify-content:flex-start;margin-top:14px"><button class="mini" id="moreBtn"></button><button class="mini" id="useSig">Use my signature look</button></div>
         <div class="looks more hidden" id="moreLooks"></div>
       </div>
 
-      <div class="card">
+      <div id="st2" class="stg">
         <h2>3. Fine-tune</h2>
         <p class="sub" id="tuneSub"></p>
-        <span class="lbl" style="margin-top:0">Title font</span>
-        <div class="chips" id="fonts"></div>
-        <span class="lbl">Title style</span>
-        <div class="trts" id="trts"></div>
-        <span class="lbl">Title color</span>
-        <div class="sw" id="cText"></div>
-        <span class="lbl" id="cFxL">Style color</span>
-        <div class="sw" id="cFx"></div>
-        <p class="swl" id="colNote"></p>
-        <div class="row3" style="margin-top:14px">
-          <div style="flex:1;min-width:200px"><span class="lbl" style="margin-top:0">Size</span><div class="range"><input type="range" id="size" min="80" max="130" value="100" aria-label="Size"><span id="sizeV">100%</span></div></div>
-          <label class="toggle"><input type="checkbox" id="caps"> All caps</label>
+        <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="0">Font</button><button role="tab" data-t="1">Style</button><button role="tab" data-t="2">Color</button><button role="tab" data-t="3">Size &amp; place</button></div>
+        <div class="tp" data-t="0" role="tabpanel">
+          <span class="lbl" style="margin-top:0">Title font</span>
+          <div class="chips" id="fonts"></div>
+          <span class="lbl">Subtext font <i>(plain options only)</i></span>
+          <div class="chips" id="subFonts"></div>
+          <div class="prow" style="justify-content:flex-start;margin-top:12px;gap:18px"><label class="toggle"><input type="checkbox" id="caps"> All caps</label><label class="toggle"><input type="checkbox" id="spaced"> Spaced out</label></div>
         </div>
-        <div class="row3" style="margin-top:12px">
-          <div><span class="lbl" style="margin-top:0">Place</span><div class="seg" role="group" aria-label="Place" id="place"><button data-p="top">Top</button><button data-p="middle">Middle</button><button data-p="bottom">Lower</button></div></div>
-          <div><span class="lbl" style="margin-top:0">Line up</span><div class="seg" role="group" aria-label="Line up" id="align"><button data-a="center">Center</button><button data-a="left">Left</button></div></div>
-          <div><span class="lbl" style="margin-top:0">Footage behind the text</span><div class="seg" role="group" aria-label="Footage behind the text" id="kindPick"><button data-k="auto">Auto</button><button data-k="light">Light</button><button data-k="dark">Dark</button><button data-k="busy">Busy</button></div></div>
+        <div class="tp" data-t="1" role="tabpanel">
+          <span class="lbl" style="margin-top:0">Title style</span>
+          <div class="trts" id="trts"></div>
+          <p class="small">There's no "None": a look always has a style, so it never goes plain.</p>
         </div>
-        <p class="small" id="kindNote"></p>
-        <div class="prow" style="justify-content:flex-start;margin-top:14px"><button class="mini" id="reset">Back to the original look</button><button class="mini" id="saveSig">Save as my signature look</button><span class="small" id="sigNote" style="margin:0" aria-live="polite"></span></div>
+        <div class="tp" data-t="2" role="tabpanel">
+          <span class="lbl" style="margin-top:0">Title color</span>
+          <div class="sw" id="cText"></div>
+          <span class="lbl" id="cFxL">Style color</span>
+          <div class="sw" id="cFx"></div>
+          <p class="swl" id="colNote"></p>
+        </div>
+        <div class="tp" data-t="3" role="tabpanel">
+          <span class="lbl" style="margin-top:0">Size</span>
+          <div class="range"><input type="range" id="size" min="80" max="130" value="100" aria-label="Size"><span id="sizeV">100%</span></div>
+          <div class="row3" style="margin-top:12px">
+            <div><span class="lbl" style="margin-top:0">Place</span><div class="seg" role="group" aria-label="Place" id="place"><button data-p="top">Top</button><button data-p="middle">Middle</button><button data-p="bottom">Lower</button></div></div>
+            <div><span class="lbl" style="margin-top:0">Line up</span><div class="seg" role="group" aria-label="Line up" id="align"><button data-a="center">Center</button><button data-a="left">Left</button></div></div>
+          </div>
+          <p class="small">Or drag the text on the preview. It never leaves the safe zone.</p>
+          <span class="lbl">Footage behind the text</span>
+          <div class="seg" role="group" aria-label="Footage behind the text" id="kindPick"><button data-k="auto">Auto</button><button data-k="light">Light</button><button data-k="dark">Dark</button><button data-k="busy">Busy</button></div>
+          <p class="small" id="kindNote"></p>
+        </div>
+        <div class="prow" style="justify-content:flex-start;margin-top:16px"><button class="mini" id="reset">Back to the original look</button></div>
       </div>
 
-      <div class="card">
-        <h2>4. Make it in DaVinci Resolve</h2>
-        <p class="sub">Free version. Set your timeline to 1080 x 1920 (Timeline settings, Vertical resolution).</p>
-        <ol class="steps">
-          <li>Install the fonts below (free), then restart Resolve.</li>
-          <li>Download the reference image and put it on the top track, over your clip.</li>
-          <li>Drag a <b>Text+</b> title (Effects, Titles) onto a track under the reference, one per line, and set the values below in the Inspector.</li>
-          <li>Nudge Size and position until your text sits on the reference, then turn the reference track off before you export.</li>
-        </ol>
-        <div class="prow" style="justify-content:flex-start;margin-bottom:14px">
-          <button class="primary" id="refBtn">Download reference image</button>
-          <button class="mini" id="copy">Copy settings</button>
-          <span id="fontLinks" class="prow" style="justify-content:flex-start"></span>
+      <div id="st3" class="stg">
+        <h2>4. Export to DaVinci</h2>
+        <p class="sub">Free DaVinci Resolve. Set your timeline to 1080 x 1920 (Timeline settings, vertical).</p>
+        <div class="prow" style="justify-content:flex-start;margin-bottom:12px">
+          <button class="primary" id="copy">Copy for DaVinci</button>
+          <button class="mini" id="refBtn">Download reference image</button>
         </div>
         <p class="small" id="copied" aria-live="polite" style="margin:0 0 10px"></p>
-        <dl class="facts" id="dv"></dl>
-        <div class="note info">Text+ Size depends on your timeline, so the numbers are a starting point measured on 1080 x 1920. Match the reference image, then do the phone test: watch it at arm's length and go bigger if you squint. Ready-made Text+ presets for each look are next.</div>
+        <div class="prow" style="justify-content:flex-start;margin:0 0 6px;font-size:14px">Install the fonts, then restart Resolve: <span id="fontLinks" class="prow"></span></div>
+        <ol class="steps">
+          <li>Put the reference image on the top track, over your clip.</li>
+          <li>Drag a <b>Text+</b> title (Effects, Titles) onto a track under it, one per line, and set the values from <b>Show all settings</b>.</li>
+          <li>Nudge Size and position until your text sits on the reference, then turn the reference track off.</li>
+          <li>Do the phone test: watch it at arm's length, and go bigger if you squint.</li>
+        </ol>
+        <div class="prow" style="justify-content:flex-start;margin-bottom:12px"><button class="mini" id="saveSig">Save as my signature look</button><span class="small" id="sigNote" style="margin:0" aria-live="polite"></span></div>
+        <details class="all"><summary>Show all settings</summary><dl class="facts" id="dv"></dl></details>
+        <div class="note info">Text+ Size depends on your timeline, so the numbers are a starting point measured on 1080 x 1920. Ready-made Text+ presets for each look are next.</div>
       </div>
+
+      <div class="nav"><button class="mini" id="back">Back</button><button class="primary" id="next">Next</button></div>
     </div>
   </div>
 </div>
@@ -269,7 +301,7 @@ const capOf=f=>(window.CAPS[f]||.7);
 const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
 /* ---------- state ---------- */
-let st={cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false};
+let st={stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false};
 try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o)}catch(e){}
 const save=()=>{try{localStorage.setItem('tsl-app',JSON.stringify(st))}catch(e){}};
 let sig={};try{sig=JSON.parse(localStorage.getItem('tsl-signature')||'{}')}catch(e){}
@@ -277,6 +309,10 @@ const list=k=>((window[k]||{})[st.cat]||[]);
 const firstSix=()=>list('LOOKS');
 const rest=()=>list('MORE').concat(list('EXTRA'));
 const allLooks=()=>(sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
+const SCRIPT=['Caveat','Great Vibes','Yellowtail','Petit Formal Script','Aguafina Script','Kalam','Permanent Marker','Dr Sugiyama','Engagement'];
+/* Style families for the filter in Pick a look. A look can be in more than one. */
+const FAM=[['box','Boxes & labels'],['outline','Outlines'],['shadow','Shadows & glows'],['script','Handwritten'],['fun','Fun effects']];
+function famsOf(r){const t=r.title,k=treatmentOf(t),f=new Set();if(['box','pill','marker'].includes(k))f.add('box');if(['outline','routline','hollow','sticker','double'].includes(k))f.add('outline');if(['shadow','hard','long','glow'].includes(k))f.add('shadow');if(SCRIPT.includes(t.font))f.add('script');if(['wave','sticker','glow','double','long'].includes(k)||r.rotate)f.add('fun');return f}
 const place=r=>r.place||(window.PLACE||{})[st.cat]||'middle';
 const curRec=()=>allLooks().find(r=>r.id===st.look)||firstSix()[0];
 
@@ -366,6 +402,8 @@ function tuned(r){
   if(T.color)o.title.color=T.color;
   if(T.fxc){const s=fxSlot(o.title);if(s)o.title[s]=T.fxc}
   if(T.caps!=null)o.title.caps=T.caps?1:0;
+  if(T.spaced!=null)o.title.track=T.spaced?Math.max(o.title.track||0,.12):0;
+  if(T.subFont){o.sub.font=T.subFont[0];o.sub.w=T.subFont[1];o.sub.i=T.subFont[2]}
   const k=(T.size||100)/100;
   o.title.px=Math.max(minPx(o.title.font),Math.round(o.title.px*k));o.sub.px=Math.max(minPx(o.sub.font),Math.round(o.sub.px*Math.min(1.15,Math.max(1,k))));
   if(T.trt||T.color||T.fxc){delete o.light;delete o.busy}
@@ -413,13 +451,18 @@ function fitsConcept(r){const c=new Set(words(st.concept).filter(w=>w.length>3))
 const bgCss=()=>frames.length&&shot?`background:url(${shot}) center/cover`:'background:'+(window.SCENES[st.cat]||window.SCENES.food)[st.sample].css;
 
 function renderLooks(){
-  const six=(sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix()),more=rest().slice().sort((a,b)=>fitsConcept(b)-fitsConcept(a));
+  const used=FAM.filter(([k])=>[...firstSix(),...rest()].some(r=>famsOf(r).has(k)));if(!used.some(([k])=>k===st.dir))st.dir='all';
+  $('dirs').innerHTML=[['all','All styles'],...used].map(([k,n])=>`<button data-d="${k}" aria-pressed="${k===st.dir}">${n}</button>`).join('');
+  $('dirs').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.dir=b.dataset.d;renderLooks();save()});
+  const filt=st.dir!=='all';
+  const six=filt?[...firstSix(),...rest()].filter(r=>famsOf(r).has(st.dir)):firstSix(),more=filt?[]:rest().slice().sort((a,b)=>fitsConcept(b)-fitsConcept(a));
   $('looks').innerHTML='';$('moreLooks').innerHTML='';
   six.forEach((r,i)=>$('looks').appendChild(card(r,i)));
   more.forEach((r,i)=>$('moreLooks').appendChild(card(r,i)));
-  $('moreLooks').classList.toggle('hidden',!st.more);
+  $('moreLooks').classList.toggle('hidden',!st.more||filt);$('moreBtn').classList.toggle('hidden',filt||!more.length);
+  $('useSig').classList.toggle('hidden',!sig[st.cat]);
   $('moreBtn').textContent=st.more?'Show fewer looks':`Show more looks (${more.length})`;
-  $('looksSub').textContent=`${firstSix().length} looks for ${window.CATNAMES[st.cat]}${frames.length?', matched to your video':''}. Tap one to try it on your video.`;
+  $('looksSub').textContent=filt?`${six.length} ${FAM.find(f=>f[0]===st.dir)[1].toLowerCase()} looks for ${window.CATNAMES[st.cat]}. Tap one to try it.`:`${firstSix().length} looks for ${window.CATNAMES[st.cat]}${frames.length?', matched to your video':''}. Each says why it fits. Tap one to try it.`;
   requestAnimationFrame(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fit()));
 }
 function pick(r){
@@ -462,6 +505,8 @@ function checks(){
   out.push(small.length?['bad',`<b>Letters too small</b> in the ${small.map(s=>s._role.toLowerCase()).join(' and ')}. Capitals need to be about 38 px tall. Shorten the words or break them into fewer.`]:['ok','<b>Big enough</b> (capitals at least 2% of the frame height)']);
   const B=bbox($('txt'));const inside=B&&B.x0>=63&&B.x1<=1017&&B.y0>=267&&B.y1<=1251&&!(B.x1>855&&B.y1>1154);
   out.push(inside?['ok','<b>Inside the safe zone</b>']:['bad','<b>Too big for the safe zone.</b> Shorten the words or make it smaller.']);
+  {const T=spans[0]._spec,moves=[!!(T.box||T.stroke||T.fx||T.shadow),!['Inter','Poppins','Albert Sans'].includes(T.font),!!(T.caps||T.track||T.rotate),spans[1]?spans[1]._spec.font!==T.font||!!spans[1]._spec.box!==!!T.box:false,!['white','ink','#ffffff'].includes(T.color)].filter(Boolean).length;
+    out.push(moves>=2?['ok',`<b>Not plain</b> (${moves} design moves)`]:['bad','<b>Looks plain.</b> Add a style, a display font or a color from your video.'])}
   if(spans.some(sp=>sp._shrunk))out.push(['bad','<b>Shrunk to fit.</b> A line was too long, so it was made smaller. Shorter words look better.']);
   $('checks').innerHTML=out.map(([k,h])=>`<li class="${k}">${k==='ok'?'✓':'!'} ${h}</li>`).join('');
 }
@@ -476,6 +521,10 @@ function renderTune(r){
   $('tuneSub').innerHTML=`Starting from <b>${esc(curRec().name)}</b>. Change anything; the checks under the preview update as you go.`;
   $('fonts').innerHTML=fontsOfCat().map(f=>`<button class="fnt" data-f="${esc(f.join('|'))}" aria-pressed="${f.join('|')===cur}"><span class="a" style="font-family:'${esc(f[0])}';font-weight:${f[1]};font-style:${f[2]?'italic':'normal'}">Aa</span><span class="n">${esc(fname(f))}</span></button>`).join('');
   $('fonts').querySelectorAll('.fnt').forEach(b=>b.onclick=()=>{const f=b.dataset.f.split('|');st.tune.font=[f[0],+f[1],+f[2]];draw()});
+  const S=r.sub,scur=[S.font,S.w,S.i?1:0].join('|'),subs=new Map();[...firstSix(),...rest()].forEach(x=>{const f=x.sub;if(!SCRIPT.includes(f.font)||f.font==='Caveat'){const k=[f.font,f.w,f.i?1:0].join('|');if(!subs.has(k))subs.set(k,[f.font,f.w,f.i?1:0])}});
+  $('subFonts').innerHTML=[...subs.values()].map(f=>`<button class="fnt" data-f="${esc(f.join('|'))}" aria-pressed="${f.join('|')===scur}"><span class="a" style="font-family:'${esc(f[0])}';font-weight:${f[1]};font-style:${f[2]?'italic':'normal'}">Aa</span><span class="n">${esc(fname(f))}</span></button>`).join('');
+  $('subFonts').querySelectorAll('.fnt').forEach(b=>b.onclick=()=>{const f=b.dataset.f.split('|');st.tune.subFont=[f[0],+f[1],+f[2]];draw()});
+  $('spaced').checked=(T.track||0)>=.08;
   const tr=treatmentOf(T);
   if(!$('trts').children.length){
     $('trts').innerHTML=TRT.map(([k,n])=>`<button class="trt" data-k="${k}"><span class="a"></span><span class="n">${n}</span></button>`).join('');
@@ -498,6 +547,12 @@ function renderTune(r){
   document.querySelectorAll('#samplePick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.sample));
   document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
   $('wSwrap').classList.toggle('hidden',st.mode==='one');
+  document.querySelectorAll('.stg').forEach((e,i)=>e.classList.toggle('on',i===st.stage));
+  document.querySelectorAll('#stages button').forEach(b=>{if(+b.dataset.s===st.stage)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.t===st.tab));
+  document.querySelectorAll('.tp').forEach(e=>e.classList.toggle('on',+e.dataset.t===st.tab));
+  $('back').disabled=st.stage===0;$('next').classList.toggle('hidden',st.stage===3);
+  $('next').textContent=['Next: pick a look','Next: fine-tune','Next: export'][st.stage]||'Next';
   $('kindNote').textContent=frames.length?(st.kind==='auto'?`Auto: the footage behind the text looks ${scNow.kind}, so the look uses its ${scNow.kind==='dark'?'original':'readable '+scNow.kind} version.`:`Set by hand to ${st.kind}. Auto would pick ${scNow.seen}.`):'With sample footage, this follows the Sample footage buttons under the preview.';
 }
 
@@ -579,6 +634,13 @@ $('wS').oninput=e=>{st.wS=e.target.value;draw();renderLooksSoon()};
 $('concept').oninput=e=>{st.concept=e.target.value;save();renderLooksSoon()};
 let rl=null;const renderLooksSoon=()=>{clearTimeout(rl);rl=setTimeout(renderLooks,350)};
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;draw();renderLooks()});
+const goStage=n=>{st.stage=Math.max(0,Math.min(3,n));draw();if(st.stage===1)renderLooks();const top=document.querySelector('.stages').getBoundingClientRect().top;if(top<0)scrollTo({top:scrollY+top-10,behavior:'smooth'})};
+document.querySelectorAll('#stages button').forEach(b=>b.onclick=()=>goStage(+b.dataset.s));
+$('back').onclick=()=>goStage(st.stage-1);$('next').onclick=()=>goStage(st.stage+1);
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{st.tab=+b.dataset.t;draw()});
+$('tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;st.tab=(st.tab+(e.key==='ArrowRight'?1:3))%4;draw();$('tabs').querySelector(`[data-t="${st.tab}"]`).focus()});
+$('useSig').onclick=()=>{if(sig[st.cat])pick(sig[st.cat])};
+$('spaced').onchange=e=>{st.tune.spaced=e.target.checked;draw()};
 $('moreBtn').onclick=()=>{st.more=!st.more;renderLooks();save()};
 $('size').oninput=e=>{st.tune.size=+e.target.value;draw()};
 $('caps').onchange=e=>{st.tune.caps=e.target.checked;draw()};
@@ -588,7 +650,7 @@ document.querySelectorAll('#kindPick button').forEach(b=>b.onclick=()=>{st.kind=
 document.querySelectorAll('#samplePick button').forEach(b=>b.onclick=()=>{st.sample=b.dataset.k;draw();renderLooks()});
 $('szOn').onchange=e=>{st.sz=e.target.checked;draw()};
 $('reset').onclick=()=>{const r=curRec();st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw()};
-$('saveSig').onclick=()=>{const r=tuned(curRec());r.id='signature';r.name='My signature look';r.alias=r.alias||'Signature';r.place=Object.keys(TOPS).find(k=>TOPS[k]===Math.round(st.y))||place(r);delete r.isNew;sig[st.cat]=r;try{localStorage.setItem('tsl-signature',JSON.stringify(sig))}catch(e){}st.look='signature';st.tune={};$('sigNote').textContent='Saved. It shows first in Pick a look for this category, on this computer.';renderLooks();draw()};
+$('saveSig').onclick=()=>{const r=tuned(curRec());r.id='signature';r.name='My signature look';r.alias=r.alias||'Signature';r.place=Object.keys(TOPS).find(k=>TOPS[k]===Math.round(st.y))||place(r);delete r.isNew;sig[st.cat]=r;try{localStorage.setItem('tsl-signature',JSON.stringify(sig))}catch(e){}st.look='signature';st.tune={};$('sigNote').textContent='Saved on this computer. Use it again from Pick a look, with Use my signature look.';renderLooks();draw()};
 /* Inside the Claude artifact viewer, files are saved through its downloads capability; opened as a plain file, a normal download link works. */
 let dl=null;if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
 $('refBtn').onclick=()=>{refPng().toBlob(async bl=>{
