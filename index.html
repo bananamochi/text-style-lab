@@ -589,7 +589,12 @@ document.querySelectorAll('#samplePick button').forEach(b=>b.onclick=()=>{st.sam
 $('szOn').onchange=e=>{st.sz=e.target.checked;draw()};
 $('reset').onclick=()=>{const r=curRec();st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw()};
 $('saveSig').onclick=()=>{const r=tuned(curRec());r.id='signature';r.name='My signature look';r.alias=r.alias||'Signature';r.place=Object.keys(TOPS).find(k=>TOPS[k]===Math.round(st.y))||place(r);delete r.isNew;sig[st.cat]=r;try{localStorage.setItem('tsl-signature',JSON.stringify(sig))}catch(e){}st.look='signature';st.tune={};$('sigNote').textContent='Saved. It shows first in Pick a look for this category, on this computer.';renderLooks();draw()};
-$('refBtn').onclick=()=>{refPng().toBlob(bl=>{const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='text-reference-1080x1920.png';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent='Downloading. If nothing downloads, this page view blocks downloads: open the page in its own tab.'},'image/png')};
+/* Inside the Claude artifact viewer, files are saved through its downloads capability; opened as a plain file, a normal download link works. */
+let dl=null;if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
+$('refBtn').onclick=()=>{refPng().toBlob(async bl=>{
+  const name='text-reference-1080x1920.png';
+  if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
+  const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent='Downloading.'},'image/png')};
 $('copy').onclick=()=>{navigator.clipboard.writeText(copyText()).then(()=>$('copied').textContent='Copied. Paste it into your notes next to Resolve.',()=>$('copied').textContent='Copying was blocked here. Select the settings below and copy them by hand.')};
 
 /* drag */
