@@ -50,7 +50,7 @@ window.MORE.diy = [
 window.EXTRA = window.EXTRA || {};
 window.EXTRA.diy = [
   {id: "build-it", name: "Build it", direction: "Project", alias: "Long shadow", isNew: 1, words: ["BUILD IT", "a bench for $40"], title: {font: "Bungee", w: 400, px: 112, color: "tint", fx: "long", fxc: "deep"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
-  {id: "hollow-before", name: "Before", direction: "Makeover", alias: "Hollow outline", isNew: 1, words: ["BEFORE", "the after is at the end"], title: {font: "Climate Crisis", w: 400, px: 104, color: "white", fx: "hollow"}, sub: {font: "Inter", w: 600, px: 56, color: "ink", shadow: false, box: "tint"}},
+  {id: "hollow-before", name: "Before", direction: "Makeover", alias: "Hollow outline", isNew: 1, words: ["BEFORE", "the after is at the end"], title: {font: "Climate Crisis", w: 400, px: 104, color: "white", fx: "hollow", strokeW: .05}, sub: {font: "Inter", w: 600, px: 56, color: "ink", shadow: false, box: "tint"}},
   {id: "it-worked", name: "It worked", direction: "Win", alias: "Double outline", isNew: 1, words: ["it worked!", "first try, somehow"], title: {font: "Lilita One", w: 400, px: 124, color: "white", stroke: "ink", strokeW: .05, fx: "double", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
   {id: "tools-you-need", name: "Tools you need", direction: "How-to", alias: "Highlighter", isNew: 1, words: ["tools you need", "just these 4"], title: {font: "Kalam", w: 700, px: 100, color: "ink", fx: "marker", fxc: "tint"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
 ];

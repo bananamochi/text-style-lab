@@ -132,7 +132,7 @@ function adapt(r,line,kind){
   if(base.box||base.stroke||kind==='dark')return base;
   const lc=LIGHT.includes(base.color);
   if(kind==='light'){const o={shadow:false};if(lc)o.color=line==='title'?'deep':'ink';
-    if(base.fx==='glow'||base.fx==='hard'||base.fx==='long'){o.fx=base.fx==='glow'?'hard':base.fx;o.fxc='accent'}
+    if(base.fx==='glow'||base.fx==='hard'||base.fx==='long'){o.fx=base.fx==='glow'?'hard':base.fx;o.fxc='accent';o.color='ink'}
     if(base.fx==='marker'){o.color='ink';o.fxc='tint'}
     return Object.assign({},base,o)}
   if(kind==='busy'){if(base.fx==='marker')return Object.assign({},base,{fx:null,box:'tint',color:'ink',shadow:false});

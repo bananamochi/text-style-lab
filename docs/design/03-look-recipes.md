@@ -127,8 +127,8 @@ New recipe fields (title or subtext):
 |---|---|---|---|
 | `fx: 'hollow'` | Outline only, no fill, in the text color | Light colors turn deep | Sits on an ink box |
 | `fx: 'sticker'` | Thick outline (`stroke`, usually white) plus a soft drop shadow; often tilted | Unchanged | Unchanged |
-| `fx: 'hard'` | Solid offset shadow, no blur, in `fxc` | Deep text, accent shadow | Ink box, shadow kept |
-| `fx: 'long'` | Stepped diagonal shadow in `fxc` | Deep text, accent shadow | Ink box, shadow kept |
+| `fx: 'hard'` | Solid offset shadow, no blur, in `fxc` | Ink text, accent shadow | Ink box, shadow kept |
+| `fx: 'long'` | Stepped diagonal shadow in `fxc` | Ink text, accent shadow | Ink box, shadow kept |
 | `fx: 'glow'` | Colored glow in `fxc` | Becomes a hard shadow (a glow vanishes on light footage) | Ink box, glow kept |
 | `fx: 'double'` | Outline (`stroke`) plus a second outer outline in `fxc` | Unchanged | Unchanged |
 | `fx: 'marker'` | Highlighter band in `fxc` behind most of the letters | Ink text on a tint band | Becomes a tint box with ink text |
@@ -138,6 +138,8 @@ New recipe fields (title or subtext):
 **Reverse outline** needs no new field: dark text (`ink` or `deep`) with a light `stroke`, the opposite of the usual light text with a dark edge.
 
 New fonts, all free on Google Fonts: Knewave, Climate Crisis, Kalam, Gorditas, Danfo, Freckle Face, Fruktur, Doto, Lilita One, Shrikhand, Righteous, Rubik Mono One. Their letter heights are in `looks/caps.js`. Frijole and Hanalei Fill are measured but unused: they are hard to read, so keep them for one or two big words.
+
+Review round 1 (Beauty, Pets, Fitness, Books, DIY, Travel, Tech, Work, Relationships, Lifestyle): most approved. On light footage, deep text with an accent shadow blurred together, so shadowed and glowing looks now use ink text there. Dark academia now uses a hard shadow instead of a glow. Beach day is a wavy outline with no box. Road trip and Before have thicker outlines. First date and Reset use Fredoka. Forever gets bigger boxes on busy footage.
 
 Fixes made while drafting:
 - Sticker fills use the deep color. The bright accent fell below 3:1 against the white edge.

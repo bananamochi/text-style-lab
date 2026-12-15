@@ -37,7 +37,8 @@ window.MORE.relationships = [
   {
     id: 'forever', name: 'Forever', direction: 'Wedding', alias: 'Aguafina Script', isNew: 1, words: ['forever & always', 'OUR WEDDING DAY'],
     title: { font: 'Aguafina Script', w: 400, px: 136, color: 'white', shadow: true },
-    sub: { font: 'Inter', w: 400, px: 54, caps: 1, track: .24, color: 'white', shadow: true }
+    sub: { font: 'Inter', w: 400, px: 54, caps: 1, track: .24, color: 'white', shadow: true },
+    busy: { title: { color: 'white', box: 'ink', shadow: false, pad: 1.6 }, sub: { color: 'white', box: 'ink', shadow: false, pad: 1.6 } }
   },
   {
     id: 'party-time', name: 'Party time', direction: 'Event', alias: 'Bigshot One', isNew: 1, words: ['PARTY TIME', 'bring snacks'],
@@ -51,7 +52,7 @@ window.EXTRA = window.EXTRA || {};
 window.EXTRA.relationships = [
   {id: "date-glow", name: "Date glow", direction: "Date night", alias: "Neon", isNew: 1, words: ["date night", "our 5th anniversary"], title: {font: "Shrikhand", w: 400, px: 112, color: "white", fx: "glow", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
   {id: "how-we-met", name: "How we met", direction: "Story", alias: "Sticker", isNew: 1, words: ["how we met", "a long story"], title: {font: "Knewave", w: 400, px: 116, color: "deep", stroke: "white", strokeW: .1, fx: "sticker"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}, rotate: -4},
-  {id: "first-date", name: "First date", direction: "Story", alias: "Wave", isNew: 1, words: ["first date", "a picnic in the park"], title: {font: "Freckle Face", w: 400, px: 116, color: "ink", box: "white", fx: "wave"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "first-date", name: "First date", direction: "Story", alias: "Wave", isNew: 1, words: ["first date", "a picnic in the park"], title: {font: "Fredoka", w: 600, px: 112, color: "ink", box: "white", fx: "wave"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
   {id: "bestie-test", name: "Bestie test", direction: "Game", alias: "Reverse outline", isNew: 1, words: ["bestie test", "who knows me better?"], title: {font: "Abril Fatface", w: 400, px: 124, color: "deep", stroke: "cream", strokeW: .06}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
 ];
 /* stylish:end */

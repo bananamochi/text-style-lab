@@ -50,7 +50,7 @@ window.MORE.books = [
 window.EXTRA = window.EXTRA || {};
 window.EXTRA.books = [
   {id: "plot-twist", name: "Plot twist", direction: "Reaction", alias: "Hollow outline", isNew: 1, words: ["plot twist", "chapter 22 got me"], title: {font: "Abril Fatface", w: 400, px: 140, color: "cream", fx: "hollow", strokeW: .03}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
-  {id: "dark-academia", name: "Dark academia", direction: "List", alias: "Glow", isNew: 1, words: ["dark academia", "5 books for autumn"], title: {font: "Fruktur", w: 400, px: 112, color: "white", fx: "glow", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "dark-academia", name: "Dark academia", direction: "List", alias: "Retro", isNew: 1, words: ["dark academia", "5 books for autumn"], title: {font: "Fruktur", w: 400, px: 112, color: "cream", fx: "hard", fxc: "deep"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
   {id: "five-stars", name: "Five stars", direction: "Review", alias: "Highlighter", isNew: 1, words: ["5 stars", "would read again"], title: {font: "Kalam", w: 700, px: 112, color: "white", fx: "marker", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
   {id: "cozy-reads", name: "Cozy reads", direction: "Picks", alias: "Wave", isNew: 1, words: ["cozy reads", "for a rainy day"], title: {font: "Shrikhand", w: 400, px: 104, color: "ink", box: "cream", fx: "wave"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
 ];

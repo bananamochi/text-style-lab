@@ -50,7 +50,7 @@ window.MORE.daily = [
 window.EXTRA = window.EXTRA || {};
 window.EXTRA.daily = [
   {id: "slow-morning", name: "Slow morning", direction: "Routine", alias: "Pill", isNew: 1, words: ["SLOW MORNING", "6 am, no phone"], title: {font: "Montserrat", w: 800, px: 80, color: "ink", box: "tint", round: 1}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
-  {id: "reset", name: "Reset", direction: "Weekly", alias: "Hollow outline", isNew: 1, words: ["RESET", "sunday edition"], title: {font: "Climate Crisis", w: 400, px: 120, color: "white", fx: "hollow"}, sub: {font: "Inter", w: 600, px: 56, color: "ink", shadow: false, box: "tint"}},
+  {id: "reset", name: "Reset", direction: "Weekly", alias: "Hollow outline", isNew: 1, words: ["RESET", "sunday edition"], title: {font: "Fredoka", w: 700, px: 150, color: "white", fx: "hollow", strokeW: .045}, sub: {font: "Inter", w: 600, px: 56, color: "ink", shadow: false, box: "tint"}},
   {id: "good-mood", name: "Good mood", direction: "Vlog", alias: "Wave", isNew: 1, words: ["good mood", "small joys of today"], title: {font: "Lilita One", w: 400, px: 116, color: "ink", box: "cream", fx: "wave"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
   {id: "little-treat", name: "Little treat", direction: "Treat", alias: "Retro", isNew: 1, words: ["little treat", "the cafe edition"], title: {font: "Shrikhand", w: 400, px: 112, color: "cream", fx: "hard", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
 ];
