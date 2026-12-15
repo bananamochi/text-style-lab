@@ -14,7 +14,7 @@ window.LOOKS.pets = [
   },
   {
     id: 'meet-tag', name: 'Meet tag', direction: 'Introduction', alias: 'Bold', words: ['MEET OLIVE', '8 months, all ears'],
-    title: { font: 'Luckiest Guy', w: 400, px: 130, color: 'cream', stroke: 'deep', strokeW: .07 },
+    title: { font: 'Luckiest Guy', w: 400, px: 130, track: .07, color: 'cream', stroke: 'deep', strokeW: .07 },
     sub: { font: 'Poppins', w: 400, px: 57, color: 'white', shadow: true }
   },
   {

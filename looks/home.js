@@ -24,7 +24,7 @@ window.LOOKS.home = [
   },
   {
     id: 'quick-fix', name: 'Quick fix', direction: 'Organizing', alias: 'Bold', words: ['DONE IN 20 MIN', 'one shelf at a time'],
-    title: { font: 'Anton', w: 400, px: 140, track: .03, color: 'cream', shadow: true },
+    title: { font: 'Anton', w: 400, px: 140, track: .03, pad: 1.6, color: 'cream', shadow: true },
     sub: { font: 'DM Mono', w: 500, px: 57, color: 'ink', box: 'cream' }
   },
   {

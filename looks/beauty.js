@@ -6,7 +6,7 @@ window.PLACE.beauty = 'bottom'; /* the face is usually in the top half */
 window.LOOKS.beauty = [
   {
     id: 'editorial', name: 'Editorial', direction: 'Magazine', alias: 'Elegant', words: ['GET READY', 'with me'],
-    title: { font: 'Aboreto', w: 400, px: 96, caps: 1, track: .14, color: 'white', shadow: true },
+    title: { font: 'Aboreto', w: 400, px: 96, caps: 1, track: .16, bold: .045, color: 'white', shadow: true },
     sub: { font: 'Playfair Display', w: 500, i: 1, px: 72, color: 'white', shadow: true }
   },
   {
@@ -21,7 +21,7 @@ window.LOOKS.beauty = [
   },
   {
     id: 'soft-note', name: 'Soft note', direction: 'Routine', alias: 'Modern', align: 'left', words: ['no-heat curls', 'overnight, 3 pins'],
-    title: { font: 'Poppins', w: 400, px: 92, lower: 1, color: 'ink', box: 'cream' },
+    title: { font: 'Poppins', w: 500, px: 92, lower: 1, color: 'ink', box: 'cream' },
     sub: { font: 'Caveat', w: 600, px: 80, color: 'deep', box: 'cream' }
   },
   {

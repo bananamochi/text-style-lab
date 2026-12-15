@@ -14,7 +14,7 @@ window.LOOKS.fitness = [
   },
   {
     id: 'round-timer', name: 'Round timer', direction: 'Workout', alias: 'Strong', words: ['ROUND 3 · 0:45', 'keep your back flat'],
-    title: { font: 'Archivo Black', w: 400, px: 88, track: .03, color: 'white', stroke: 'ink', strokeW: .06 },
+    title: { font: 'Archivo Black', w: 400, px: 88, track: .07, color: 'white', stroke: 'ink', strokeW: .085 },
     sub: { font: 'Inter', w: 600, px: 54, color: 'ink', box: 'white' }
   },
   {
@@ -29,7 +29,7 @@ window.LOOKS.fitness = [
   },
   {
     id: 'new-pr', name: 'New PR', direction: 'Results', alias: 'Bowlby', rotate: -3, words: ['NEW PR!', 'deadlift · 120 kg'],
-    title: { font: 'Bowlby One', w: 400, px: 120, color: 'tint', stroke: 'ink', strokeW: .06 },
+    title: { font: 'Bowlby One', w: 400, px: 120, track: .1, color: 'tint', stroke: 'ink', strokeW: .085 },
     sub: { font: 'Montserrat', w: 500, px: 57, color: 'white', box: 'ink' }
   }
 ];

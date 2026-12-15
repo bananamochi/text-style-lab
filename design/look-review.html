@@ -123,8 +123,9 @@ function lineEl(spec,s){
   el.style.fontFamily=`"${spec.font}"`;el.style.fontWeight=spec.w;el.style.fontStyle=spec.i?'italic':'normal';el.style.fontSize=px+'px';
   el.style.color=col(spec.color,s);el.style.letterSpacing=(spec.track||0)+'em';
   el.style.textTransform=spec.caps?'uppercase':spec.lower?'lowercase':'none';
-  if(spec.box){el.style.background=col(spec.box,s);el.style.padding=`${Math.round(px*.06)}px ${Math.round(px*.3)}px`;el.style.borderRadius=Math.round(px*.16)+'px'}
+  const pd=spec.pad||1;if(spec.box){el.style.background=col(spec.box,s);el.style.padding=`${Math.round(px*.06*pd)}px ${Math.round(px*.3*pd)}px`;el.style.borderRadius=Math.round(px*.16*pd)+'px'}
   if(spec.stroke){el.style.webkitTextStroke=`${Math.round(px*(spec.strokeW||.08))*2}px ${col(spec.stroke,s)}`}
+  else if(spec.bold){el.style.webkitTextStroke=`${Math.max(1,Math.round(px*spec.bold))}px ${col(spec.color,s)}`}
   if(spec.shadow){el.style.textShadow=`0 ${Math.round(px*.06)}px ${Math.round(px*.22)}px rgba(0,0,0,.6)`}
   const fg=col(spec.color,s),behind=spec.box?[col(spec.box,s)]:spec.stroke?[col(spec.stroke,s)]:s.bg;
   el._cr=Math.min(...behind.map(b=>ratio(fg,b)));el._font=spec.font;
