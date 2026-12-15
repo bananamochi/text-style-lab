@@ -105,6 +105,12 @@ Default placement follows where the subject usually is: Beauty near the bottom (
 
 **Automatic light and busy versions.** A look can give its own light and busy versions. If it doesn't, a line with no box or outline turns dark with no shadow on light footage, and sits on an ink box on busy footage. The review board and the lab both follow this rule.
 
+## Batch 3: Books, Gardening, DIY, Travel (draft)
+
+Each has 6 looks shown first and 2 more. Files: `looks/books.js`, `looks/gardening.js`, `looks/diy.js`, `looks/outdoor.js`. The audit's thin or scribbly fonts stay out (Barrio, Akronim, Poiret One, Dr Sugiyama), except Creepster in one horror look, with a heavy outline.
+
+Default placement: near the top for all four (the book, plant, project or landscape usually fills the middle and bottom).
+
 ## Next
 
 1. Build each approved look as a DaVinci title, then test it in Resolve.
