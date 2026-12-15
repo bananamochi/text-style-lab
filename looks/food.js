@@ -2,7 +2,8 @@
    Sizes are px on a 1080 x 1920 frame. Colors are roles, filled from the video:
    white, ink, cream, accent (bold color from the video), tint (soft color from the video), deep (dark version of accent).
    Each recipe has a base style, plus overrides for light and busy footage so it never goes plain or unreadable.
-   LOOKS.food holds the 6 picks shown to creators. BENCH.food holds swap-ins.
+   LOOKS.food holds the 6 looks shown first. MORE.food holds the looks behind 'Show more looks'.
+   BENCH.food holds drafts that aren't shown to creators.
    place: where the text sits by default (Food: top, so it doesn't cover the dish). */
 window.LOOKS = window.LOOKS || {};
 window.LOOKS.food = [
@@ -46,13 +47,15 @@ window.LOOKS.food = [
 ];
 
 window.BENCH = window.BENCH || {};
-window.BENCH.food = [
+window.BENCH.food = [];
+
+window.MORE = window.MORE || {};
+window.MORE.food = [
   {
     id: 'typewriter-card', name: 'Typewriter recipe card', direction: 'Recipe card', alias: 'Typewriter', isNew: 1, align: 'left', words: ['banana bread', 'serves 8 · 1 hr'],
     title: { font: 'Special Elite', w: 400, px: 88, color: 'ink', box: 'cream' },
     sub: { font: 'Special Elite', w: 400, px: 52, color: 'ink', box: 'cream' },
-    light: { title: { color: 'cream', box: 'ink' }, sub: { color: 'cream', box: 'ink' } },
-    note: 'Special Elite is approved for other categories, not Food yet.'
+    light: { title: { color: 'cream', box: 'ink' }, sub: { color: 'cream', box: 'ink' } }
   },
   {
     id: 'bake-shop', name: 'Bake shop', direction: 'Cozy kitchen', alias: 'Signature', isNew: 1, words: ['brown butter cookies', 'makes 12'],
@@ -62,14 +65,14 @@ window.BENCH.food = [
     busy: { title: { box: 'cream', color: 'deep', shadow: false }, sub: { box: 'cream', color: 'ink', shadow: false } }
   },
   {
-    id: 'menu-board', name: 'Menu board', direction: 'Fine dining', alias: 'Poster', isNew: 1, words: ["the chef's table", '6 courses, 1 night'],
-    title: { font: 'Abril Fatface', w: 400, px: 96, color: 'cream', box: 'ink' },
-    sub: { font: 'Inter', w: 400, px: 50, caps: 1, track: .16, color: 'cream', box: 'ink' }
-  },
-  {
     id: 'snack-attack', name: 'Snack attack', direction: 'Quick hack', alias: 'Bubble', isNew: 1, words: ['snack attack!', '3 ingredients'],
     title: { font: 'Fredoka', w: 700, px: 112, color: 'ink', stroke: 'tint' },
     sub: { font: 'Poppins', w: 400, px: 52, color: 'ink', box: 'tint' }
+  },
+  {
+    id: 'menu-board', name: 'Menu board', direction: 'Fine dining', alias: 'Poster', isNew: 1, words: ["the chef's table", '6 courses, 1 night'],
+    title: { font: 'Abril Fatface', w: 400, px: 96, color: 'cream', box: 'ink' },
+    sub: { font: 'Inter', w: 400, px: 50, caps: 1, track: .16, color: 'cream', box: 'ink' }
   },
   {
     id: 'cozy-lowercase', name: 'Cozy lowercase', direction: 'Clean & healthy', alias: 'Modern', align: 'left', words: ['sunday batch cook', '4 lunches, done'],
@@ -79,6 +82,7 @@ window.BENCH.food = [
     busy: { title: { box: 'tint', color: 'ink', shadow: false }, sub: { box: 'tint', color: 'ink', shadow: false } }
   }
 ];
+
 
 window.PLACE = window.PLACE || {};
 window.PLACE.food = 'top';

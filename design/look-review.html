@@ -57,7 +57,7 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 <body>
 <div class="wrap">
   <h1 id="h"></h1>
-  <p class="lead">The 6 looks creators would see for this category. Each is shown on stand-in footage (a light wall, a dark kitchen, a busy table) and as title only. On light and busy footage a look switches to its readable alternative. The tag in each corner is the weakest contrast; red means under 3:1. Mark each look <b>Approve</b> or <b>Change</b> and add a note, then copy your feedback.</p>
+  <p class="lead">The 6 looks creators see first for this category, then the ones behind <b>Show more looks</b>. Each is shown on stand-in footage (a light wall, a dark kitchen, a busy table) and as title only. On light and busy footage a look switches to its readable alternative. The tag in each corner is the weakest contrast; red means under 3:1. Mark each look <b>Approve</b> or <b>Change</b> and add a note, then copy your feedback.</p>
   <div class="bar">
     <span class="count" id="count"></span>
     <button id="safeBtn" aria-pressed="false">Show safe zone</button>
@@ -67,9 +67,14 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
   <textarea id="out" aria-label="Your feedback, ready to copy"></textarea>
   <div class="colh"><div></div><div>Light footage</div><div>Dark footage</div><div>Busy footage</div><div>Title only</div><div>Your call</div></div>
   <div id="rows"></div>
+  <h2>More looks</h2>
+  <p class="lead">Shown when a creator taps <b>Show more looks</b>.</p>
+  <div id="more"></div>
+  <div id="benchWrap">
   <h2>Bench</h2>
-  <p class="lead">Looks that didn't make the 6. Mark one <b>Swap in</b> and say which look it should replace.</p>
+  <p class="lead">Drafts creators don't see. Mark one <b>Swap in</b> and say which look it should replace.</p>
   <div class="benchgrid bench" id="bench"></div>
+  </div>
   <p class="foot">Stand-in backgrounds, not real video. Colors such as the box or tint color come from each background's sample palette, the way the lab pulls them from a creator's video.</p>
 </div>
 <script src="../looks/food.js"></script>
@@ -83,11 +88,11 @@ const SCENES={
 };
 const FIXED={white:'#ffffff',ink:'#1d1915',cream:'#f6efe3'};
 const TOPS={top:330,middle:640,bottom:960};
-const looks=LOOKS[CAT]||[],bench=(window.BENCH||{})[CAT]||[],place=(window.PLACE||{})[CAT]||'middle';
-document.getElementById('h').textContent=`${NAMES[CAT]||CAT}: pick 6 looks`;
+const looks=LOOKS[CAT]||[],more=(window.MORE||{})[CAT]||[],bench=(window.BENCH||{})[CAT]||[],place=(window.PLACE||{})[CAT]||'middle';
+document.getElementById('h').textContent=`${NAMES[CAT]||CAT}: look review`;
 document.title=`${NAMES[CAT]||CAT} look review`;
 /* load every font the looks use */
-const fams={};[...looks,...bench].forEach(r=>[r.title,r.sub].forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w)}));
+const fams={};[...looks,...more,...bench].forEach(r=>[r.title,r.sub].forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w)}));
 const q=Object.entries(fams).map(([f,set])=>'family='+f.replace(/ /g,'+')+':ital,wght@'+[...set].sort().join(';')).join('&');
 const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+q+'&family=Inter:wght@400;600&display=swap';document.head.appendChild(ln);
 
@@ -128,7 +133,7 @@ function tile(r,sceneKey,titleOnly){
 const KEY='tsl-review-'+CAT;
 let fb={};try{fb=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(fb))}catch(e){};count()};
-function count(){const n=looks.filter(r=>(fb[r.id]||{}).v==='ok').length;document.getElementById('count').textContent=`${n} of ${looks.length} approved`}
+function count(){const all=[...looks,...more],n=all.filter(r=>(fb[r.id]||{}).v==='ok').length;document.getElementById('count').textContent=`${n} of ${all.length} approved`}
 function controls(r,opts){
   const d=document.createElement('div');d.className='fb';
   const st=fb[r.id]=fb[r.id]||{};
@@ -144,19 +149,19 @@ const meta=r=>{const m=document.createElement('div');m.className='meta';
   m.querySelector('b').textContent=r.name;m.querySelector('.d').textContent=`${r.direction} · app-style name: ${r.alias}`;
   m.querySelector('.f').textContent=r.title.font===r.sub.font?r.title.font:`${r.title.font} + ${r.sub.font}`;
   if(r.note)m.querySelector('.note').textContent=r.note;return m};
-const rows=document.getElementById('rows');
-looks.forEach((r,i)=>{const row=document.createElement('div');row.className='row';
-  const m=meta(r);m.querySelector('b').textContent=`${i+1}. ${r.name}`;row.appendChild(m);
+const addRows=(list,el,start)=>list.forEach((r,i)=>{const row=document.createElement('div');row.className='row';
+  const m=meta(r);m.querySelector('b').textContent=`${start+i+1}. ${r.name}`;row.appendChild(m);
   row.appendChild(tile(r,'light'));row.appendChild(tile(r,'dark'));row.appendChild(tile(r,'busy'));row.appendChild(tile(r,'dark',true));
-  row.appendChild(controls(r,[['ok','Approve','ok'],['chg','Change','chg']]));rows.appendChild(row)});
-const bw=document.getElementById('bench');
+  row.appendChild(controls(r,[['ok','Approve','ok'],['chg','Change','chg']]));el.appendChild(row)});
+addRows(looks,document.getElementById('rows'),0);addRows(more,document.getElementById('more'),looks.length);
+const bw=document.getElementById('bench');if(!bench.length)document.getElementById('benchWrap').hidden=true;
 bench.forEach(r=>{const c=document.createElement('div');c.className='bcard';c.appendChild(tile(r,'dark'));
   const right=document.createElement('div');right.appendChild(meta(r));right.appendChild(controls(r,[['swap','Swap in','ok']]));c.appendChild(right);bw.appendChild(c)});
 count();
 document.getElementById('safeBtn').onclick=e=>{const on=document.body.classList.toggle('show-safe');e.target.setAttribute('aria-pressed',on)};
 document.getElementById('copy').onclick=async()=>{
   const L=[`${NAMES[CAT]||CAT} look review`];
-  looks.forEach((r,i)=>{const s=fb[r.id]||{};L.push(`${i+1}. ${r.name}: ${s.v==='ok'?'Approve':s.v==='chg'?'Change':'No call'}${s.note?' - '+s.note:''}`)});
+  [...looks,...more].forEach((r,i)=>{const s=fb[r.id]||{};L.push(`${i+1}. ${r.name}: ${s.v==='ok'?'Approve':s.v==='chg'?'Change':'No call'}${s.note?' - '+s.note:''}`)});
   const sw=bench.filter(r=>(fb[r.id]||{}).v==='swap'||(fb[r.id]||{}).note);
   if(sw.length){L.push('Bench:');sw.forEach(r=>{const s=fb[r.id];L.push(`- ${r.name}: ${s.v==='swap'?'Swap in':'Note'}${s.note?' - '+s.note:''}`)})}
   const txt=L.join('\n'),out=document.getElementById('out');out.value=txt;out.style.display='block';

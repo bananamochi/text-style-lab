@@ -85,13 +85,13 @@ The 6 approved looks, with small fixes, plus 4 new ones to cover the missing dir
 
 Style mix: 4 shadow, 2 background, 1 outline, 2 reverse background, 1 reverse outline. That's more varied than the current 3 shadow, 2 background, 1 outline.
 
-## Decision: 6 looks per category
+## Decision: 6 looks first, more behind a button
 
-Each category shows creators **6 looks**. Other drafts stay on a **bench** and can be swapped in. Visuals are approved on the review board (`design/look-review.html?cat=food`) before any look is built for DaVinci.
+Each category shows creators **6 looks** first. More looks sit behind **Show more looks**. Drafts nobody has approved stay on a bench. Visuals are approved on the review board (`design/look-review.html?cat=food`) before any look is built for DaVinci.
 
-Food picks: Recipe title, Handwritten note, Ingredient list, Step number, Taste test, Street food. That's one of each: an elegant serif, a script, a box, an outline, a bold box and a tilted poster.
-
-Bench: Typewriter recipe card (new, based on the research), Bake shop, Menu board, Snack attack, Cozy lowercase.
+Food, all 11 approved:
+- Shown first: Recipe title, Handwritten note, Ingredient list, Step number, Taste test, Street food.
+- Show more looks: Typewriter recipe card (new, from the research; uses Special Elite), Bake shop, Snack attack, Menu board, Cozy lowercase.
 
 Changes from the research:
 - Food text sits near the **top** by default, so it doesn't cover the dish.
@@ -99,6 +99,5 @@ Changes from the research:
 
 ## Next
 
-1. Approve the Food 6 on the review board.
-2. Build each approved look as a DaVinci title, then test it in Resolve.
-3. Do the other 14 categories the same way: 6 picks plus a bench, reducing repeats across categories.
+1. Build each approved look as a DaVinci title, then test it in Resolve.
+2. Do the other 14 categories the same way: 6 looks first plus more, reducing repeats across categories.
