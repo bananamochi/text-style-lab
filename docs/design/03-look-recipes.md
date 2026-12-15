@@ -1,0 +1,92 @@
+# Look recipes
+
+There is an existing set of 6 approved looks per category, 90 in total (kept outside this repo). They are the starting point for the recipe library. This doc checks them against the brief, sets out what a full recipe needs, and drafts Food & Cooking as the first category.
+
+## How the 90 approved looks hold up
+
+**What works**
+- Real pairings with names that fit the content (Recipe title, Step number, Taste test), and caps and spacing are specified.
+- They already map onto directions: Food's six cover fine dining, cozy, recipe card, quick hack and clean.
+
+**What works against the brief**
+
+| Finding | Numbers | Why it matters |
+|---|---|---|
+| **Some looks are plain** | 11 of 90 make no design move at all (see the test below). 7 of them are the same Poppins Regular + Poppins Regular + Shadow look. | That's exactly the plain text we want to stop. Overlap across categories is fine; plain isn't. |
+| **Mostly shadow** | Shadow 50, Background 26, Outline 14. No reverse outline or reverse background. | White text with a soft shadow is the closest to "plain" text, and it fails on light footage, like the cream wall. |
+| **Same font for title and subtext** | 22 of 90, e.g. Poppins/Poppins and Caveat/Caveat in the same weight | Weak hierarchy; the subtext doesn't read as secondary. Caveat at subtext size is hard to read. |
+| **Missing information** | No color role, size ratio, layout, or which footage it suits | The code has to guess, which is how the garish suggestions happened. |
+| **The extra lab fonts aren't in any look** | e.g. Yellowtail, Abril Fatface, Fredoka, Chela One | They're only reachable by picking by hand, so they're never recommended. |
+
+## The plain-text test
+
+Every look needs **at least 2 of these design moves**:
+
+1. **A font with character.** Not a neutral sans like Inter or Poppins in a regular weight.
+2. **Clear hierarchy.** The title and subtext differ in font, weight, size or case, so the subtext reads as secondary.
+3. **A real treatment.** Background, reverse background, outline or reverse outline. A soft shadow alone doesn't count, because it's there for readability, not style.
+4. **Case or spacing.** All caps, spaced-out letters, or deliberate lowercase paired with something else.
+5. **Color with intent.** Taken from the video or a chosen tint, not white by default.
+6. **A deliberate layout.** For example left-aligned, a small label above a big title, or a big number with small text.
+
+**Title only.** Many videos have only one line of text, with no subtext. Every recipe must also pass the test **as title only**, where move 2 (hierarchy) doesn't count. A title-only look needs 2 moves from 1, 3, 4, 5 and 6, so "Inter with a soft shadow, no subtext" can never pass.
+
+**Approved looks that make no move at all (11):**
+
+| Category | Look | Title / subtext | Style |
+|---|---|---|---|
+| Gardening, Food, Pets, Work, Fitness, Beauty, Lifestyle | Quiet / Cozy / Soft lowercase, Breath cue, Clean minimal | Poppins Regular / Poppins Regular | Shadow |
+| Technology & AI | Clean UI | Inter SemiBold / Inter Regular | Shadow |
+| Technology & AI | Minimal light | Inter Regular / Inter Regular | Shadow |
+| Work, Business & Careers | Checklist | Inter SemiBold / Inter SemiBold | Shadow |
+| Money & Personal Finance | Clean list | Inter SemiBold / Inter Regular | Shadow |
+
+**18 more make only one move**, for example Caveat + Caveat with a shadow, or Inter on a white box. These pass once they gain a second move, such as a plain subtext under a handwritten title, or left alignment and a video-tinted box for the Inter list looks.
+
+The calm looks can stay calm. "Quiet lowercase" can keep its soft feel and still pass: keep the lowercase title, add a small spaced-caps subtext, and use a soft tint from the video instead of white.
+
+## What a recipe needs
+
+Each look gets these fields. The first four already exist; the rest are new.
+
+| Field | Example (Food · Recipe title) |
+|---|---|
+| Name | Recipe title |
+| Title font | Playfair Display Medium Italic |
+| Subtext font | Inter SemiBold, all caps, spaced |
+| Style | Shadow |
+| **Direction** | Fine dining |
+| **App-style name** | Elegant |
+| **Color role** | Title: white or soft tint from the video. Subtext: white. |
+| **Size ratio** | Subtext about 45% of title size |
+| **Layout** | Centered, title above subtext |
+| **Footage fit** | Dark or mid footage. On light footage: switch to ink text with no shadow. |
+| **Words** | Best with 2 to 6 words |
+| **Title only** | Works without subtext: yes. (Recipes that need a subtext to pass the plain test say what they add when it's missing.) |
+
+The **light-footage switch** fixes the main readability problem: every shadow look says what it turns into on bright backgrounds, instead of producing white text on a cream wall.
+
+## Draft: Food & Cooking (10 recipes)
+
+The 6 approved looks, with small fixes, plus 4 new ones to cover the missing directions and use the extra lab fonts.
+
+| # | Look | Direction | Title font | Subtext font | Style | Change |
+|---|---|---|---|---|---|---|
+| 1 | Recipe title | Fine dining | Playfair Display Medium Italic | Inter SemiBold, caps, spaced | Shadow; ink text on light footage | Adds the light-footage switch |
+| 2 | Handwritten note | Cozy kitchen | Caveat SemiBold | **Inter Regular** | Shadow | Subtext was Caveat; plain is easier to read |
+| 3 | Ingredient list | Recipe card | Inter SemiBold | Inter Regular | Background, white | **Left aligned**, subtext reads like a list |
+| 4 | Taste test | Quick hack | Montserrat ExtraBold | **Montserrat Medium** | Background, peach or a video tint | Subtext was ExtraBold too |
+| 5 | Step number | Recipe card | Anton | Inter SemiBold | Outline | Number shown big, step text smaller |
+| 6 | Cozy lowercase | Clean & healthy | Poppins Regular, lowercase | Inter Regular, smaller | Shadow; ink on light footage | Left aligned, so it isn't the same as the other 6 categories' Poppins look |
+| 7 | **Street food** (new) | Street food | Chela One, caps | Inter SemiBold | **Reverse background** in a bold video color | New direction |
+| 8 | **Bake shop** (new) | Cozy kitchen | Yellowtail (Signature style) | Montserrat Medium, caps, spaced | Shadow; ink on light footage | For baking and desserts |
+| 9 | **Menu board** (new) | Fine dining | Abril Fatface (Poster style) | Inter Regular | **Reverse background** in ink or cream | For cafés and restaurant visits |
+| 10 | **Snack attack** (new) | Quick hack | Fredoka Bold (Bubble style) | Poppins Regular | **Reverse outline** in a soft tint | Fun snacks, kids, treats |
+
+Style mix: 4 shadow, 2 background, 1 outline, 2 reverse background, 1 reverse outline. That's more varied than the current 3 shadow, 2 background, 1 outline.
+
+## Next
+
+1. Review this Food draft.
+2. Render it as a visual board: each recipe on a light, a dark and a busy frame, to judge whether it actually looks good.
+3. Once Food works, do the other 14 categories the same way, and reduce the repeats across categories.

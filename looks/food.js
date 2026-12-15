@@ -1,0 +1,68 @@
+/* Food & Cooking look recipes (draft). See docs/design/03-look-recipes.md.
+   Sizes are px on a 1080 x 1920 frame. Colors are roles, filled from the video:
+   white, ink, cream, accent (bold color from the video), tint (soft color from the video), deep (dark version of accent).
+   Each recipe has a base style, plus overrides for light and busy footage so it never goes plain or unreadable. */
+window.LOOKS = window.LOOKS || {};
+window.LOOKS.food = [
+  {
+    id: 'recipe-title', name: 'Recipe title', direction: 'Fine dining', alias: 'Elegant', words: ['5-minute snack plate', 'NO STOVE NEEDED'],
+    title: { font: 'Playfair Display', w: 500, i: 1, px: 96, color: 'white', shadow: true },
+    sub: { font: 'Inter', w: 600, px: 48, caps: 1, track: .2, color: 'white', shadow: true },
+    light: { title: { color: 'ink', shadow: false }, sub: { color: 'deep', shadow: false } },
+    busy: { title: { box: 'ink', color: 'cream', shadow: false }, sub: { box: 'ink', color: 'cream', shadow: false } }
+  },
+  {
+    id: 'handwritten-note', name: 'Handwritten note', direction: 'Cozy kitchen', alias: 'Signature', words: ['the secret is the salt', 'trust me'],
+    title: { font: 'Caveat', w: 600, px: 128, color: 'tint', shadow: true },
+    sub: { font: 'Inter', w: 400, px: 52, color: 'white', shadow: true },
+    light: { title: { color: 'deep', shadow: false }, sub: { color: 'ink', shadow: false } },
+    busy: { title: { box: 'cream', color: 'deep', shadow: false }, sub: { box: 'cream', color: 'ink', shadow: false } }
+  },
+  {
+    id: 'ingredient-list', name: 'Ingredient list', direction: 'Recipe card', alias: 'Classic', align: 'left', words: ["you'll need:", 'yogurt, berries, honey'],
+    title: { font: 'Inter', w: 600, px: 76, color: 'ink', box: 'white' },
+    sub: { font: 'Inter', w: 400, px: 52, color: 'ink', box: 'white' },
+    light: { title: { color: 'white', box: 'ink' }, sub: { color: 'white', box: 'ink' } }
+  },
+  {
+    id: 'taste-test', name: 'Taste test', direction: 'Quick hack', alias: 'Strong', words: ['$3 vs $12', 'can you taste it?'],
+    title: { font: 'Montserrat', w: 800, px: 100, caps: 1, color: 'ink', box: 'tint' },
+    sub: { font: 'Montserrat', w: 500, px: 52, color: 'ink', box: 'tint' }
+  },
+  {
+    id: 'step-number', name: 'Step number', direction: 'Recipe card', alias: 'Directional', words: ['STEP 2', "fold, don't stir"],
+    title: { font: 'Anton', w: 400, px: 150, caps: 1, track: .02, color: 'tint', stroke: 'ink' },
+    sub: { font: 'Inter', w: 600, px: 54, color: 'white', shadow: true },
+    light: { sub: { color: 'ink', shadow: false } },
+    busy: { sub: { box: 'ink', color: 'white', shadow: false } }
+  },
+  {
+    id: 'cozy-lowercase', name: 'Cozy lowercase', direction: 'Clean & healthy', alias: 'Modern', align: 'left', words: ['sunday batch cook', '4 lunches, done'],
+    title: { font: 'Poppins', w: 400, px: 88, lower: 1, color: 'tint', shadow: true },
+    sub: { font: 'Inter', w: 600, px: 48, caps: 1, track: .18, color: 'white', shadow: true },
+    light: { title: { color: 'deep', shadow: false }, sub: { color: 'ink', shadow: false } },
+    busy: { title: { box: 'tint', color: 'ink', shadow: false }, sub: { box: 'tint', color: 'ink', shadow: false } }
+  },
+  {
+    id: 'street-food', name: 'Street food', direction: 'Street food', alias: 'Poster', isNew: 1, rotate: -3, words: ['best tacos in town', '$2.50 each'],
+    title: { font: 'Chela One', w: 400, px: 112, caps: 1, color: 'white', box: 'accent' },
+    sub: { font: 'Inter', w: 600, px: 52, color: 'white', box: 'ink' }
+  },
+  {
+    id: 'bake-shop', name: 'Bake shop', direction: 'Cozy kitchen', alias: 'Signature', isNew: 1, words: ['brown butter cookies', 'makes 12'],
+    title: { font: 'Yellowtail', w: 400, px: 124, color: 'cream', shadow: true },
+    sub: { font: 'Montserrat', w: 500, px: 48, caps: 1, track: .22, color: 'cream', shadow: true },
+    light: { title: { color: 'deep', shadow: false }, sub: { color: 'ink', shadow: false } },
+    busy: { title: { box: 'cream', color: 'deep', shadow: false }, sub: { box: 'cream', color: 'ink', shadow: false } }
+  },
+  {
+    id: 'menu-board', name: 'Menu board', direction: 'Fine dining', alias: 'Poster', isNew: 1, words: ["the chef's table", '6 courses, 1 night'],
+    title: { font: 'Abril Fatface', w: 400, px: 96, color: 'cream', box: 'ink' },
+    sub: { font: 'Inter', w: 400, px: 50, caps: 1, track: .16, color: 'cream', box: 'ink' }
+  },
+  {
+    id: 'snack-attack', name: 'Snack attack', direction: 'Quick hack', alias: 'Bubble', isNew: 1, words: ['snack attack!', '3 ingredients'],
+    title: { font: 'Fredoka', w: 700, px: 112, color: 'ink', stroke: 'tint' },
+    sub: { font: 'Poppins', w: 400, px: 52, color: 'ink', box: 'tint' }
+  }
+];

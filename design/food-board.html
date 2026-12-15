@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Food & Cooking look board</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Inter+Tight:wght@500;600;700&family=Montserrat:wght@500;800&family=Poppins:wght@400&family=Anton&family=Playfair+Display:ital,wght@1,500&family=Caveat:wght@600&family=Fredoka:wght@700&family=Chela+One&family=Yellowtail&family=Abril+Fatface&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f3f1e9;color:#141414;font:14px/1.45 "Inter Tight",system-ui,sans-serif}
+.wrap{padding:28px 32px 48px;max-width:1240px;margin:0 auto}
+h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}
+.lead{color:#5c5a52;margin:0 0 20px;max-width:80ch}
+.grid{display:grid;grid-template-columns:220px repeat(4,216px);gap:14px 14px;align-items:start}
+.colh{font-weight:600;font-size:13px;color:#5c5a52;padding-bottom:2px}
+.meta b{display:block;font-size:16px}
+.meta span{display:block;color:#5c5a52;font-size:12.5px}
+.meta .new{display:inline-block;background:#d3fb52;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;color:#141414;margin-top:4px}
+.tile{position:relative;width:216px;height:384px;border-radius:10px;overflow:hidden;border:1.5px solid #141414}
+.layer{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(.2);transform-origin:0 0}
+.txt{position:absolute;left:75px;right:75px;top:620px;display:flex;flex-direction:column;align-items:center;text-align:center;transform-origin:50% 50%}
+.txt.left{align-items:flex-start;text-align:left}
+.txt span{display:inline-block;white-space:nowrap;line-height:1.15;-webkit-box-decoration-break:clone;box-decoration-break:clone;paint-order:stroke fill}
+.cr{position:absolute;right:6px;bottom:6px;font:600 11px/1 "Inter Tight",sans-serif;background:rgba(20,20,20,.75);color:#fff;border-radius:6px;padding:4px 6px}
+.cr.bad{background:#bb3643}
+/* stand-in footage */
+.bg-light{background:radial-gradient(60% 18% at 50% 88%,#fff 0 60%,#e9dfcf 61% 64%,transparent 65%),linear-gradient(180deg,#f2ebde,#e6dccb)}
+.bg-dark{background:radial-gradient(55% 16% at 50% 86%,#3b302a 0 60%,transparent 61%),repeating-linear-gradient(90deg,#2b221d 0 60px,#30261f 60px 64px,#271f1a 64px 130px),#2a211c}
+.bg-busy{background:
+ radial-gradient(circle at 18% 22%,#d93a26 0 9%,transparent 9.5%),radial-gradient(circle at 70% 15%,#2e5d2a 0 11%,transparent 11.5%),
+ radial-gradient(circle at 45% 40%,#f2d65a 0 8%,transparent 8.5%),radial-gradient(circle at 85% 45%,#d93a26 0 10%,transparent 10.5%),
+ radial-gradient(circle at 20% 58%,#7fb342 0 12%,transparent 12.5%),radial-gradient(circle at 60% 66%,#f6efe3 0 9%,transparent 9.5%),
+ radial-gradient(circle at 35% 82%,#e8892f 0 11%,transparent 11.5%),radial-gradient(circle at 80% 85%,#2e5d2a 0 12%,transparent 12.5%),
+ radial-gradient(circle at 10% 92%,#f2d65a 0 8%,transparent 8.5%),#6b3a22}
+.foot{margin-top:24px;color:#5c5a52;font-size:13px;max-width:90ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Food & Cooking: look board (draft)</h1>
+  <p class="lead">Each recipe on stand-in footage: a light cream wall, a dark kitchen and a busy produce table, plus title only. On light and busy footage, a recipe switches to its alternative so it stays readable. The tag in the corner is the weakest contrast in the tile; red means under 3:1.</p>
+  <div class="grid" id="grid"></div>
+  <p class="foot">Stand-in backgrounds, not real video. Colors marked "from the video" come from each background's sample palette. Recipes: looks/food.js. Design notes: docs/design/03-look-recipes.md.</p>
+</div>
+<script src="../looks/food.js"></script>
+<script>
+const SCENES={
+  light:{cls:'bg-light',kind:'light',bg:['#efe6d6'],pal:{accent:'#c4572e',tint:'#f3c9a8',deep:'#8a3417'}},
+  dark:{cls:'bg-dark',kind:'dark',bg:['#2a211c'],pal:{accent:'#e8892f',tint:'#ffd9a0',deep:'#9a4d12'}},
+  busy:{cls:'bg-busy',kind:'busy',bg:['#f6efe3','#2e5d2a','#d93a26'],pal:{accent:'#d93a26',tint:'#ffe7a3',deep:'#8f2416'}}
+};
+const FIXED={white:'#ffffff',ink:'#1d1915',cream:'#f6efe3'};
+const lum=h=>{const n=parseInt(h.slice(1),16);const c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const col=(role,s)=>FIXED[role]||s.pal[role];
+const merge=(a,b)=>Object.assign({},a,b||{});
+function lineEl(spec,s){
+  const el=document.createElement('span'),px=spec.px;
+  el.style.fontFamily=`"${spec.font}"`;el.style.fontWeight=spec.w;el.style.fontStyle=spec.i?'italic':'normal';el.style.fontSize=px+'px';
+  el.style.color=col(spec.color,s);el.style.letterSpacing=(spec.track||0)+'em';
+  el.style.textTransform=spec.caps?'uppercase':spec.lower?'lowercase':'none';
+  if(spec.box){el.style.background=col(spec.box,s);el.style.padding=`${Math.round(px*.06)}px ${Math.round(px*.3)}px`;el.style.borderRadius=Math.round(px*.16)+'px'}
+  if(spec.stroke){el.style.webkitTextStroke=`${Math.round(px*.08)*2}px ${col(spec.stroke,s)}`}
+  if(spec.shadow){el.style.textShadow=`0 ${Math.round(px*.06)}px ${Math.round(px*.22)}px rgba(0,0,0,.6)`}
+  /* contrast of this line against what is directly behind it */
+  const fg=col(spec.color,s),behind=spec.box?[col(spec.box,s)]:spec.stroke?[col(spec.stroke,s)]:s.bg;
+  el._cr=Math.min(...behind.map(b=>ratio(fg,b)));
+  return el;
+}
+function tile(r,sceneKey,titleOnly){
+  const s=SCENES[sceneKey],o=r[s.kind]||{};
+  const t=document.createElement('div');t.className='tile '+s.cls;
+  const layer=document.createElement('div');layer.className='layer';
+  const box=document.createElement('div');box.className='txt'+(r.align==='left'?' left':'');
+  if(r.rotate)box.style.transform=`rotate(${r.rotate}deg)`;
+  const T=merge(r.title,o.title),S=merge(r.sub,o.sub);
+  const a=lineEl(T,s);a.textContent=r.words[0];box.appendChild(a);
+  let cr=a._cr;
+  if(!titleOnly){const b=lineEl(S,s);b.textContent=r.words[1];b.style.marginTop=(T.box||S.box)?'18px':'6px';box.appendChild(b);cr=Math.min(cr,b._cr)}
+  layer.appendChild(box);t.appendChild(layer);
+  const c=document.createElement('span');c.className='cr'+(cr<3?' bad':'');c.textContent=cr.toFixed(1)+':1';t.appendChild(c);
+  return t;
+}
+const g=document.getElementById('grid');
+['','Light footage','Dark footage','Busy footage','Title only (dark)'].forEach(h=>{const d=document.createElement('div');d.className='colh';d.textContent=h;g.appendChild(d)});
+LOOKS.food.forEach((r,i)=>{
+  const m=document.createElement('div');m.className='meta';
+  m.innerHTML=`<b>${i+1}. ${r.name}</b><span>${r.direction} · app-style name: ${r.alias}</span><span>${r.title.font} + ${r.sub.font}</span>${r.isNew?'<span class="new">New</span>':''}`;
+  g.appendChild(m);
+  g.appendChild(tile(r,'light'));g.appendChild(tile(r,'dark'));g.appendChild(tile(r,'busy'));g.appendChild(tile(r,'dark',true));
+});
+/* shrink any line wider than the safe width (930 px) */
+document.fonts.ready.then(()=>{document.querySelectorAll('.txt').forEach(tx=>{tx.querySelectorAll('span').forEach(sp=>{const w=sp.offsetWidth;if(w>930){const f=930/w;sp.style.fontSize=parseFloat(sp.style.fontSize)*f+'px'}})});document.body.dataset.ready=1});
+</script>
+</body>
+</html>
