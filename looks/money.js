@@ -45,3 +45,13 @@ window.MORE.money = [
     sub: { font: 'Montserrat', w: 500, px: 57, color: 'ink', box: 'tint' }
   }
 ];
+/* stylish:start */
+/* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
+window.EXTRA = window.EXTRA || {};
+window.EXTRA.money = [
+  {id: "saved-5k", name: "Saved 5k", direction: "Milestone", alias: "Retro", isNew: 1, words: ["saved $5,000", "in 6 months"], title: {font: "Gorditas", w: 700, px: 112, color: "cream", fx: "hard", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "no-spend", name: "No spend", direction: "Challenge", alias: "Neon", isNew: 1, words: ["NO SPEND", "month 2, day 18"], title: {font: "Danfo", w: 400, px: 120, color: "white", fx: "glow", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "budget-win", name: "Budget win", direction: "Tip", alias: "Sticker", isNew: 1, words: ["budget win", "groceries for $50"], title: {font: "Knewave", w: 400, px: 120, color: "deep", stroke: "white", strokeW: .1, fx: "sticker"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}, rotate: -3},
+  {id: "paid-off", name: "Paid off", direction: "Milestone", alias: "Double outline", isNew: 1, words: ["PAID OFF", "the last loan payment"], title: {font: "Lilita One", w: 400, px: 136, color: "white", stroke: "ink", strokeW: .05, fx: "double", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
+];
+/* stylish:end */

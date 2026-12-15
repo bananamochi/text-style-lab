@@ -50,3 +50,13 @@ window.MORE.home = [
     sub: { font: 'Inter', w: 400, px: 54, caps: 1, track: .24, color: 'cream', shadow: true }
   }
 ];
+/* stylish:start */
+/* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
+window.EXTRA = window.EXTRA || {};
+window.EXTRA.home = [
+  {id: "the-reveal", name: "The reveal", direction: "Makeover", alias: "Highlighter", isNew: 1, words: ["the reveal", "two weekends, $300"], title: {font: "Kalam", w: 700, px: 104, color: "ink", fx: "marker", fxc: "tint"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "small-space", name: "Small space", direction: "Tour", alias: "Pill", isNew: 1, words: ["SMALL SPACE", "studio tour, 400 sq ft"], title: {font: "Poppins", w: 600, px: 76, color: "ink", box: "cream", round: 1}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "cozy-corner", name: "Cozy corner", direction: "Decor", alias: "Retro", isNew: 1, words: ["cozy corner", "all under $100"], title: {font: "Shrikhand", w: 400, px: 116, color: "cream", fx: "hard", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "clean-with-me", name: "Clean with me", direction: "Cleaning", alias: "Sticker", isNew: 1, words: ["clean with me", "30 minutes, whole flat"], title: {font: "Lilita One", w: 400, px: 120, color: "deep", stroke: "white", strokeW: .1, fx: "sticker"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}, rotate: -3}
+];
+/* stylish:end */

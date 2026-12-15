@@ -45,3 +45,13 @@ window.MORE.work = [
     sub: { font: 'Inter', w: 600, px: 54, caps: 1, track: .18, color: 'tint', shadow: true }
   }
 ];
+/* stylish:start */
+/* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
+window.EXTRA = window.EXTRA || {};
+window.EXTRA.work = [
+  {id: "day-in-life", name: "Day in the life", direction: "Vlog", alias: "Pill", isNew: 1, words: ["day in the life", "of a product designer"], title: {font: "Inter", w: 600, px: 76, color: "ink", box: "tint", round: 1}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "first-raise", name: "First raise", direction: "Story", alias: "Highlighter", isNew: 1, words: ["my first raise", "what I said"], title: {font: "Kalam", w: 700, px: 104, color: "white", fx: "marker", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "ooo", name: "Out of office", direction: "Funny", alias: "Reverse outline", isNew: 1, words: ["OUT OF OFFICE", "see you monday"], title: {font: "Archivo Black", w: 400, px: 100, color: "ink", stroke: "white", strokeW: .06}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "promoted", name: "Promoted", direction: "Milestone", alias: "Long shadow", isNew: 1, words: ["PROMOTED", "after 2 years"], title: {font: "Bungee", w: 400, px: 104, color: "tint", fx: "long", fxc: "deep"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
+];
+/* stylish:end */

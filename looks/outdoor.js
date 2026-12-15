@@ -45,3 +45,13 @@ window.MORE.outdoor = [
     sub: { font: 'Inter', w: 600, px: 54, color: 'white', shadow: true }
   }
 ];
+/* stylish:start */
+/* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
+window.EXTRA = window.EXTRA || {};
+window.EXTRA.outdoor = [
+  {id: "greetings-from", name: "Greetings from", direction: "Destination", alias: "Retro", isNew: 1, words: ["greetings from", "the coast, day 3"], title: {font: "Shrikhand", w: 400, px: 110, color: "cream", fx: "hard", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "night-market", name: "Night market", direction: "Food trip", alias: "Neon", isNew: 1, words: ["night market", "what $20 gets you"], title: {font: "Righteous", w: 400, px: 112, color: "white", fx: "glow", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "beach-day", name: "Beach day", direction: "Day trip", alias: "Wave", isNew: 1, words: ["beach day", "sun, snacks, no plans"], title: {font: "Lilita One", w: 400, px: 116, color: "ink", box: "white", fx: "wave"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "road-trip", name: "Road trip", direction: "Route", alias: "Hollow outline", isNew: 1, words: ["ROAD TRIP", "1,200 km and 4 stops"], title: {font: "Climate Crisis", w: 400, px: 96, color: "white", fx: "hollow"}, sub: {font: "Inter", w: 600, px: 56, color: "ink", shadow: false, box: "tint"}}
+];
+/* stylish:end */

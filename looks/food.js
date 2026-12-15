@@ -4,7 +4,9 @@
    Text stays in x 65-1015, y 269-1249, and out of the buttons corner (x>853, y>1152).
    strokeW: outline width as a share of the font size (default .08).
    bold: thickens a single-weight font with an outline in the text's own color (share of the font size).
-   pad: makes the box bigger (1 = normal, 1.5 = half again as much padding). Colors are roles, filled from the video:
+   pad: makes the box bigger (1 = normal, 1.5 = half again as much padding).
+   fx: hollow, sticker, hard, long, glow, double, marker or wave; fxc: the effect's color role. round: 1 gives a pill-shaped box.
+   Colors are roles, filled from the video:
    white, ink, cream, accent (bold color from the video), tint (soft color from the video), deep (dark version of accent).
    Each recipe has a base style, plus overrides for light and busy footage so it never goes plain or unreadable.
    LOOKS.food holds the 6 looks shown first. MORE.food holds the looks behind 'Show more looks'.
@@ -91,3 +93,13 @@ window.MORE.food = [
 
 window.PLACE = window.PLACE || {};
 window.PLACE.food = 'top';
+/* stylish:start */
+/* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
+window.EXTRA = window.EXTRA || {};
+window.EXTRA.food = [
+  {id: "diner-sign", name: "Diner sign", direction: "Late night", alias: "Retro", isNew: 1, words: ["late night eats", "open til 2am"], title: {font: "Gorditas", w: 700, px: 120, color: "cream", fx: "hard", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "ink", shadow: false, box: "cream"}},
+  {id: "so-good", name: "So good", direction: "Taste test", alias: "Sticker", isNew: 1, words: ["so good", "3 ingredients only"], title: {font: "Knewave", w: 400, px: 132, color: "deep", stroke: "white", strokeW: .1, fx: "sticker"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}, rotate: -4},
+  {id: "spicy", name: "Spicy", direction: "Challenge", alias: "Neon", isNew: 1, words: ["SPICY", "level 10 of 10"], title: {font: "Danfo", w: 400, px: 130, color: "white", fx: "glow", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "noodle-night", name: "Noodle night", direction: "Quick meal", alias: "Wave", isNew: 1, words: ["noodle night", "ready in 15 minutes"], title: {font: "Lilita One", w: 400, px: 112, color: "ink", box: "cream", fx: "wave"}, sub: {font: "Kalam", w: 700, px: 60, color: "white", shadow: true}}
+];
+/* stylish:end */

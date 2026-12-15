@@ -45,3 +45,13 @@ window.MORE.tech = [
     sub: { font: 'Inter', w: 600, px: 56, color: 'ink', box: 'tint' }
   }
 ];
+/* stylish:start */
+/* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
+window.EXTRA = window.EXTRA || {};
+window.EXTRA.tech = [
+  {id: "loading", name: "Loading", direction: "Setup", alias: "Pixel glow", isNew: 1, words: ["LOADING", "new desk setup tour"], title: {font: "Doto", w: 900, px: 116, color: "white", fx: "glow", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "honest-review", name: "Honest review", direction: "Review", alias: "Pill", isNew: 1, words: ["HONEST REVIEW", "after 30 days"], title: {font: "Montserrat", w: 800, px: 78, color: "ink", box: "tint", round: 1}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "upgrade", name: "Upgrade", direction: "Comparison", alias: "Hollow outline", isNew: 1, words: ["UPGRADE", "was it worth it?"], title: {font: "Rubik Mono One", w: 400, px: 100, color: "white", fx: "hollow"}, sub: {font: "Inter", w: 600, px: 56, color: "ink", shadow: false, box: "tint"}},
+  {id: "hidden-feature", name: "Hidden feature", direction: "Tip", alias: "Reverse outline", isNew: 1, words: ["hidden feature", "turn this on now"], title: {font: "Righteous", w: 400, px: 112, color: "ink", stroke: "white", strokeW: .06}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
+];
+/* stylish:end */

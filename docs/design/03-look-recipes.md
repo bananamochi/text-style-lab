@@ -117,6 +117,35 @@ Each has 6 looks shown first and 2 more. Text starts near the top in all six.
 
 **Symbols.** Sample words avoid arrows, check marks, stars and emoji. None of the fonts include them, so the browser borrows them from another font and DaVinci may show an empty box.
 
+## Stylish looks: 4 more per category (draft)
+
+The approved looks stay as they are. Out of 125 looks, almost every title used one of three treatments: a box (62), a soft drop shadow (51) or an outline (12). Each category now gets 4 extra looks that push those classics further, listed under **New: stylish looks to review** on the board. Each category's 4 use 4 different treatments. Once approved, they move behind Show more looks.
+
+New recipe fields (title or subtext):
+
+| Field | What it does | Light footage | Busy footage |
+|---|---|---|---|
+| `fx: 'hollow'` | Outline only, no fill, in the text color | Light colors turn deep | Sits on an ink box |
+| `fx: 'sticker'` | Thick outline (`stroke`, usually white) plus a soft drop shadow; often tilted | Unchanged | Unchanged |
+| `fx: 'hard'` | Solid offset shadow, no blur, in `fxc` | Deep text, accent shadow | Ink box, shadow kept |
+| `fx: 'long'` | Stepped diagonal shadow in `fxc` | Deep text, accent shadow | Ink box, shadow kept |
+| `fx: 'glow'` | Colored glow in `fxc` | Becomes a hard shadow (a glow vanishes on light footage) | Ink box, glow kept |
+| `fx: 'double'` | Outline (`stroke`) plus a second outer outline in `fxc` | Unchanged | Unchanged |
+| `fx: 'marker'` | Highlighter band in `fxc` behind most of the letters | Ink text on a tint band | Becomes a tint box with ink text |
+| `fx: 'wave'` | Each letter moves up or down along a curve; the box stays straight | As the box | As the box |
+| `round: 1` | A fully rounded box (a pill tag) | Unchanged | Unchanged |
+
+**Reverse outline** needs no new field: dark text (`ink` or `deep`) with a light `stroke`, the opposite of the usual light text with a dark edge.
+
+New fonts, all free on Google Fonts: Knewave, Climate Crisis, Kalam, Gorditas, Danfo, Freckle Face, Fruktur, Doto, Lilita One, Shrikhand, Righteous, Rubik Mono One. Their letter heights are in `looks/caps.js`. Frijole and Hanalei Fill are measured but unused: they are hard to read, so keep them for one or two big words.
+
+Fixes made while drafting:
+- Sticker fills use the deep color. The bright accent fell below 3:1 against the white edge.
+- The subtext sits further below outlined titles, so it clears the thick edge.
+- Highlighters with dark text get a taller band, so the tops of the letters don't fall onto dark footage.
+
+**In DaVinci (free version):** all of these can be built in Text+. Use shading elements for the outline, second outline and shadow (softness 0 for a hard shadow; a blurred colored shadow for a glow), and turn the fill off for hollow. Use the line background with full rounding for the pill, an offset background for the highlighter, and the Follower modifier for the wave (per-letter offsets on a sine curve, still or moving).
+
 ## Next
 
 1. Build each approved look as a DaVinci title, then test it in Resolve.

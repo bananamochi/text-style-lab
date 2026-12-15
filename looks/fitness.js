@@ -45,3 +45,13 @@ window.MORE.fitness = [
     sub: { font: 'Poppins', w: 400, px: 57, color: 'white', shadow: true }
   }
 ];
+/* stylish:start */
+/* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
+window.EXTRA = window.EXTRA || {};
+window.EXTRA.fitness = [
+  {id: "hollow-legs", name: "Hollow", direction: "Workout", alias: "Hollow outline", isNew: 1, words: ["LEG DAY", "5 sets, no excuses"], title: {font: "Climate Crisis", w: 400, px: 100, color: "white", fx: "hollow"}, sub: {font: "Inter", w: 600, px: 56, color: "ink", shadow: false, box: "tint"}},
+  {id: "pr-day", name: "PR day", direction: "Milestone", alias: "Long shadow", isNew: 1, words: ["PR DAY", "140 kg deadlift"], title: {font: "Rubik Mono One", w: 400, px: 104, color: "tint", fx: "long", fxc: "deep"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "no-days-off", name: "No days off", direction: "Motivation", alias: "Reverse outline", isNew: 1, words: ["NO DAYS OFF", "week 12 of 12"], title: {font: "Anton", w: 400, px: 150, color: "ink", stroke: "white", strokeW: .05, track: .04}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "five-am", name: "5 AM club", direction: "Routine", alias: "Neon", isNew: 1, words: ["5 AM CLUB", "the morning routine"], title: {font: "Danfo", w: 400, px: 116, color: "white", fx: "glow", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
+];
+/* stylish:end */

@@ -45,3 +45,13 @@ window.MORE.pets = [
     sub: { font: 'Inter', w: 600, px: 54, caps: 1, track: .18, color: 'tint', shadow: true }
   }
 ];
+/* stylish:start */
+/* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
+window.EXTRA = window.EXTRA || {};
+window.EXTRA.pets = [
+  {id: "good-boy", name: "Good boy", direction: "Birthday", alias: "Sticker", isNew: 1, words: ["good boy", "8 years old today"], title: {font: "Knewave", w: 400, px: 132, color: "deep", stroke: "white", strokeW: .1, fx: "sticker"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}, rotate: 5},
+  {id: "zoomies-wave", name: "Zoomies wave", direction: "Funny", alias: "Wave", isNew: 1, words: ["zoomies", "every night at 9pm"], title: {font: "Freckle Face", w: 400, px: 124, color: "ink", box: "white", fx: "wave"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "chaos", name: "Chaos", direction: "New puppy", alias: "Double outline", isNew: 1, words: ["CHAOS", "week one with the puppy"], title: {font: "Lilita One", w: 400, px: 140, color: "white", stroke: "ink", strokeW: .05, fx: "double", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "sofa-glow-up", name: "Sofa glow-up", direction: "Rescue story", alias: "Retro", isNew: 1, words: ["shelter to sofa", "one year later"], title: {font: "Righteous", w: 400, px: 112, color: "cream", fx: "hard", fxc: "deep"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
+];
+/* stylish:end */

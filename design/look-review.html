@@ -29,6 +29,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #3d6bff;outline-of
 .show-safe .safe{display:block}
 .txt{position:absolute;left:75px;right:75px;display:flex;flex-direction:column;align-items:center;text-align:center;transform-origin:50% 50%}
 .txt.left{align-items:flex-start;text-align:left}
+.txt span.ch{line-height:1}
 .txt span{display:inline-block;white-space:nowrap;line-height:1.15;-webkit-box-decoration-break:clone;box-decoration-break:clone;paint-order:stroke fill}
 .cr{position:absolute;right:5px;bottom:5px;font:600 11px/1 "Inter",sans-serif;background:rgba(20,20,20,.78);color:#fff;border-radius:6px;padding:4px 6px}
 .cr.bad{background:#bb3643}
@@ -72,6 +73,11 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
   <p class="lead">Shown when a creator taps <b>Show more looks</b>.</p>
   <div id="more"></div>
   </div>
+  <div id="extraWrap">
+  <h2>New: stylish looks to review</h2>
+  <p class="lead">Extra looks that push the classics further: hollow and double outlines, reverse outlines, hard, long and glowing shadows, pill tags, highlighter bands and wavy letters. Approve the ones to add behind <b>Show more looks</b>.</p>
+  <div id="extra"></div>
+  </div>
   <div id="benchWrap">
   <h2>Bench</h2>
   <p class="lead">Drafts creators don't see. Mark one <b>Swap in</b> and say which look it should replace.</p>
@@ -106,10 +112,10 @@ const TOPS={top:330,middle:640,bottom:860};
 const LIGHT=['white','cream','tint'];
 const listOf=(o,c)=>(o||{})[c]||[];
 /* category picker */
-$('catPick').innerHTML=CATS.map(c=>`<option value="${c}">${NAMES[c]||c} (${listOf(LOOKS,c).length+listOf(window.MORE,c).length})</option>`).join('');
+$('catPick').innerHTML=CATS.map(c=>`<option value="${c}">${NAMES[c]||c} (${listOf(LOOKS,c).length+listOf(window.MORE,c).length+listOf(window.EXTRA,c).length})</option>`).join('');
 $('catPick').onchange=e=>build(e.target.value);
 /* load every font every category uses */
-const fams={},need=[];CATS.forEach(c=>[...listOf(LOOKS,c),...listOf(window.MORE,c),...listOf(window.BENCH,c)].forEach(r=>[r.title,r.sub].forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w);need.push(`${f.i?'italic ':''}${f.w} 100px "${f.font}"`)})));
+const fams={},need=[];CATS.forEach(c=>[...listOf(LOOKS,c),...listOf(window.MORE,c),...listOf(window.EXTRA,c),...listOf(window.BENCH,c)].forEach(r=>[r.title,r.sub].forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w);need.push(`${f.i?'italic ':''}${f.w} 100px "${f.font}"`)})));
 const q=Object.entries(fams).map(([f,set])=>'family='+f.replace(/ /g,'+')+':ital,wght@'+[...set].sort().join(';')).join('&');
 const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+q+'&family=Inter:wght@400;600&display=swap';
 const fontsReady=new Promise(res=>{ln.onload=()=>Promise.all([...new Set(need)].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready).then(res);ln.onerror=res});
@@ -124,8 +130,13 @@ function adapt(r,line,kind){
   const base=r[line],own=(r[kind]||{})[line];
   if(own)return Object.assign({},base,own);
   if(base.box||base.stroke||kind==='dark')return base;
-  if(kind==='light'&&LIGHT.includes(base.color))return Object.assign({},base,{color:line==='title'?'deep':'ink',shadow:false});
-  if(kind==='busy')return Object.assign({},base,{box:'ink',color:LIGHT.includes(base.color)?base.color:'cream',shadow:false});
+  const lc=LIGHT.includes(base.color);
+  if(kind==='light'){const o={shadow:false};if(lc)o.color=line==='title'?'deep':'ink';
+    if(base.fx==='glow'||base.fx==='hard'||base.fx==='long'){o.fx=base.fx==='glow'?'hard':base.fx;o.fxc='accent'}
+    if(base.fx==='marker'){o.color='ink';o.fxc='tint'}
+    return Object.assign({},base,o)}
+  if(kind==='busy'){if(base.fx==='marker')return Object.assign({},base,{fx:null,box:'tint',color:'ink',shadow:false});
+    return Object.assign({},base,{box:'ink',color:lc?base.color:'cream',shadow:false})}
   return base;
 }
 function lineEl(spec,s){
@@ -137,11 +148,25 @@ function lineEl(spec,s){
   if(spec.stroke){el.style.webkitTextStroke=`${Math.round(px*(spec.strokeW||.08))*2}px ${col(spec.stroke,s)}`}
   else if(spec.bold){el.style.webkitTextStroke=`${Math.max(1,Math.round(px*spec.bold))}px ${col(spec.color,s)}`}
   if(spec.shadow){el.style.textShadow=`0 ${Math.round(px*.06)}px ${Math.round(px*.22)}px rgba(0,0,0,.6)`}
-  const fg=col(spec.color,s),behind=spec.box?[col(spec.box,s)]:spec.stroke?[col(spec.stroke,s)]:s.bg;
+  if(spec.box&&spec.round){el.style.borderRadius='999px';el.style.padding=`${Math.round(px*.12)}px ${Math.round(px*.5)}px`}
+  const fc=spec.fxc?col(spec.fxc,s):'#000',o=n=>Math.max(1,Math.round(px*n));
+  switch(spec.fx){
+    case 'hollow':el.style.color='transparent';el.style.webkitTextStroke=`${o(spec.strokeW||.035)}px ${col(spec.color,s)}`;break;
+    case 'sticker':el.style.filter=`drop-shadow(0 ${o(.05)}px ${o(.06)}px rgba(0,0,0,.45))`;break;
+    case 'hard':el.style.textShadow=`${o(.06)}px ${o(.06)}px 0 ${fc}`;break;
+    case 'long':{const n=o(.12);el.style.textShadow=Array.from({length:n},(_,i)=>`${i+1}px ${i+1}px 0 ${fc}`).join(',');break}
+    case 'glow':el.style.textShadow=`0 0 ${o(.05)}px ${fc},0 0 ${o(.16)}px ${fc},0 0 ${o(.3)}px ${fc}`;break;
+    case 'double':{const r=px*.12;el.style.textShadow=Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2;return `${(Math.cos(a)*r).toFixed(1)}px ${(Math.sin(a)*r).toFixed(1)}px 0 ${fc}`}).join(',');break}
+    case 'marker':{const t=['ink','deep'].includes(spec.color)?14:36;el.style.background=`linear-gradient(transparent 0 ${t}%,${fc} ${t}% 94%,transparent 94%)`;}el.style.padding=`0 ${o(.14)}px`;break;
+  }
+  const fg=col(spec.color,s),behind=spec.box?[col(spec.box,s)]:spec.stroke?[col(spec.stroke,s)]:spec.fx==='marker'?[fc]:s.bg;
   el._cr=Math.min(...behind.map(b=>ratio(fg,b)));el._font=spec.font;
+  el._set=t=>{if(spec.fx!=='wave'){el.textContent=t;return}
+    if(spec.box){el.style.paddingTop=Math.round(px*.16)+'px';el.style.paddingBottom=Math.round(px*.2)+'px'}
+    [...t].forEach((ch,i)=>{const l=document.createElement('span');l.className='ch';l.textContent=ch===' '?'\u00a0':ch;l.style.transform=`translateY(${(Math.sin(i*1.1)*px*.17).toFixed(1)}px)`;el.appendChild(l)})};
   return el;
 }
-let looks,more,bench,place,fb,KEY;
+let looks,more,extra,bench,place,fb,KEY;
 function tile(r,kind,titleOnly){
   const s=(SCENES[CAT]||SCENES.food)[kind];
   const t=document.createElement('div');t.className='tile';t.style.background=s.css;
@@ -152,16 +177,16 @@ function tile(r,kind,titleOnly){
   box.style.top=TOPS[r.place||place]+'px';
   if(r.rotate)box.style.transform=`rotate(${r.rotate}deg)`;
   const T=adapt(r,'title',kind),S=adapt(r,'sub',kind);
-  const a=lineEl(T,s);a.textContent=r.words[0];box.appendChild(a);
+  const a=lineEl(T,s);a._set(r.words[0]);box.appendChild(a);
   let cr=a._cr;
-  if(!titleOnly){const b=lineEl(S,s);b.textContent=r.words[1];b.style.marginTop=(T.box||S.box)?'18px':'6px';box.appendChild(b);cr=Math.min(cr,b._cr)}
+  if(!titleOnly){const b=lineEl(S,s);b._set(r.words[1]);b.style.marginTop=(T.box||S.box)?'18px':T.stroke?Math.round(T.px*(T.strokeW||.08)*2+10)+'px':'6px';box.appendChild(b);cr=Math.min(cr,b._cr)}
   layer.appendChild(box);t.appendChild(layer);
   const c=document.createElement('span');c.className='cr'+(cr<3?' bad':'');c.textContent=cr.toFixed(1)+':1';t.appendChild(c);
   t.setAttribute('aria-label',`${r.name} on ${kind} footage${titleOnly?', title only':''}, weakest contrast ${cr.toFixed(1)} to 1`);
   return t;
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(fb))}catch(e){};count()};
-function count(){const all=[...looks,...more],n=all.filter(r=>(fb[r.id]||{}).v==='ok').length;$('count').textContent=`${n} of ${all.length} approved`}
+function count(){const all=[...looks,...more,...extra],n=all.filter(r=>(fb[r.id]||{}).v==='ok').length;$('count').textContent=`${n} of ${all.length} approved`}
 function controls(r,opts){
   const d=document.createElement('div');d.className='fb';
   const st=fb[r.id]=fb[r.id]||{};
@@ -184,11 +209,12 @@ const addRows=(list,el,start)=>list.forEach((r,i)=>{const row=document.createEle
   row.appendChild(controls(r,[['ok','Approve','ok'],['chg','Change','chg']]));el.appendChild(row)});
 function build(c){
   CAT=c;$('catPick').value=c;delete document.body.dataset.ready;
-  looks=listOf(LOOKS,c);more=listOf(window.MORE,c);bench=listOf(window.BENCH,c);place=(window.PLACE||{})[c]||'middle';
+  looks=listOf(LOOKS,c);more=listOf(window.MORE,c);extra=listOf(window.EXTRA,c);bench=listOf(window.BENCH,c);place=(window.PLACE||{})[c]||'middle';
   KEY='tsl-review-'+c;fb={};try{fb=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   $('h').textContent=`${NAMES[c]||c}: look review`;document.title=`${NAMES[c]||c} look review`;
-  ['rows','more','bench'].forEach(id=>$(id).innerHTML='');$('out').style.display='none';$('copied').textContent='';
+  ['rows','more','extra','bench'].forEach(id=>$(id).innerHTML='');$('out').style.display='none';$('copied').textContent='';
   addRows(looks,$('rows'),0);addRows(more,$('more'),looks.length);$('moreWrap').hidden=!more.length;
+  addRows(extra,$('extra'),looks.length+more.length);$('extraWrap').hidden=!extra.length;
   $('benchWrap').hidden=!bench.length;
   bench.forEach(r=>{const d=document.createElement('div');d.className='bcard';d.appendChild(tile(r,'dark'));
     const right=document.createElement('div');right.appendChild(meta(r));right.appendChild(controls(r,[['swap','Swap in','ok']]));d.appendChild(right);$('bench').appendChild(d)});
@@ -199,7 +225,7 @@ $('phoneBtn').onclick=e=>{const on=document.body.classList.toggle('phone');e.tar
 $('safeBtn').onclick=e=>{const on=document.body.classList.toggle('show-safe');e.target.setAttribute('aria-pressed',on)};
 $('copy').onclick=async()=>{
   const L=[`${NAMES[CAT]||CAT} look review`];
-  [...looks,...more].forEach((r,i)=>{const s=fb[r.id]||{};L.push(`${i+1}. ${r.name}: ${s.v==='ok'?'Approve':s.v==='chg'?'Change':'No call'}${s.note?' - '+s.note:''}`)});
+  [...looks,...more,...extra].forEach((r,i)=>{const s=fb[r.id]||{};L.push(`${i+1}. ${r.name}: ${s.v==='ok'?'Approve':s.v==='chg'?'Change':'No call'}${s.note?' - '+s.note:''}`)});
   const sw=bench.filter(r=>(fb[r.id]||{}).v==='swap'||(fb[r.id]||{}).note);
   if(sw.length){L.push('Bench:');sw.forEach(r=>{const s=fb[r.id];L.push(`- ${r.name}: ${s.v==='swap'?'Swap in':'Note'}${s.note?' - '+s.note:''}`)})}
   const txt=L.join('\n'),out=$('out');out.value=txt;out.style.display='block';

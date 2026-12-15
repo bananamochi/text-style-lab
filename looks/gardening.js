@@ -45,3 +45,13 @@ window.MORE.gardening = [
     sub: { font: 'Inter', w: 400, px: 54, color: 'ink', box: 'cream' }
   }
 ];
+/* stylish:start */
+/* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
+window.EXTRA = window.EXTRA || {};
+window.EXTRA.gardening = [
+  {id: "first-tomato", name: "First tomato", direction: "Milestone", alias: "Sticker", isNew: 1, words: ["first tomato", "day 64"], title: {font: "Knewave", w: 400, px: 120, color: "deep", stroke: "white", strokeW: .1, fx: "sticker"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}, rotate: -4},
+  {id: "grow-with-me", name: "Grow with me", direction: "Series", alias: "Retro", isNew: 1, words: ["grow with me", "from seed to salad"], title: {font: "Gorditas", w: 700, px: 112, color: "cream", fx: "hard", fxc: "deep"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "harvest-day", name: "Harvest day", direction: "Harvest", alias: "Pill", isNew: 1, words: ["HARVEST DAY", "3 kg of beans"], title: {font: "Montserrat", w: 800, px: 84, color: "ink", box: "tint", round: 1}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "weed-wars", name: "Weed wars", direction: "Funny", alias: "Reverse outline", isNew: 1, words: ["weed wars", "round 3"], title: {font: "Freckle Face", w: 400, px: 128, color: "deep", stroke: "cream", strokeW: .06}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
+];
+/* stylish:end */

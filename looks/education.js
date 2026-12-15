@@ -45,3 +45,13 @@ window.MORE.education = [
     sub: { font: 'DM Serif Display', w: 400, px: 68, i: 1, color: 'tint', shadow: true }
   }
 ];
+/* stylish:start */
+/* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
+window.EXTRA = window.EXTRA || {};
+window.EXTRA.education = [
+  {id: "remember-this", name: "Remember this", direction: "Study tip", alias: "Highlighter", isNew: 1, words: ["remember this", "it is on the test"], title: {font: "Kalam", w: 700, px: 104, color: "ink", fx: "marker", fxc: "tint"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "fun-fact", name: "Fun fact", direction: "Fact", alias: "Pill", isNew: 1, words: ["FUN FACT", "an octopus has 3 hearts"], title: {font: "Poppins", w: 600, px: 80, color: "ink", box: "tint", round: 1}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "study-with-me", name: "Study with me", direction: "Session", alias: "Retro", isNew: 1, words: ["study with me", "2 hours, no phone"], title: {font: "Lilita One", w: 400, px: 120, color: "cream", fx: "hard", fxc: "deep"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
+  {id: "easy-mode", name: "Easy mode", direction: "Explainer", alias: "Wave", isNew: 1, words: ["easy mode", "learn it in 60 seconds"], title: {font: "Freckle Face", w: 400, px: 116, color: "ink", box: "cream", fx: "wave"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}}
+];
+/* stylish:end */
