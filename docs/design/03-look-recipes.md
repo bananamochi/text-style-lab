@@ -85,8 +85,20 @@ The 6 approved looks, with small fixes, plus 4 new ones to cover the missing dir
 
 Style mix: 4 shadow, 2 background, 1 outline, 2 reverse background, 1 reverse outline. That's more varied than the current 3 shadow, 2 background, 1 outline.
 
+## Decision: 6 looks per category
+
+Each category shows creators **6 looks**. Other drafts stay on a **bench** and can be swapped in. Visuals are approved on the review board (`design/look-review.html?cat=food`) before any look is built for DaVinci.
+
+Food picks: Recipe title, Handwritten note, Ingredient list, Step number, Taste test, Street food. That's one of each: an elegant serif, a script, a box, an outline, a bold box and a tilted poster.
+
+Bench: Typewriter recipe card (new, based on the research), Bake shop, Menu board, Snack attack, Cozy lowercase.
+
+Changes from the research:
+- Food text sits near the **top** by default, so it doesn't cover the dish.
+- Street food title is now **ink** on the bold box. White on orange was 2.6:1.
+
 ## Next
 
-1. Review this Food draft.
-2. Render it as a visual board: each recipe on a light, a dark and a busy frame, to judge whether it actually looks good.
-3. Once Food works, do the other 14 categories the same way, and reduce the repeats across categories.
+1. Approve the Food 6 on the review board.
+2. Build each approved look as a DaVinci title, then test it in Resolve.
+3. Do the other 14 categories the same way: 6 picks plus a bench, reducing repeats across categories.
