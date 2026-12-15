@@ -1,7 +1,7 @@
 /* Category names and stand-in footage for the review board.
    Each scene has a CSS background, the colors behind the text (bg) and a sample palette:
    accent (bold color from the video), tint (soft color from the video), deep (dark version of accent). */
-window.CATNAMES = { food: 'Food & Cooking', books: 'Books, Music & Entertainment', gardening: 'Gardening & Plants', diy: 'DIY, Crafts & Making', outdoor: 'Travel & Local Experiences', beauty: 'Beauty, Fashion & Style', pets: 'Pets & Animals', fitness: 'Fitness, Health, Sports & Wellness', home: 'Home Interior & Design' };
+window.CATNAMES = { food: 'Food & Cooking', books: 'Books, Music & Entertainment', gardening: 'Gardening & Plants', diy: 'DIY, Crafts & Making', outdoor: 'Travel & Local Experiences', tech: 'Technology & AI', education: 'Education & Learning', work: 'Work, Business & Careers', money: 'Money & Personal Finance', relationships: 'Relationships, Social & Events', daily: 'Lifestyle, Hobbies & Personal Interests', beauty: 'Beauty, Fashion & Style', pets: 'Pets & Animals', fitness: 'Fitness, Health, Sports & Wellness', home: 'Home Interior & Design' };
 window.SCENES = {
   food: {
     light: { css: 'radial-gradient(60% 18% at 50% 88%,#fff 0 60%,#e9dfcf 61% 64%,transparent 65%),linear-gradient(180deg,#f2ebde,#e6dccb)', bg: ['#efe6d6'], pal: { accent: '#c4572e', tint: '#f3c9a8', deep: '#8a3417' } },
@@ -27,6 +27,36 @@ window.SCENES = {
     light: { css: 'linear-gradient(180deg,#bcd9ef 0 55%,#e9dcc0 55% 70%,#cdb995 70%)', bg: ['#cfe3f3', '#e9dcc0'], pal: { accent: '#d0662a', tint: '#f3e9d2', deep: '#8a3f12' } },
     dark: { css: 'radial-gradient(40% 10% at 50% 62%,#e07a3a 0 30%,transparent 70%),linear-gradient(180deg,#1b2236 0 60%,#232a2e 60%)', bg: ['#1d2433'], pal: { accent: '#f08a48', tint: '#f3e9d2', deep: '#9a4a16' } },
     busy: { css: 'linear-gradient(170deg,#6d8fb5 0 22%,transparent 22%),repeating-linear-gradient(100deg,#3f5f3a 0 30px,#7c6a4e 30px 50px,#a9b8c2 50px 64px,#2f4a2a 64px 96px,#d8c7a3 96px 110px)', bg: ['#3f5f3a', '#7c6a4e', '#d8c7a3'], pal: { accent: '#d0662a', tint: '#fbefd6', deep: '#7a3410' } }
+  },
+  tech: {
+    light: { css: 'linear-gradient(180deg,transparent 58%,#cfd3d8 58% 60%,transparent 60%),radial-gradient(26% 10% at 50% 70%,#2b2f36 0 60%,transparent 61%),linear-gradient(180deg,#f3f4f6,#e4e7eb)', bg: ['#eef0f2'], pal: { accent: '#1f9d5c', tint: '#b6f5c9', deep: '#11623a' } },
+    dark: { css: 'radial-gradient(34% 14% at 50% 68%,#2a5a8a 0 40%,#16263a 70%,transparent 71%),linear-gradient(180deg,#10131a,#0c0e13)', bg: ['#0f1218'], pal: { accent: '#3ddc84', tint: '#b6f5c9', deep: '#11623a' } },
+    busy: { css: 'repeating-linear-gradient(60deg,#2b2f36 0 18px,#8a9099 18px 22px,#1b1e23 22px 50px,#c7cbd1 50px 54px)', bg: ['#2b2f36', '#8a9099', '#c7cbd1'], pal: { accent: '#1f9d5c', tint: '#d6ffe4', deep: '#0f4f2e' } }
+  },
+  education: {
+    light: { css: 'linear-gradient(180deg,#f7f5ef 0 70%,#d9d2c0 70%)', bg: ['#f4f1e8'], pal: { accent: '#5f8700', tint: '#e6fb9e', deep: '#3b5200' } },
+    dark: { css: 'linear-gradient(180deg,#22302a,#1b2722)', bg: ['#1f2b26'], pal: { accent: '#c5e84a', tint: '#e6fb9e', deep: '#4a6600' } },
+    busy: { css: 'repeating-linear-gradient(90deg,#3d5a80 0 30px,#e0b04f 30px 44px,#7a2e2e 44px 70px,#efe6d2 70px 84px,#2e4a3a 84px 110px)', bg: ['#3d5a80', '#efe6d2', '#7a2e2e'], pal: { accent: '#7a2e2e', tint: '#eefbc0', deep: '#3b5200' } }
+  },
+  work: {
+    light: { css: 'repeating-linear-gradient(90deg,#e9ebee 0 180px,#dfe2e6 180px 184px),linear-gradient(180deg,#f2f3f5,#e5e7ea)', bg: ['#edeef0'], pal: { accent: '#3d5afe', tint: '#d6dcff', deep: '#1f2f8f' } },
+    dark: { css: 'repeating-linear-gradient(0deg,#1d2026 0 140px,#262a31 140px 144px),#1d2026', bg: ['#1d2026'], pal: { accent: '#6f86ff', tint: '#d6dcff', deep: '#2a3aa8' } },
+    busy: { css: 'repeating-linear-gradient(90deg,transparent 0 70px,#2e3640 70px 80px),repeating-linear-gradient(0deg,#cfdbe8 0 90px,#2e3640 90px 100px)', bg: ['#cfdbe8', '#2e3640'], pal: { accent: '#3d5afe', tint: '#e3e8ff', deep: '#1f2f8f' } }
+  },
+  money: {
+    light: { css: 'radial-gradient(30% 12% at 50% 72%,#c7d6c0 0 60%,transparent 61%),linear-gradient(180deg,#f2f4ee,#e4e8de)', bg: ['#f0f2ec'], pal: { accent: '#2f8a52', tint: '#d3fb52', deep: '#1c5a34' } },
+    dark: { css: 'radial-gradient(30% 12% at 50% 72%,#2f4a38 0 60%,transparent 61%),linear-gradient(180deg,#152119,#101913)', bg: ['#142019'], pal: { accent: '#4cc27a', tint: '#d3fb52', deep: '#1c5a34' } },
+    busy: { css: 'repeating-linear-gradient(20deg,#7fa88a 0 60px,#e9efe2 60px 76px,#4a7a5a 76px 120px,#c9d9b8 120px 140px)', bg: ['#7fa88a', '#e9efe2', '#4a7a5a'], pal: { accent: '#1c5a34', tint: '#e4ff8a', deep: '#123d23' } }
+  },
+  relationships: {
+    light: { css: 'radial-gradient(40% 16% at 50% 70%,#f2d3c4 0 60%,transparent 61%),linear-gradient(180deg,#f8efe9,#efe0d8)', bg: ['#f6ece6'], pal: { accent: '#d0436c', tint: '#ffd6e2', deep: '#8a2244' } },
+    dark: { css: 'radial-gradient(circle at 20% 60%,#ffd27a 0 1.2%,transparent 1.5%),radial-gradient(circle at 60% 72%,#ffd27a 0 1.2%,transparent 1.5%),radial-gradient(circle at 85% 65%,#ffd27a 0 1.2%,transparent 1.5%),radial-gradient(circle at 40% 80%,#ffd27a 0 1.2%,transparent 1.5%),linear-gradient(180deg,#2a1b2e,#211625)', bg: ['#26182a'], pal: { accent: '#f06a92', tint: '#ffd6e2', deep: '#9a2a52' } },
+    busy: { css: 'radial-gradient(circle at 15% 20%,#f06a92 0 4%,transparent 4.5%),radial-gradient(circle at 55% 15%,#ffd27a 0 5%,transparent 5.5%),radial-gradient(circle at 80% 30%,#6ac2f0 0 4%,transparent 4.5%),radial-gradient(circle at 30% 45%,#ffffff 0 5%,transparent 5.5%),radial-gradient(circle at 70% 55%,#f06a92 0 6%,transparent 6.5%),radial-gradient(circle at 20% 75%,#6ac2f0 0 5%,transparent 5.5%),radial-gradient(circle at 60% 85%,#ffd27a 0 6%,transparent 6.5%),#c9a3b8', bg: ['#c9a3b8', '#ffffff', '#f06a92'], pal: { accent: '#8a2244', tint: '#ffe3ec', deep: '#6a1834' } }
+  },
+  daily: {
+    light: { css: 'radial-gradient(40% 20% at 70% 70%,#fff6dc 0 40%,transparent 70%),linear-gradient(180deg,#f7f1e6,#ebe1cf)', bg: ['#f5efe3'], pal: { accent: '#c46a2a', tint: '#fde5c8', deep: '#7a3e12' } },
+    dark: { css: 'radial-gradient(20% 12% at 50% 75%,#4a3a2c 0 60%,transparent 61%),linear-gradient(180deg,#25231f,#1d1b18)', bg: ['#23211f'], pal: { accent: '#e08a4a', tint: '#fde5c8', deep: '#8a4a16' } },
+    busy: { css: 'radial-gradient(circle at 25% 30%,#7a4a2a 0 10%,transparent 10.5%),radial-gradient(circle at 70% 25%,#f2e6cf 0 9%,transparent 9.5%),radial-gradient(circle at 50% 55%,#3e6b5a 0 11%,transparent 11.5%),radial-gradient(circle at 20% 75%,#d9a066 0 10%,transparent 10.5%),radial-gradient(circle at 80% 78%,#2e2b28 0 9%,transparent 9.5%),#b98b62', bg: ['#b98b62', '#f2e6cf', '#2e2b28'], pal: { accent: '#7a3e12', tint: '#fff0dc', deep: '#5a2a0a' } }
   },
   beauty: {
     light: { css: 'radial-gradient(34% 20% at 50% 30%,#e8c9b8 0 60%,transparent 61%),linear-gradient(180deg,#f7ebe8,#efdcd6)', bg: ['#f3e3df'], pal: { accent: '#c2466b', tint: '#f6c6d3', deep: '#7a2140' } },

@@ -13,7 +13,7 @@ window.LOOKS.home = [
     sub: { font: 'Inter', w: 400, px: 54, caps: 1, track: .22, color: 'white', shadow: true }
   },
   {
-    id: 'gallery-label', name: 'Gallery label', direction: 'Makeover', alias: 'Aboreto', words: ['ENTRYWAY RESET', 'before → after'],
+    id: 'gallery-label', name: 'Gallery label', direction: 'Makeover', alias: 'Aboreto', words: ['ENTRYWAY RESET', 'before and after'],
     title: { font: 'Aboreto', w: 400, px: 84, caps: 1, track: .12, color: 'ink', box: 'cream' },
     sub: { font: 'Inter', w: 600, px: 56, color: 'ink', box: 'cream' }
   },

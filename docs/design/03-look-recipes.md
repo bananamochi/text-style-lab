@@ -111,6 +111,12 @@ Each has 6 looks shown first and 2 more. Files: `looks/books.js`, `looks/gardeni
 
 Default placement: near the top for all four (the book, plant, project or landscape usually fills the middle and bottom).
 
+## Batch 4: Tech, Education, Work, Money, Relationships, Lifestyle (draft)
+
+Each has 6 looks shown first and 2 more. Text starts near the top in all six.
+
+**Symbols.** Sample words avoid arrows, check marks, stars and emoji. None of the fonts include them, so the browser borrows them from another font and DaVinci may show an empty box.
+
 ## Next
 
 1. Build each approved look as a DaVinci title, then test it in Resolve.

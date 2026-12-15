@@ -1,0 +1,47 @@
+/* Relationships, Social & Events look recipes (draft). Same fields as looks/food.js. */
+window.LOOKS = window.LOOKS || {}; window.MORE = window.MORE || {}; window.BENCH = window.BENCH || {}; window.PLACE = window.PLACE || {};
+window.PLACE.relationships = 'top'; /* people are usually in the middle */
+window.LOOKS.relationships = [
+  {
+    id: 'the-setup', name: 'The setup', direction: 'Event', alias: 'Script', words: ['the setup', 'SATURDAY · 7 PM'],
+    title: { font: 'Great Vibes', w: 400, px: 150, color: 'white', shadow: true },
+    sub: { font: 'Montserrat', w: 500, px: 57, caps: 1, track: .25, color: 'white', shadow: true }
+  },
+  {
+    id: 'game-night', name: 'Game night', direction: 'Hangout', alias: 'Luckiest', words: ['GAME NIGHT!', '6 friends, 1 winner'],
+    title: { font: 'Luckiest Guy', w: 400, px: 116, track: .06, color: 'tint', stroke: 'ink', strokeW: .08 },
+    sub: { font: 'Poppins', w: 400, px: 57, color: 'white', box: 'ink' }
+  },
+  {
+    id: 'big-day', name: 'Big day', direction: 'Milestone', alias: 'Elegant', words: ["my sister's big day", '(she cried)'],
+    title: { font: 'Playfair Display', w: 500, px: 100, i: 1, color: 'cream', box: 'deep' },
+    sub: { font: 'Caveat', w: 600, px: 80, color: 'tint', shadow: true }
+  },
+  {
+    id: 'countdown', name: 'Countdown', direction: 'Event', alias: 'Modern', words: ['3 HOURS TO GO', 'still no tablecloth'],
+    title: { font: 'Bebas Neue', w: 400, px: 150, track: .03, color: 'white', shadow: true },
+    sub: { font: 'Inter', w: 600, px: 56, color: 'ink', box: 'tint' }
+  },
+  {
+    id: 'surprise', name: 'Surprise', direction: 'Moment', alias: 'Bubble', rotate: -4, words: ['SURPRISE!', 'she had no idea'],
+    title: { font: 'Fredoka', w: 700, px: 130, color: 'ink', box: 'tint' },
+    sub: { font: 'Inter', w: 400, px: 56, color: 'white', shadow: true }
+  },
+  {
+    id: 'bestie', name: 'Bestie', direction: 'Friendship', alias: 'Modern', align: 'left', words: ['telling my bestie', 'she had notes'],
+    title: { font: 'Poppins', w: 400, px: 88, lower: 1, color: 'ink', box: 'white' },
+    sub: { font: 'Caveat', w: 600, px: 76, color: 'ink', box: 'tint' }
+  }
+];
+window.MORE.relationships = [
+  {
+    id: 'forever', name: 'Forever', direction: 'Wedding', alias: 'Aguafina Script', isNew: 1, words: ['forever & always', 'OUR WEDDING DAY'],
+    title: { font: 'Aguafina Script', w: 400, px: 136, color: 'white', shadow: true },
+    sub: { font: 'Inter', w: 400, px: 54, caps: 1, track: .24, color: 'white', shadow: true }
+  },
+  {
+    id: 'party-time', name: 'Party time', direction: 'Event', alias: 'Bigshot One', isNew: 1, words: ['PARTY TIME', 'bring snacks'],
+    title: { font: 'Bigshot One', w: 400, px: 108, color: 'cream', box: 'deep' },
+    sub: { font: 'Poppins', w: 400, px: 57, color: 'white', shadow: true }
+  }
+];
