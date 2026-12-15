@@ -85,3 +85,11 @@ Severity scale: **3** fix before sharing widely · **2** fix soon · **1** polis
 **Polish (severity 1):** font-loading state on cards, swatch names, tab ARIA, more frames sampled, touch-action on the text, a one-line first-use hint, a note that saved looks stay in this browser.
 
 **Also:** review the new stylish looks for Food, Home, Gardening, Education and Money, or hide them until they're approved.
+
+## Changes made after this audit
+
+- **Effects you can stack.** The Style tab is now **Effects**, in four groups: Background (Box, Pill, Highlighter), Edge (Outline, Reverse outline, Hollow, Sticker), Shadow (Soft, Retro, Long, Glow) and Motion (Wave). Pick one per group, or None. Wave works alone or on top of a box. Sticker has its own shadow, so it doesn't stack with another shadow (DaVinci has one shadow element).
+- **Controls sit under the effect** (the pattern most design tools use): each effect's color and a strength slider (box size, outline thickness, shadow distance, glow size, wave height) show right under its group, so there's no hopping to the Color tab. This fixes much of the confusion under heuristics 6 and 8.
+- **Your own colors.** Every color row has app colors, colors from the video, then **+** (color picker), a hex code field and, in browsers that support it, an eyedropper. Subtext color can be changed too.
+- **App buttons overlay** on the preview, to see what the app's buttons and caption cover.
+- Because None is now allowed in every group, plain text is possible again; the **Not plain** check flags it.

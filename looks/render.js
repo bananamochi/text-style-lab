@@ -7,6 +7,12 @@ window.TSL = (() => {
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
   /* A color is a role (white, ink, cream, accent, tint, deep) or a hex color the creator picked. */
   const col = (role, s) => !role ? null : role[0] === '#' ? role : FIXED[role] || s.pal[role] || '#ffffff';
+  /* shk scales the shadow or glow (1 = normal), wvk scales the wave height.
+     fx can hold several effects separated by spaces, e.g. 'marker hard wave'. Highlighter color is hl (or fxc),
+     retro/long/glow shadow color is shc (or fxc), the double outline uses fxc. */
+  const fxs = spec => String(spec.fx || '').split(' ').filter(Boolean);
+  const has = (spec, k) => fxs(spec).includes(k);
+  const swapFx = (spec, from, to) => fxs(spec).map(f => f === from ? to : f).filter(Boolean).join(' ') || null;
   const isLight = c => c && (c[0] === '#' ? lum(c) > .45 : LIGHT.includes(c));
 
   /* The version of a line for light, dark or busy footage. A look can give its own; otherwise a line with
@@ -18,12 +24,12 @@ window.TSL = (() => {
     const lc = isLight(base.color);
     if (kind === 'light') {
       const o = { shadow: false }; if (lc) o.color = line === 'title' ? 'deep' : 'ink';
-      if (base.fx === 'glow' || base.fx === 'hard' || base.fx === 'long') { o.fx = base.fx === 'glow' ? 'hard' : base.fx; o.fxc = 'accent'; o.color = 'ink' }
-      if (base.fx === 'marker') { o.color = 'ink'; o.fxc = 'tint' }
+      if (has(base, 'glow') || has(base, 'hard') || has(base, 'long')) { o.fx = swapFx(base, 'glow', 'hard'); o.shc = 'accent'; o.color = 'ink' }
+      if (has(base, 'marker')) { o.color = 'ink'; o.hl = 'tint' }
       return Object.assign({}, base, o);
     }
     if (kind === 'busy') {
-      if (base.fx === 'marker') return Object.assign({}, base, { fx: null, box: 'tint', color: 'ink', shadow: false });
+      if (has(base, 'marker')) return Object.assign({}, base, { fx: swapFx(base, 'marker', ''), box: 'tint', color: 'ink', shadow: false });
       return Object.assign({}, base, { box: 'ink', color: lc ? base.color : 'cream', shadow: false });
     }
     return base;
@@ -40,27 +46,26 @@ window.TSL = (() => {
     if (spec.box) { el.style.background = col(spec.box, s); el.style.padding = `${Math.round(px * .06 * pd)}px ${Math.round(px * .3 * pd)}px`; el.style.borderRadius = Math.round(px * .16 * pd) + 'px' }
     if (spec.stroke) { el.style.webkitTextStroke = `${Math.round(px * (spec.strokeW || .08)) * 2}px ${col(spec.stroke, s)}` }
     else if (spec.bold) { el.style.webkitTextStroke = `${Math.max(1, Math.round(px * spec.bold))}px ${col(spec.color, s)}` }
-    if (spec.shadow) { el.style.textShadow = `0 ${Math.round(px * .06)}px ${Math.round(px * .22)}px rgba(0,0,0,.6)` }
+    const fc = spec.fxc ? col(spec.fxc, s) : '#000', hc = col(spec.shc || spec.fxc || 'accent', s), mc = col(spec.hl || spec.fxc || 'accent', s), o = n => Math.max(1, Math.round(px * n)), F = fxs(spec), ts = [], k = spec.shk || 1;
+    if (spec.shadow) ts.push(`0 ${Math.round(px * .06 * k)}px ${Math.round(px * .22 * k)}px rgba(0,0,0,.6)`);
     if (spec.box && spec.round) { el.style.borderRadius = '999px'; el.style.padding = `${Math.round(px * .12)}px ${Math.round(px * .5)}px` }
-    const fc = spec.fxc ? col(spec.fxc, s) : '#000', o = n => Math.max(1, Math.round(px * n));
-    switch (spec.fx) {
-      case 'hollow': el.style.color = 'transparent'; el.style.webkitTextStroke = `${o(spec.strokeW || .035)}px ${col(spec.color, s)}`; break;
-      case 'sticker': el.style.filter = `drop-shadow(0 ${o(.05)}px ${o(.06)}px rgba(0,0,0,.45))`; break;
-      case 'hard': el.style.textShadow = `${o(.06)}px ${o(.06)}px 0 ${fc}`; break;
-      case 'long': { const n = o(.12); el.style.textShadow = Array.from({ length: n }, (_, i) => `${i + 1}px ${i + 1}px 0 ${fc}`).join(','); break }
-      case 'glow': el.style.textShadow = `0 0 ${o(.05)}px ${fc},0 0 ${o(.16)}px ${fc},0 0 ${o(.3)}px ${fc}`; break;
-      case 'double': { const r = px * .12; el.style.textShadow = Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2; return `${(Math.cos(a) * r).toFixed(1)}px ${(Math.sin(a) * r).toFixed(1)}px 0 ${fc}` }).join(','); break }
-      case 'marker': { const t = ['ink', 'deep'].includes(spec.color) || (spec.color && spec.color[0] === '#' && lum(spec.color) < .2) ? 14 : 36; el.style.background = `linear-gradient(transparent 0 ${t}%,${fc} ${t}% 94%,transparent 94%)`; el.style.padding = `0 ${o(.14)}px`; break }
-    }
-    const fg = col(spec.color, s), behind = spec.box ? [col(spec.box, s)] : spec.stroke ? [col(spec.stroke, s)] : spec.fx === 'marker' ? [fc] : s.bg;
-    el._cr = Math.min(...behind.map(b => ratio(fg, b))); el._font = spec.font; el._own = !!(spec.box || spec.stroke || spec.fx === 'marker');
+    if (F.includes('hollow')) { el.style.color = 'transparent'; el.style.webkitTextStroke = `${o(spec.strokeW || .035)}px ${col(spec.color, s)}` }
+    if (F.includes('sticker')) el.style.filter = `drop-shadow(0 ${o(.05)}px ${o(.06)}px rgba(0,0,0,.45))`;
+    if (F.includes('double')) { const r = px * .12; ts.push(...Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2; return `${(Math.cos(a) * r).toFixed(1)}px ${(Math.sin(a) * r).toFixed(1)}px 0 ${fc}` })) }
+    if (F.includes('hard')) ts.push(`${o(.06 * k)}px ${o(.06 * k)}px 0 ${hc}`);
+    if (F.includes('long')) { const n = o(.12 * k); ts.push(...Array.from({ length: n }, (_, i) => `${i + 1}px ${i + 1}px 0 ${hc}`)) }
+    if (F.includes('glow')) ts.push(`0 0 ${o(.05 * k)}px ${hc}`, `0 0 ${o(.16 * k)}px ${hc}`, `0 0 ${o(.3 * k)}px ${hc}`);
+    if (ts.length) el.style.textShadow = ts.join(',');
+    if (F.includes('marker')) { const t = ['ink', 'deep'].includes(spec.color) || (spec.color && spec.color[0] === '#' && lum(spec.color) < .2) ? 14 : 36; el.style.background = `linear-gradient(transparent 0 ${t}%,${mc} ${t}% 94%,transparent 94%)`; el.style.padding = `0 ${o(.14)}px` }
+    const fg = col(spec.color, s), behind = spec.box ? [col(spec.box, s)] : spec.stroke ? [col(spec.stroke, s)] : F.includes('marker') ? [mc] : s.bg;
+    el._cr = Math.min(...behind.map(b => ratio(fg, b))); el._font = spec.font; el._own = !!(spec.box || spec.stroke || F.includes('marker'));
     el._set = t => {
       el.textContent = '';
-      if (spec.fx !== 'wave') { el.textContent = t; return }
+      if (!F.includes('wave')) { el.textContent = t; return }
       if (spec.box) { el.style.paddingTop = Math.round(px * .16) + 'px'; el.style.paddingBottom = Math.round(px * .2) + 'px' }
-      [...t].forEach((ch, i) => { const l = document.createElement('span'); l.className = 'ch'; l.textContent = ch === ' ' ? ' ' : ch; l.style.transform = `translateY(${(Math.sin(i * 1.1) * px * .17).toFixed(1)}px)`; el.appendChild(l) });
+      [...t].forEach((ch, i) => { const l = document.createElement('span'); l.className = 'ch'; l.textContent = ch === ' ' ? ' ' : ch; l.style.transform = `translateY(${(Math.sin(i * 1.1) * px * .17 * (spec.wvk || 1)).toFixed(1)}px)`; el.appendChild(l) });
     };
     return el;
   }
-  return { FIXED, LIGHT, lum, ratio, col, isLight, adapt, lineEl };
+  return { FIXED, LIGHT, lum, ratio, col, isLight, adapt, lineEl, fxs, has };
 })();

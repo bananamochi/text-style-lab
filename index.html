@@ -81,6 +81,11 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .fnt .a{font-size:22px;line-height:1.1;white-space:nowrap}
 .fnt .n{font:500 11.5px/1.2 "Inter Tight",sans-serif;color:var(--muted)}
 .fnt[aria-pressed=true],.trt[aria-pressed=true]{border-color:var(--ink);box-shadow:3px 3px 0 var(--shadow)}
+.trt[aria-pressed=true]{outline:3px solid #d8f35a;outline-offset:2px}.trt[aria-pressed=true] .n::before{content:"\2713  "}
+.grpL{display:block;font-size:13px;font-weight:650;margin:16px 0 6px}
+.lctl{margin:10px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#faf8f3}.lctl .lbl{margin-top:0}.lctl .rng{display:flex;align-items:center;gap:10px;margin-top:10px}.lctl .rng input{flex:1}.lctl .rng output{min-width:44px;font-size:13px}
+.own{position:relative;width:36px;height:36px;border-radius:50%;border:2px dashed var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;overflow:hidden;cursor:pointer}.own input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}.own[aria-pressed=true]{border-style:solid;outline:3px solid var(--ink);outline-offset:2px}
+.sw .hexin{width:92px;flex:0 0 92px;min-height:0;height:36px;padding:0 8px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px}
 .trts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
 .trt{height:78px;flex-direction:column;gap:6px;padding:4px;border-width:1px;border-color:var(--line);background:#2b2421 linear-gradient(160deg,#5d4436,#1e1917);font-weight:400}
 .trt:hover{background:#2b2421 linear-gradient(160deg,#6d5040,#251e1b)}
@@ -204,7 +209,7 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
       <div id="st2" class="stg">
         <h2>3. Fine-tune</h2>
         <p class="sub" id="tuneSub"></p>
-        <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="0">Font</button><button role="tab" data-t="1">Style</button><button role="tab" data-t="2">Color</button><button role="tab" data-t="3">Size &amp; place</button></div>
+        <div class="tabs" role="tablist" id="tabs"><button role="tab" data-t="0">Font</button><button role="tab" data-t="1">Effects</button><button role="tab" data-t="2">Color</button><button role="tab" data-t="3">Size &amp; place</button></div>
         <div class="tp" data-t="0" role="tabpanel">
           <span class="lbl" style="margin-top:0">Title font</span>
           <div class="chips" id="fonts"></div>
@@ -213,17 +218,15 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
           <div class="prow" style="justify-content:flex-start;margin-top:12px;gap:18px"><label class="toggle"><input type="checkbox" id="caps"> All caps</label><label class="toggle"><input type="checkbox" id="spaced"> Spaced out</label></div>
         </div>
         <div class="tp" data-t="1" role="tabpanel">
-          <span class="lbl" style="margin-top:0">Title style</span>
-          <div class="trts" id="trts"></div>
-          <p class="small">There's no "None": a look always has a style, so it never goes plain.</p>
-          <label class="toggle" style="margin-top:10px"><input type="checkbox" id="waveOn"> Wavy letters</label>
-          <p class="small" id="waveNote" style="margin-top:4px">Moves the letters up and down. Works with any style above; turn on Box or Pill if you want a background.</p>
+          <p class="small" style="margin-top:0">Mix and match: pick one from each group to stack them. Its color and strength show right under it.</p>
+          <div id="trts"></div>
+          <p class="small" id="styleNote" aria-live="polite"></p>
         </div>
         <div class="tp" data-t="2" role="tabpanel">
           <span class="lbl" style="margin-top:0">Title color</span>
           <div class="sw" id="cText"></div>
-          <span class="lbl" id="cFxL">Style color</span>
-          <div class="sw" id="cFx"></div>
+          <span class="lbl" id="cSubL">Subtext color</span>
+          <div class="sw" id="cSub"></div>
           <p class="swl" id="colNote"></p>
         </div>
         <div class="tp" data-t="3" role="tabpanel">
@@ -307,11 +310,14 @@ const TUNING={
 const FEEL={"books":"Storytelling and reactions. Think book covers, setlists and hot takes.","home":"Calm, clean and natural. Think soft labels and tidy lists.","gardening":"Fresh and organic. Soft serifs and handwritten notes.","diy":"Handmade and hands-on. Think markers, labels and step numbers.","food":"Warm and appetizing. Think recipe cards, handwritten notes and bold steps.","pets":"Playful and friendly. Text can sound like your pet.","outdoor":"Adventurous and editorial. Think postcards, maps and trail signs.","tech":"Clean and techy. Think specs, mono fonts and condensed labels.","education":"Clear and structured. Easy to read first, styled second.","work":"Confident and professional. Clean sans and bold numbers.","money":"Clear and trustworthy. Bold numbers, plain words.","relationships":"Warm and personal. Scripts and soft serifs for special moments.","fitness":"Energetic for workouts, calm for wellness. Match your pace.","beauty":"Soft, elegant and cute. Think magazine serifs and pretty scripts.","daily":"Casual and personal. Like a diary or a text to a friend."};
 const ORDER=['food','beauty','fitness','pets','home','books','gardening','diy','outdoor','tech','education','work','money','relationships','daily'];
 const TOPS={top:330,middle:640,bottom:860};
-const TRT=[['shadow','Shadow'],['box','Box'],['pill','Pill'],['outline','Outline'],['routline','Reverse outline'],['hollow','Hollow'],['sticker','Sticker'],['hard','Retro shadow'],['long','Long shadow'],['glow','Glow'],['marker','Highlighter']];
-const WAVE_OK=['shadow','box','pill','outline','routline'];
+/* Style layers: pick up to one from each group and stack them. */
+const GROUPS=[['bg','Background',[['box','Box'],['pill','Pill'],['marker','Highlighter']]],
+  ['edge','Edge',[['outline','Outline'],['routline','Reverse outline'],['hollow','Hollow'],['sticker','Sticker']]],
+  ['sh','Shadow',[['shadow','Soft shadow'],['hard','Retro shadow'],['long','Long shadow'],['glow','Glow']]],
+  ['mo','Motion',[['wave','Wave']]]];
 const ROLES=[['white','White'],['cream','Cream'],['ink','Ink'],['accent','Bold color from your video'],['tint','Soft color from your video'],['deep','Dark color from your video']];
 const WN={300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
-const {lum,ratio,col,isLight,adapt,lineEl}=TSL;
+const {lum,ratio,col,isLight,adapt,lineEl,fxs,has}=TSL;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
@@ -321,7 +327,7 @@ const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
 /* ---------- state ---------- */
 let st={stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false,ui:false};
-try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o)}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={}}catch(e){}
 const save=()=>{try{localStorage.setItem('tsl-app',JSON.stringify(st))}catch(e){}};
 let sig={};try{sig=JSON.parse(localStorage.getItem('tsl-signature')||'{}')}catch(e){}
 const list=k=>((window[k]||{})[st.cat]||[]);
@@ -331,7 +337,7 @@ const allLooks=()=>(sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
 const SCRIPT=['Caveat','Great Vibes','Yellowtail','Petit Formal Script','Aguafina Script','Kalam','Permanent Marker','Dr Sugiyama','Engagement'];
 /* Style families for the filter in Pick a look. A look can be in more than one. */
 const FAM=[['box','Boxes & labels'],['outline','Outlines'],['shadow','Shadows & glows'],['script','Handwritten'],['fun','Fun effects']];
-function famsOf(r){const t=r.title,k=treatmentOf(t),f=new Set();if(['box','pill','marker'].includes(k))f.add('box');if(['outline','routline','hollow','sticker','double'].includes(k))f.add('outline');if(['shadow','hard','long','glow'].includes(k))f.add('shadow');if(SCRIPT.includes(t.font))f.add('script');if(['sticker','glow','double','long'].includes(k)||t.fx==='wave'||r.rotate)f.add('fun');return f}
+function famsOf(r){const t=r.title,L=layersOf(t),f=new Set();if(L.bg)f.add('box');if(L.edge)f.add('outline');if(L.sh)f.add('shadow');if(SCRIPT.includes(t.font))f.add('script');if(L.mo||['sticker','double'].includes(L.edge)||['glow','long'].includes(L.sh)||r.rotate)f.add('fun');return f}
 const place=r=>r.place||(window.PLACE||{})[st.cat]||'middle';
 const curRec=()=>allLooks().find(r=>r.id===st.look)||firstSix()[0];
 
@@ -393,39 +399,64 @@ function sceneFor(y,h){
 }
 
 /* ---------- the look as tuned ---------- */
-function treatmentOf(t){
-  if(t.fx&&t.fx!=='wave')return t.fx;if(t.box)return t.round?'pill':'box';
-  if(t.stroke)return isLight(t.color)?'outline':'routline';return 'shadow';
+/* The layers a title line uses, one per group (or null). */
+function layersOf(t){
+  const F=fxs(t),L={bg:null,edge:null,sh:null,mo:null};
+  if(F.includes('marker'))L.bg='marker';else if(t.box)L.bg=t.round?'pill':'box';
+  if(F.includes('hollow'))L.edge='hollow';else if(F.includes('sticker'))L.edge='sticker';else if(F.includes('double'))L.edge='double';
+  else if(t.stroke)L.edge=isLight(t.stroke)&&!isLight(t.color)?'routline':'outline';
+  L.sh=F.includes('hard')?'hard':F.includes('long')?'long':F.includes('glow')?'glow':t.shadow?'shadow':null;
+  if(F.includes('wave'))L.mo='wave';
+  return L;
 }
-function applyTrt(t,k){
-  const keep={font:t.font,w:t.w,i:t.i,px:t.px,caps:t.caps,lower:t.lower,track:t.track,color:t.color};
-  const lc=isLight(t.color),n=Object.assign({},keep);
-  if(k==='shadow'){n.shadow=true;if(!lc)n.color='white'}
-  if(k==='box'||k==='pill'){n.box=lc?'deep':'cream';if(k==='pill')n.round=1}
-  if(k==='outline'){if(!lc)n.color='white';n.stroke='ink';n.strokeW=.06}
-  if(k==='routline'){n.color='ink';n.stroke='white';n.strokeW=.06}
-  if(k==='hollow'){n.fx='hollow';if(!lc)n.color='white';n.strokeW=.045}
-  if(k==='sticker'){n.fx='sticker';n.stroke='white';n.strokeW=.1;n.color=lc?'deep':t.color}
-  if(k==='hard'){n.fx='hard';n.fxc='accent';if(!lc)n.color='cream'}
-  if(k==='long'){n.fx='long';n.fxc='deep';if(!lc)n.color='tint'}
-  if(k==='glow'){n.fx='glow';n.fxc='accent';n.color='white'}
-  if(k==='marker'){n.fx='marker';n.fxc='accent';n.color='white'}
+/* Builds a title line from the look's own line t with layers L. A layer the look already had keeps its own settings. */
+function compose(t,L){
+  const L0=layersOf(t),lc=isLight(t.color);
+  const n={font:t.font,w:t.w,i:t.i,px:t.px,caps:t.caps,lower:t.lower,track:t.track,color:t.color},fx=[];
+  if(L.bg){if(L.bg===L0.bg){if(t.box){n.box=t.box;n.round=t.round;n.pad=t.pad}if(L.bg==='marker'){fx.push('marker');n.hl=t.hl||t.fxc||'accent'}}
+    else if(L.bg==='marker'){fx.push('marker');n.hl='accent'}
+    else{n.box=t.box||(lc?'deep':'cream');if(L.bg==='pill')n.round=1}}
+  if(L.edge){if(L.edge===L0.edge){if(t.stroke)n.stroke=t.stroke;if(t.strokeW)n.strokeW=t.strokeW;if(['hollow','sticker','double'].includes(L.edge))fx.push(L.edge);if(L.edge==='double')n.fxc=t.fxc}
+    else if(L.edge==='outline'){if(!lc)n.color='white';n.stroke='ink';n.strokeW=.06}
+    else if(L.edge==='routline'){n.color='ink';n.stroke='white';n.strokeW=.06}
+    else if(L.edge==='hollow'){fx.push('hollow');if(!lc)n.color='white';n.strokeW=.045}
+    else if(L.edge==='sticker'){fx.push('sticker');n.stroke='white';n.strokeW=.1;n.color=lc?'deep':t.color}}
+  if(L.sh){if(L.sh==='shadow')n.shadow=true;else{fx.push(L.sh);n.shc=L.sh===L0.sh?(t.shc||t.fxc||'accent'):L.sh==='long'?'deep':'accent'}}
+  if(L.mo==='wave')fx.push('wave');
+  if(fx.length)n.fx=fx.join(' ');
   return n;
 }
-const fxSlot=t=>t.box?'box':t.fx&&t.fx!=='wave'&&t.fx!=='hollow'&&t.fx!=='sticker'?'fxc':t.stroke?'stroke':null;
+/* Strength slider per group: [tune key, label for the chosen layer, min, max]. */
+const STRENGTH={bg:['kPad',k=>k==='marker'?null:'Box size',70,180],edge:['kEdge',k=>k==='double'?null:k==='hollow'?'Line thickness':'Outline thickness',50,200],
+  sh:['kSh',k=>k==='glow'?'Glow size':k==='shadow'?'Shadow softness':'Shadow distance',50,220],mo:['kWave',()=>'Wave height',40,200]};
+const GKEYS={bg:['cBg','kPad'],edge:['cEdge','cDbl','kEdge'],sh:['cSh','kSh'],mo:['kWave']};
+/* Color settings per layer: [tune key, label, spec field]. */
+function colorSlots(t){
+  const L=layersOf(t),o=[];
+  if(L.bg)o.push(['cBg',L.bg==='marker'?'Highlighter color':'Box color',L.bg==='marker'?'hl':'box','bg']);
+  if(['outline','routline','sticker','double'].includes(L.edge))o.push(['cEdge','Outline color','stroke','edge']);
+  if(L.edge==='double')o.push(['cDbl','Outer outline color','fxc','edge']);
+  if(['hard','long','glow'].includes(L.sh))o.push(['cSh',L.sh==='glow'?'Glow color':'Shadow color','shc','sh']);
+  return o;
+}
 function tuned(r){
   const o=clone(r),T=st.tune;
-  if(T.trt)o.title=applyTrt(o.title,T.trt);
-  {const on=T.wave!=null?T.wave:r.title.fx==='wave';if(!o.title.fx||o.title.fx==='wave'){if(on)o.title.fx='wave';else delete o.title.fx}}
+  if(T.layers)o.title=compose(o.title,T.layers);
   if(T.font){o.title.font=T.font[0];o.title.w=T.font[1];o.title.i=T.font[2]}
   if(T.color)o.title.color=T.color;
-  if(T.fxc){const s=fxSlot(o.title);if(s)o.title[s]=T.fxc}
+  colorSlots(o.title).forEach(([k,,f])=>{if(T[k])o.title[f]=T[k]});
+  {const t=o.title,Lx=layersOf(t);
+   if(T.kPad&&t.box)t.pad=(t.pad||1)*T.kPad/100;
+   if(T.kEdge&&Lx.edge&&Lx.edge!=='double')t.strokeW=(t.strokeW||(Lx.edge==='hollow'?.035:.08))*T.kEdge/100;
+   if(T.kSh&&Lx.sh)t.shk=T.kSh/100;
+   if(T.kWave&&Lx.mo)t.wvk=T.kWave/100}
+  if(T.subColor)o.sub.color=T.subColor;
   if(T.caps!=null)o.title.caps=T.caps?1:0;
   if(T.spaced!=null)o.title.track=T.spaced?Math.max(o.title.track||0,.12):0;
   if(T.subFont){o.sub.font=T.subFont[0];o.sub.w=T.subFont[1];o.sub.i=T.subFont[2]}
   const k=(T.size||100)/100;
   o.title.px=Math.max(minPx(o.title.font),Math.round(o.title.px*k));o.sub.px=Math.max(minPx(o.sub.font),Math.round(o.sub.px*Math.min(1.15,Math.max(1,k))));
-  if(T.trt||T.color||T.fxc||T.wave!=null){delete o.light;delete o.busy}
+  if(T.layers||T.color||T.subColor||T.cBg||T.cEdge||T.cDbl||T.cSh||T.kPad||T.kEdge||T.kSh||T.kWave){delete o.light;delete o.busy}
   return o;
 }
 
@@ -518,7 +549,7 @@ function bbox(el){const Lr=$('layer').getBoundingClientRect(),r=el.getBoundingCl
 function checks(){
   const out=[];
   let cr=99;spans.forEach(sp=>{let c=sp._cr;if(!sp._own&&frames.length){const B=bbox(sp);if(B){const b=behind(B.x0,B.x1,B.y0,B.y1);if(b)c=Math.min(...b.bg.map(g=>ratio(col(sp._spec.color,scNow),g)))}}cr=Math.min(cr,c)});
-  const shadowHelps=spans.some(sp=>!sp._own&&(sp._spec.shadow||sp._spec.fx));
+  const shadowHelps=spans.some(sp=>!sp._own&&(sp._spec.shadow||['hard','long','glow','double','sticker'].some(k=>has(sp._spec,k))));
   out.push(cr>=TUNING.minContrast?['ok',`<b>Easy to read</b> (${cr.toFixed(1)}:1 contrast)`]:shadowHelps&&cr>=2?['ok',`<b>Readable with its shadow</b> (text ${cr.toFixed(1)}:1 on the footage). Check it while the video plays.`]:['bad',`<b>Hard to read here</b> (${cr.toFixed(1)}:1, aim for 3:1). Try Box or Outline, or set Footage behind the text to Busy.`]);
   const small=spans.filter(sp=>parseFloat(sp.style.fontSize)*capOf(sp._spec.font)<TUNING.minCapPx);
   out.push(small.length?['bad',`<b>Letters too small</b> in the ${small.map(s=>s._role.toLowerCase()).join(' and ')}. Capitals need to be about 38 px tall. Shorten the words or break them into fewer.`]:['ok','<b>Big enough</b> (capitals at least 2% of the frame height)']);
@@ -544,23 +575,47 @@ function renderTune(r){
   $('subFonts').innerHTML=[...subs.values()].map(f=>`<button class="fnt" data-f="${esc(f.join('|'))}" aria-pressed="${f.join('|')===scur}"><span class="a" style="font-family:'${esc(f[0])}';font-weight:${f[1]};font-style:${f[2]?'italic':'normal'}">Aa</span><span class="n">${esc(fname(f))}</span></button>`).join('');
   $('subFonts').querySelectorAll('.fnt').forEach(b=>b.onclick=()=>{const f=b.dataset.f.split('|');st.tune.subFont=[f[0],+f[1],+f[2]];draw()});
   $('spaced').checked=(T.track||0)>=.08;
-  const tr=treatmentOf(T);
+  const L=layersOf(T);
   if(!$('trts').children.length){
-    $('trts').innerHTML=TRT.map(([k,n])=>`<button class="trt" data-k="${k}"><span class="a"></span><span class="n">${n}</span></button>`).join('');
-    $('trts').querySelectorAll('.trt').forEach(b=>{b.onclick=()=>{st.tune.trt=b.dataset.k;delete st.tune.fxc;delete st.tune.color;draw()};
-      const sp=lineEl(Object.assign(applyTrt({font:'Inter',w:700,px:30,color:'white'},b.dataset.k),{px:30}),{pal:{accent:'#ff9f1c',tint:'#ffe0b3',deep:'#8a3d0c'},bg:['#3a2d27']});sp._set('Aa');b.querySelector('.a').appendChild(sp)});
+    const demo={pal:{accent:'#ff9f1c',tint:'#ffe0b3',deep:'#8a3d0c'},bg:['#3a2d27']};
+    $('trts').innerHTML=GROUPS.map(([g,gn,opts])=>`<span class="grpL">${gn}</span><div class="trts" role="group" aria-label="${gn}">${[['','None']].concat(opts).map(([k,n])=>`<button class="trt" data-g="${g}" data-k="${k}"><span class="a"></span><span class="n">${n}</span></button>`).join('')}</div>`
+      +`<div class="lctl hidden" data-g="${g}"><div class="cl"></div><div class="rng"><label class="lbl" for="rng_${g}"></label></div><div class="rng"><input type="range" id="rng_${g}" step="5"><output></output></div></div>`).join('');
+    GROUPS.forEach(([g])=>{const [key,,mn,mx]=STRENGTH[g],inp=$('rng_'+g);inp.min=mn;inp.max=mx;inp.oninput=()=>{st.tune[key]=+inp.value;draw()}});
+    $('trts').querySelectorAll('.trt').forEach(b=>{
+      b.onclick=()=>{const g=b.dataset.g,k=b.dataset.k,cur=layersOf(tuned(curRec()).title),nx=Object.assign({},cur);let note='';
+        nx[g]=k&&cur[g]!==k?k:null;
+        if(g==='edge'&&k==='sticker'&&nx.sh){nx.sh=null;note='Sticker comes with its own soft shadow, so the other shadow was turned off.'}
+        if(g==='sh'&&nx.sh&&cur.edge==='sticker'){nx.edge='outline';note='Sticker has its own shadow, so it changed to Outline to stack with this shadow.'}
+        if(!nx.bg&&!nx.edge&&!nx.sh&&!nx.mo)note='No style is on, so the text is plain. Check "Easy to read" and "Not plain" under the preview.';
+        st.tune.layers=nx;if(nx[g]!==cur[g])GKEYS[g].forEach(c=>delete st.tune[c]);$('styleNote').textContent=note;draw()};
+      const L1={bg:null,edge:null,sh:null,mo:null};L1[b.dataset.g]=b.dataset.k||null;
+      const sp=lineEl(Object.assign(compose({font:'Inter',w:700,px:30,color:'white'},L1),{px:30}),demo);sp._set('Aa');b.querySelector('.a').appendChild(sp)});
   }
-  $('trts').querySelectorAll('.trt').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===tr));
-  {const ok=WAVE_OK.includes(tr);$('waveOn').disabled=!ok;$('waveOn').checked=T.fx==='wave';
-   $('waveNote').textContent=ok?'Moves the letters up and down. Works without a background; pick Box or Pill if you want one.':'Wavy letters work with Shadow, Box, Pill, Outline or Reverse outline. Pick one of those first.'}
+  $('trts').querySelectorAll('.trt').forEach(b=>b.setAttribute('aria-pressed',(L[b.dataset.g]||'')===b.dataset.k));
   const sc=scNow,vids=(vtop||[]).slice(0,4);
-  const sw=(el,cur,on)=>{const opts=ROLES.map(([k,n])=>[k,n,col(k,sc)]).concat(vids.map(h=>[h,'Color from your video '+h,h]));
-    $(el).innerHTML=opts.map(([k,n,h])=>`<button class="chip" style="background:${h}" data-c="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===cur}"></button>`).join('');
-    $(el).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{on(b.dataset.c);draw()})};
-  sw('cText',T.color,c=>st.tune.color=c);
-  const slot=fxSlot(T);$('cFxL').classList.toggle('hidden',!slot);$('cFx').classList.toggle('hidden',!slot);
-  if(slot){$('cFxL').textContent={box:'Box color',stroke:'Outline color',fxc:{hard:'Shadow color',long:'Shadow color',glow:'Glow color',double:'Outer outline color',marker:'Highlighter color'}[T.fx]||'Style color'}[slot];sw('cFx',T[slot],c=>st.tune.fxc=c)}
-  $('colNote').textContent=frames.length?'The round swatches after Ink come from your video.':'Load your video to get its colors here.';
+  /* A color row: app colors, colors from the video, then the creator's own color (picker, hex code, eyedropper). */
+  const sw=(el,cur,on)=>{if(el.contains(document.activeElement)&&document.activeElement.type==='color')return;const opts=ROLES.map(([k,n])=>[k,n,col(k,sc)]).concat(vids.map(h=>[h,'Color from your video '+h,h]));
+    const known=opts.some(o=>o[0]===cur),own=cur&&cur[0]==='#'&&!known?cur:'';
+    el.innerHTML=opts.map(([k,n,h])=>`<button class="chip" style="background:${h}" data-c="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===cur}"></button>`).join('')
+      +`<label class="own" title="Pick your own color" aria-pressed="${!!own}" style="${own?'background:'+own:''}"><span aria-hidden="true">${own?'':'+'}</span><input type="color" aria-label="Pick your own color" value="${own||'#ff5a5f'}"></label>`
+      +`<input class="hexin" type="text" maxlength="7" placeholder="#hex" aria-label="Your own color as a hex code" value="${own}">`
+      +(window.EyeDropper?`<button class="mini eye" type="button" style="min-height:36px;padding:0 12px" title="Pick a color from anywhere on the screen">Eyedropper</button>`:'');
+    el.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{on(b.dataset.c);draw()});
+    el.querySelector('.own input').onchange=e=>{on(e.target.value);draw()};
+    el.querySelector('.own input').oninput=e=>{on(e.target.value);clearTimeout(sw.t);sw.t=setTimeout(draw,60)};
+    el.querySelector('.hexin').onchange=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{3}$/i.test(v))v='#'+[...v.slice(1)].map(c=>c+c).join('');if(/^#[0-9a-f]{6}$/i.test(v)){on(v.toLowerCase());draw()}else e.target.value=own};
+    const ey=el.querySelector('.eye');if(ey)ey.onclick=async()=>{try{const x=await new EyeDropper().open();on(x.sRGBHex);draw()}catch(e){}}};
+  sw($('cText'),T.color,c=>st.tune.color=c);
+  const slots=colorSlots(T);
+  GROUPS.forEach(([g])=>{const box=$('trts').querySelector(`.lctl[data-g="${g}"]`),cl=box.querySelector('.cl'),[key,lab]=STRENGTH[g],name=L[g]&&lab(L[g]),mine=slots.filter(x=>x[3]===g);
+    box.classList.toggle('hidden',!L[g]||(!name&&!mine.length));if(!L[g])return;
+    const sig=mine.map(x=>x[0]).join();if(cl.dataset.sig!==sig){cl.innerHTML=mine.map(([k,n])=>`<span class="lbl">${n}</span><div class="sw" data-k="${k}"></div>`).join('');cl.dataset.sig=sig}
+    mine.forEach(([k,,f])=>sw(cl.querySelector(`[data-k="${k}"]`),T[f],c=>st.tune[k]=c));
+    const rg=box.querySelectorAll('.rng');rg.forEach(x=>x.classList.toggle('hidden',!name));
+    if(name){rg[0].querySelector('label').textContent=name;const inp=$('rng_'+g);if(document.activeElement!==inp)inp.value=st.tune[key]||100;rg[1].querySelector('output').textContent=(st.tune[key]||100)+'%'}});
+  const subOn=!!r.sub&&st.mode==='two';$('cSubL').classList.toggle('hidden',!subOn);$('cSub').classList.toggle('hidden',!subOn);
+  if(subOn)sw($('cSub'),r.sub.color,c=>st.tune.subColor=c);
+  $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color.';
   $('size').value=st.tune.size||100;$('sizeV').textContent=(st.tune.size||100)+'%';$('caps').checked=!!T.caps;
   document.querySelectorAll('#place button').forEach(b=>b.setAttribute('aria-pressed',TOPS[b.dataset.p]===Math.round(st.y)));
   document.querySelectorAll('#align button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.align));
@@ -586,7 +641,7 @@ function dvRows(r){
     const p=sp._spec,px=Math.round(parseFloat(sp.style.fontSize)),c=k=>col(k,scNow),B=bbox(sp);
     const cxp=(B.x0+B.x1)/2,cyp=(B.y0+B.y1)/2,text=p.caps?sp._text.toUpperCase():sp._text;
     rows.push(['h',`${sp._role}: “${esc(text)}”`]);
-    rows.push(['Font',`<b>${esc(p.font)}</b>, style ${FACE(p)}`],['Size',`${(px*TUNING.dvSize).toFixed(3)} (font size ${px} px)`],['Color',p.fx==='hollow'?'Turn the fill off (see Shading)':sw(c(p.color))]);
+    rows.push(['Font',`<b>${esc(p.font)}</b>, style ${FACE(p)}`],['Size',`${(px*TUNING.dvSize).toFixed(3)} (font size ${px} px)`],['Color',has(p,'hollow')?'Turn the fill off (see Shading)':sw(c(p.color))]);
     if(p.track)rows.push(['Tracking',`A little wider than normal (${p.track} em in the preview)`]);
     if(p.caps)rows.push(['Capitals','Type it in capitals']);
     rows.push(['Center',`X ${(cxp/1080).toFixed(3)}, Y ${(1-cyp/1920).toFixed(3)}`]);
@@ -594,16 +649,16 @@ function dvRows(r){
     rows.push(['g','Shading tab']);
     const pad=p.pad||1;
     if(p.box)rows.push(['Element 4: Background',`On. Level Line, color ${sw(c(p.box))}, ${p.round?'fully rounded ends (Round 1)':'rounded corners (Round about 0.3)'}, extend about ${Math.round(px*(p.round?.5:.3*pad))} px past each end`]);
-    if(p.fx==='marker')rows.push(['Element 4: Background',`On. Level Line, color ${sw(c(p.fxc))}, no rounding. Move it down so it covers the lower ${['ink','deep'].includes(p.color)?'85':'60'}% of the letters`]);
-    if(p.stroke)rows.push(['Element 2: Outline',`On, color ${sw(c(p.stroke))}, thickness about ${Math.round(px*(p.strokeW||.08))} px${p.fx==='sticker'?', rounded joins':''}`]);
-    if(p.fx==='hollow')rows.push(['Element 1: Text','Off'],['Element 2: Outline',`On, color ${sw(c(p.color))}, thin (about ${Math.round(px*(p.strokeW||.035))} px)`]);
-    if(p.fx==='double')rows.push(['Element 5: Outline',`Add one more outline: color ${sw(c(p.fxc))}, about ${Math.round(px*.12)} px, behind the first`]);
-    if(p.shadow)rows.push(['Element 3: Shadow','On, black at 60%, straight down a little, soft']);
-    if(p.fx==='sticker')rows.push(['Element 3: Shadow','On, black at 45%, straight down a little, a bit soft']);
-    if(p.fx==='hard')rows.push(['Element 3: Shadow',`On, color ${sw(c(p.fxc))}, softness 0, offset down and right about ${Math.round(px*.06)} px`]);
-    if(p.fx==='long')rows.push(['Element 3: Shadow',`On, color ${sw(c(p.fxc))}, softness 0, offset down and right about ${Math.round(px*.12)} px (add more shadow elements in between for the stepped look)`]);
-    if(p.fx==='glow')rows.push(['Element 3: Shadow',`On, color ${sw(c(p.fxc))}, no offset, very soft, so it glows`]);
-    if(p.fx==='wave')rows.push(['Wave','Right-click the text box, Character Level Styling or Follower, and shift every other letter up or down to match the reference']);
+    if(has(p,'marker'))rows.push(['Element 4: Background',`On. Level Line, color ${sw(c(p.hl||p.fxc))}, no rounding. Move it down so it covers the lower ${['ink','deep'].includes(p.color)?'85':'60'}% of the letters`]);
+    if(p.stroke)rows.push(['Element 2: Outline',`On, color ${sw(c(p.stroke))}, thickness about ${Math.round(px*(p.strokeW||.08))} px${has(p,'sticker')?', rounded joins':''}`]);
+    if(has(p,'hollow'))rows.push(['Element 1: Text','Off'],['Element 2: Outline',`On, color ${sw(c(p.color))}, thin (about ${Math.round(px*(p.strokeW||.035))} px)`]);
+    if(has(p,'double'))rows.push(['Element 5: Outline',`Add one more outline: color ${sw(c(p.fxc))}, about ${Math.round(px*.12)} px, behind the first`]);
+    if(p.shadow)rows.push(['Element 3: Shadow',`On, black at 60%, straight down about ${Math.round(px*.06*(p.shk||1))} px, soft`]);
+    if(has(p,'sticker'))rows.push(['Element 3: Shadow','On, black at 45%, straight down a little, a bit soft']);
+    if(has(p,'hard'))rows.push(['Element 3: Shadow',`On, color ${sw(c(p.shc||p.fxc))}, softness 0, offset down and right about ${Math.round(px*.06*(p.shk||1))} px`]);
+    if(has(p,'long'))rows.push(['Element 3: Shadow',`On, color ${sw(c(p.shc||p.fxc))}, softness 0, offset down and right about ${Math.round(px*.12*(p.shk||1))} px (add more shadow elements in between for the stepped look)`]);
+    if(has(p,'glow'))rows.push(['Element 3: Shadow',`On, color ${sw(c(p.shc||p.fxc))}, no offset, very soft (about ${Math.round(px*.3*(p.shk||1))} px), so it glows`]);
+    if(has(p,'wave'))rows.push(['Wave',`Right-click the text box, Character Level Styling or Follower, and shift every other letter up or down to match the reference (about ${Math.round(px*.17*(p.wvk||1))} px at most)`]);
     if(!p.box&&!p.stroke&&!p.fx&&!p.shadow)rows.push(['Shading','Nothing extra']);
   });
   return rows;
@@ -627,20 +682,20 @@ function refPng(){
     const p=sp._spec,px=parseFloat(sp.style.fontSize),C=k=>col(k,scNow),x0=sp.offsetLeft,y0=sp.offsetTop,w=sp.offsetWidth,h=sp.offsetHeight,o=n=>Math.max(1,Math.round(px*n));
     x.save();
     if(p.box){x.fillStyle=C(p.box);x.beginPath();x.roundRect(x0,y0,w,h,p.round?h/2:Math.round(px*.16*(p.pad||1)));x.fill()}
-    if(p.fx==='marker'){const tp=['ink','deep'].includes(p.color)?.14:.36;x.fillStyle=C(p.fxc);x.fillRect(x0,y0+h*tp,w,h*(.94-tp))}
+    if(has(p,'marker')){const tp=['ink','deep'].includes(p.color)?.14:.36;x.fillStyle=C(p.hl||p.fxc||'accent');x.fillRect(x0,y0+h*tp,w,h*(.94-tp))}
     x.font=`${p.i?'italic ':''}${p.w} ${px}px "${p.font}"`;x.textAlign='center';x.textBaseline='middle';
     if('letterSpacing' in x)x.letterSpacing=((p.track||0)*px)+'px';
-    const glyphs=p.fx==='wave'?[...sp.querySelectorAll('.ch')].map(ch=>{const m=/translateY\(([-\d.]+)px\)/.exec(ch.style.transform);return{t:ch.textContent,x:x0+ch.offsetLeft+ch.offsetWidth/2,y:y0+h/2+(m?+m[1]:0)}}):[{t:p.caps?sp._text.toUpperCase():sp._text,x:x0+w/2,y:y0+h/2}];
+    const glyphs=has(p,'wave')?[...sp.querySelectorAll('.ch')].map(ch=>{const m=/translateY\(([-\d.]+)px\)/.exec(ch.style.transform);return{t:ch.textContent,x:x0+ch.offsetLeft+ch.offsetWidth/2,y:y0+h/2+(m?+m[1]:0)}}):[{t:p.caps?sp._text.toUpperCase():sp._text,x:x0+w/2,y:y0+h/2}];
     const fill=(color,dx,dy)=>{x.fillStyle=color;glyphs.forEach(g=>x.fillText(g.t,g.x+dx,g.y+dy))};
     const stroke=(color,lw)=>{x.lineJoin='round';x.lineWidth=lw;x.strokeStyle=color;glyphs.forEach(g=>x.strokeText(g.t,g.x,g.y))};
-    if(p.fx==='hard')fill(C(p.fxc),o(.06),o(.06));
-    if(p.fx==='long')for(let i=o(.12);i>0;i--)fill(C(p.fxc),i,i);
-    if(p.fx==='double'){const R=px*.12;for(let i=0;i<24;i++){const a=i/24*Math.PI*2;fill(C(p.fxc),Math.cos(a)*R,Math.sin(a)*R)}}
-    if(p.fx==='sticker'){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=o(.06);x.shadowOffsetY=o(.05);stroke(C(p.stroke),Math.round(px*(p.strokeW||.08))*2);x.restore()}
+    if(has(p,'hard'))fill(C(p.shc||p.fxc),o(.06*(p.shk||1)),o(.06*(p.shk||1)));
+    if(has(p,'long'))for(let i=o(.12*(p.shk||1));i>0;i--)fill(C(p.shc||p.fxc),i,i);
+    if(has(p,'double')){const R=px*.12;for(let i=0;i<24;i++){const a=i/24*Math.PI*2;fill(C(p.fxc),Math.cos(a)*R,Math.sin(a)*R)}}
+    if(has(p,'sticker')){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=o(.06);x.shadowOffsetY=o(.05);stroke(C(p.stroke),Math.round(px*(p.strokeW||.08))*2);x.restore()}
     else if(p.stroke)stroke(C(p.stroke),Math.round(px*(p.strokeW||.08))*2);
-    if(p.fx==='hollow'){stroke(C(p.color),o(p.strokeW||.035));x.restore();return}
-    if(p.shadow){x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=o(.22);x.shadowOffsetY=o(.06)}
-    if(p.fx==='glow'){x.shadowColor=C(p.fxc);x.shadowBlur=o(.3);fill(C(p.color),0,0);x.shadowBlur=o(.12)}
+    if(has(p,'hollow')){stroke(C(p.color),o(p.strokeW||.035));x.restore();return}
+    if(p.shadow){x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=o(.22*(p.shk||1));x.shadowOffsetY=o(.06*(p.shk||1))}
+    if(has(p,'glow')){x.shadowColor=C(p.shc||p.fxc);x.shadowBlur=o(.3*(p.shk||1));fill(C(p.color),0,0);x.shadowBlur=o(.12*(p.shk||1))}
     fill(C(p.color),0,0);x.restore();
   });
   return c;
@@ -670,7 +725,6 @@ document.querySelectorAll('#align button').forEach(b=>b.onclick=()=>{st.align=b.
 document.querySelectorAll('#kindPick button').forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;draw();renderLooks()});
 document.querySelectorAll('#samplePick button').forEach(b=>b.onclick=()=>{st.sample=b.dataset.k;draw();renderLooks()});
 $('szOn').onchange=e=>{st.sz=e.target.checked;draw()};
-$('waveOn').onchange=e=>{st.tune.wave=e.target.checked;draw()};
 $('uiOn').onchange=e=>{st.ui=e.target.checked;draw()};
 $('reset').onclick=()=>{const r=curRec();st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw()};
 $('saveSig').onclick=()=>{const r=tuned(curRec());r.id='signature';r.name='My signature look';r.alias=r.alias||'Signature';r.place=Object.keys(TOPS).find(k=>TOPS[k]===Math.round(st.y))||place(r);delete r.isNew;sig[st.cat]=r;try{localStorage.setItem('tsl-signature',JSON.stringify(sig))}catch(e){}st.look='signature';st.tune={};$('sigNote').textContent='Saved on this computer. Use it again from Pick a look, with Use my signature look.';renderLooks();draw()};
