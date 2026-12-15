@@ -1,10 +1,14 @@
 # DaVinci test: one look as a preset
 
-**Version 4.** Same idea as Resolve's own Lift title: the Text color, Box color and Box corners controls are the title's real settings, shown on the Text page. There are no custom controls in between any more.
+**Version 5 (current).** This is the version that works. The color and corner controls are small helper nodes inside the title: two color pickers and one number. The title's real settings follow them. The controls show on the Edit page's Text tab. The size is now 0.095, so a line of about 26 characters stays inside the safe zone, up from about 23 at 0.11.
 
-**Version 3.** All the title's controls are now on the Inspector's main Text page, where the Edit page shows them. Version 2 put the new color and corner controls on a page the Edit page doesn't show.
+What we learned for the full text pack:
 
-**Version 2.** The text is bigger (Size 0.11, made for 1080 x 1920), the lines have more space between them, and the title now has its own **Text color**, **Box color** and **Box corners** controls.
+- Size scales with frame width. On 1080 x 1920, 0.095 is about 62 px text.
+- Controls only show on the Edit page when they come from a node's own visible inputs. Helper nodes (a Background node for each color, a Custom node for numbers) are the dependable way to do this.
+- A title doesn't shrink to fit. The lab has to give each creator a Size that keeps their exact lines inside the safe zone.
+
+`safe-zone-guide-1080x1920.png` is a see-through guide. Put it on the top video track while placing text, then turn that track off before you export.
 
 To update from an earlier version: replace the old file in the Titles folder with this one, then restart Resolve. Delete any copy of the title that is already on your timeline and drag in a new one, because clips already on the timeline keep the old settings.
 
