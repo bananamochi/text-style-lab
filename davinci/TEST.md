@@ -1,8 +1,10 @@
 # DaVinci test: one look as a preset
 
+**Version 3.** All the title's controls are now on the Inspector's main Text page, where the Edit page shows them. Version 2 put the new color and corner controls on a page the Edit page doesn't show.
+
 **Version 2.** The text is bigger (Size 0.11, made for 1080 x 1920), the lines have more space between them, and the title now has its own **Text color**, **Box color** and **Box corners** controls.
 
-To update from version 1: replace the old file in the Titles folder with this one, then restart Resolve. Delete any copy of the title that is already on your timeline and drag in a new one, because clips already on the timeline keep the old settings.
+To update from an earlier version: replace the old file in the Titles folder with this one, then restart Resolve. Delete any copy of the title that is already on your timeline and drag in a new one, because clips already on the timeline keep the old settings.
 
 Goal: find out whether a look from the lab can go into **free DaVinci Resolve** already styled, so nobody has to type settings in by hand.
 
