@@ -93,3 +93,10 @@ Severity scale: **3** fix before sharing widely · **2** fix soon · **1** polis
 - **Your own colors.** Every color row has app colors, colors from the video, then **+** (color picker), a hex code field and, in browsers that support it, an eyedropper. Subtext color can be changed too.
 - **App buttons overlay** on the preview, to see what the app's buttons and caption cover.
 - Because None is now allowed in every group, plain text is possible again; the **Not plain** check flags it.
+
+### Top 3 fixes (done)
+
+1. **Recommendations follow the video.** All looks in the category are ranked by what sits behind the text where each look goes (light, dark or busy), the calmest part of the frame, colors taken from the video and words in the concept. Picks are spread out so the top 6 don't share a font or the same effects. Each card says why it was picked. Switching the sample footage reorders the looks too.
+2. **Edits are never lost.** Edits are kept per look, so you can try another look and come back ("Your edits kept"). Saving a signature look asks before replacing the old one. Once you type your words, every look shows the same words.
+3. **Guardrails.** Color swatches that would be hard to read are dimmed and crossed out, including your own colors. The 2:1 "readable with its shadow" exception is gone: only a glow or outer outline that wraps every letter counts. A warning shows when an outline is put on a handwritten font.
+- **What you see is what you tweak.** The Effects tab shows the version on screen (including the readable version on light or busy footage), and once you change something your choice is kept as is.

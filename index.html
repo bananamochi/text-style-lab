@@ -94,6 +94,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .trt .n{font:500 12px/1.2 "Inter Tight",sans-serif;color:#f3f1e9}
 .sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .chip{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);padding:0;min-height:0}
+.chip.weak{opacity:.35;background-image:linear-gradient(135deg,transparent 46%,var(--ink) 46% 54%,transparent 54%)!important}.weakNote{flex-basis:100%;margin:2px 0 0;color:#9a3412}.warn{color:#9a3412}.warn:empty{display:none}
 .chip[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--card) inset}
 .swl{font-size:12px;color:var(--muted);width:100%;margin:2px 0 0}
 .range{display:flex;gap:10px;align-items:center}
@@ -221,6 +222,7 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
           <p class="small" style="margin-top:0">Mix and match: pick one from each group to stack them. Its color and strength show right under it.</p>
           <div id="trts"></div>
           <p class="small" id="styleNote" aria-live="polite"></p>
+          <p class="small warn" id="fxWarn" aria-live="polite"></p>
         </div>
         <div class="tp" data-t="2" role="tabpanel">
           <span class="lbl" style="margin-top:0">Title color</span>
@@ -339,6 +341,32 @@ const SCRIPT=['Caveat','Great Vibes','Yellowtail','Petit Formal Script','Aguafin
 const FAM=[['box','Boxes & labels'],['outline','Outlines'],['shadow','Shadows & glows'],['script','Handwritten'],['fun','Fun effects']];
 function famsOf(r){const t=r.title,L=layersOf(t),f=new Set();if(L.bg)f.add('box');if(L.edge)f.add('outline');if(L.sh)f.add('shadow');if(SCRIPT.includes(t.font))f.add('script');if(L.mo||['sticker','double'].includes(L.edge)||['glow','long'].includes(L.sh)||r.rotate)f.add('fun');return f}
 const place=r=>r.place||(window.PLACE||{})[st.cat]||'middle';
+/* Ranks every look in the category for this video and concept. Returns [{r, score, why}] best first.
+   Signals: what sits behind the text where the look goes (light, dark, busy), the calmest part of the frame,
+   colors taken from the video, words in the concept, and variety (no two picks too alike). */
+function ranked(pool){
+  pool=pool||[...firstSix(),...rest()];
+  const six=new Set(firstSix().map(x=>x.id));
+  const calm=frames.length?Object.entries(TOPS).map(([k,y])=>[k,(behind(75,1005,y,y+300)||{busy:1}).busy]).sort((a,b)=>a[1]-b[1])[0][0]:null;
+  const S=pool.map(x=>{
+    const t=x.title,L=layersOf(t),sc=sceneFor(TOPS[place(x)],300),k=sc.kind,why=[];let v=six.has(x.id)?1:.4;
+    const own=!!(L.bg||['outline','routline','sticker','double'].includes(L.edge)),darkText=!isLight(t.color);
+    if(k==='busy'){if(own){v+=2;why.push('Has its own '+(L.bg?'background':'outline')+', so it stays clear on busy footage.')}else v-=1}
+    if(k==='light'){if(own||darkText){v+=1.5;why.push(darkText&&!L.bg?'Dark letters, made for light footage like yours.':'Its '+(L.bg?'background':'outline')+' keeps it clear on light footage.')}else v-=1}
+    if(k==='dark'){if(!L.bg&&!darkText){v+=1;why.push(L.sh==='glow'?'A glow look, made for dark footage like yours.':'Light letters that stand out on dark footage like yours.')}if(darkText&&!L.bg)v-=1}
+    if(calm&&place(x)===calm){v+=1;why.push(`Sits in the calmest part of your video (${calm==='bottom'?'lower':calm}).`)}
+    if(vpal&&[t.color,t.box,t.hl,t.shc,t.fxc,t.stroke].some(c=>['accent','tint','deep'].includes(c))){v+=.5;if(why.length<2)why.push('Uses a color from your video.')}
+    if(fitsConcept(x)){v+=2;why.unshift('Fits your concept.')}
+    return{r:x,v,why,L,font:t.font};
+  });
+  const out=[],left=S.slice();
+  while(left.length){
+    left.forEach(c=>{c.adj=c.v;out.forEach(o=>{if(o.font===c.font)c.adj-=1.2;['bg','edge','sh'].forEach(g=>{if(c.L[g]&&c.L[g]===o.L[g])c.adj-=.35})})});
+    left.sort((a,b)=>b.adj-a.adj||pool.indexOf(a.r)-pool.indexOf(b.r));out.push(left.shift());
+  }
+  return out.map(c=>({r:c.r,score:c.v,why:c.why[0]||(frames.length?'A designed look for this category.':whyDefault())}));
+}
+const whyDefault=()=>st.kind==='auto'?`Ranked for the ${st.sample} sample footage. Add your video to match it.`:`Ranked for ${st.kind} footage.`;
 const curRec=()=>allLooks().find(r=>r.id===st.look)||firstSix()[0];
 
 /* ---------- video ---------- */
@@ -441,6 +469,11 @@ function colorSlots(t){
 }
 function tuned(r){
   const o=clone(r),T=st.tune;
+  /* The first tweak starts from the version on screen (it may be the readable version for light or busy footage),
+     and from then on the creator's choices are kept as they are. */
+  const TK=['layers','font','color','caps','spaced','cBg','cEdge','cDbl','cSh','kPad','kEdge','kSh','kWave'];
+  if(TK.some(k=>T[k]!=null)){if(!T.base)T.base=clone(adapt(r,'title',(scNow||{}).kind||'dark'));o.title=clone(T.base);o.light=Object.assign({},o.light,{title:{}});o.busy=Object.assign({},o.busy,{title:{}})}
+  if(T.subColor){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));o.sub=Object.assign(clone(T.subBase),{color:T.subColor});o.light=Object.assign({},o.light,{sub:{}});o.busy=Object.assign({},o.busy,{sub:{}})}
   if(T.layers)o.title=compose(o.title,T.layers);
   if(T.font){o.title.font=T.font[0];o.title.w=T.font[1];o.title.i=T.font[2]}
   if(T.color)o.title.color=T.color;
@@ -450,18 +483,17 @@ function tuned(r){
    if(T.kEdge&&Lx.edge&&Lx.edge!=='double')t.strokeW=(t.strokeW||(Lx.edge==='hollow'?.035:.08))*T.kEdge/100;
    if(T.kSh&&Lx.sh)t.shk=T.kSh/100;
    if(T.kWave&&Lx.mo)t.wvk=T.kWave/100}
-  if(T.subColor)o.sub.color=T.subColor;
   if(T.caps!=null)o.title.caps=T.caps?1:0;
   if(T.spaced!=null)o.title.track=T.spaced?Math.max(o.title.track||0,.12):0;
   if(T.subFont){o.sub.font=T.subFont[0];o.sub.w=T.subFont[1];o.sub.i=T.subFont[2]}
   const k=(T.size||100)/100;
   o.title.px=Math.max(minPx(o.title.font),Math.round(o.title.px*k));o.sub.px=Math.max(minPx(o.sub.font),Math.round(o.sub.px*Math.min(1.15,Math.max(1,k))));
-  if(T.layers||T.color||T.subColor||T.cBg||T.cEdge||T.cDbl||T.cSh||T.kPad||T.kEdge||T.kSh||T.kWave){delete o.light;delete o.busy}
   return o;
 }
 
 /* ---------- drawing ---------- */
-const wordsFor=r=>[st.wT.trim()||r.words[0],st.wS.trim()||r.words[1]];
+/* Before anything is typed, each look shows its own sample words. Once the creator types, every look shows the same words. */
+const wordsFor=r=>{const t=st.wT.trim(),s=st.wS.trim();if(!t&&!s)return r.words;const d=(firstSix()[0]||r).words;return[t||d[0],s||d[1]]};
 /* Builds the text block for a recipe into box el. Returns the line spans. */
 function build(el,r,sc){
   el.innerHTML='';const W=wordsFor(r);
@@ -473,7 +505,7 @@ function build(el,r,sc){
 function fitLines(spans){spans.forEach(sp=>{const w=sp.offsetWidth;if(w>TUNING.maxLine){const f=TUNING.maxLine/w;sp.style.fontSize=parseFloat(sp.style.fontSize)*f+'px';sp._shrunk=f}})}
 
 /* look cards */
-function card(r,i){
+function card(r,i,why){
   const b=document.createElement('button');b.className='lk';b.setAttribute('aria-pressed',r.id===st.look);
   const y=TOPS[place(r)],sc=sceneFor(y,300);
   const m=document.createElement('div');m.className='pv';
@@ -486,7 +518,8 @@ function card(r,i){
   meta.innerHTML=`<b></b><small class="f"></small><small class="w"></small>`;
   meta.querySelector('b').textContent=r.name;
   meta.querySelector('.f').textContent=`${r.alias} · ${r.title.font===r.sub.font?r.title.font:r.title.font+' + '+r.sub.font}`;
-  meta.querySelector('.w').textContent=why(sc);
+  meta.querySelector('.w').textContent=why||'';
+  if(st.tunes&&st.tunes[st.cat+'/'+r.id]){const g=document.createElement('span');g.className='badge';g.textContent='Your edits kept';meta.appendChild(g)}
   if(fitsConcept(r)){const g=document.createElement('span');g.className='badge';g.textContent='Fits your concept';meta.appendChild(g)}
   if(r.id==='signature'){const g=document.createElement('span');g.className='badge';g.textContent='Your signature';meta.appendChild(g)}
   b.appendChild(meta);
@@ -495,7 +528,6 @@ function card(r,i){
   b.setAttribute('aria-label',`${r.name}: ${wordsFor(r).join(', ')}`);
   return b;
 }
-const why=sc=>!frames.length?(st.kind==='auto'?'On sample footage. Add your video to match it.':'Set to '+sc.kind+' footage.'):sc.kind==='busy'?'Busy footage here, so it uses its readable version.':sc.kind==='light'?'Light footage here, so the text turns dark.':'Made for footage like yours, as designed.';
 const words=t=>(t||'').toLowerCase().match(/[a-z0-9]+/g)||[];
 function fitsConcept(r){const c=new Set(words(st.concept).filter(w=>w.length>3));if(!c.size)return false;return words([r.name,r.direction,r.alias,...r.words].join(' ')).some(w=>c.has(w))}
 const bgCss=()=>frames.length&&shot?`background:url(${shot}) center/cover`:'background:'+(window.SCENES[st.cat]||window.SCENES.food)[st.sample].css;
@@ -505,18 +537,22 @@ function renderLooks(){
   $('dirs').innerHTML=[['all','All styles'],...used].map(([k,n])=>`<button data-d="${k}" aria-pressed="${k===st.dir}">${n}</button>`).join('');
   $('dirs').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.dir=b.dataset.d;renderLooks();save()});
   const filt=st.dir!=='all';
-  const six=filt?[...firstSix(),...rest()].filter(r=>famsOf(r).has(st.dir)):firstSix(),more=filt?[]:rest().slice().sort((a,b)=>fitsConcept(b)-fitsConcept(a));
+  const R=ranked(filt?[...firstSix(),...rest()].filter(r=>famsOf(r).has(st.dir)):null),six=filt?R:R.slice(0,6),more=filt?[]:R.slice(6);
   $('looks').innerHTML='';$('moreLooks').innerHTML='';
-  six.forEach((r,i)=>$('looks').appendChild(card(r,i)));
-  more.forEach((r,i)=>$('moreLooks').appendChild(card(r,i)));
+  six.forEach((x,i)=>$('looks').appendChild(card(x.r,i,x.why)));
+  more.forEach((x,i)=>$('moreLooks').appendChild(card(x.r,i,x.why)));
   $('moreLooks').classList.toggle('hidden',!st.more||filt);$('moreBtn').classList.toggle('hidden',filt||!more.length);
   $('useSig').classList.toggle('hidden',!sig[st.cat]);
   $('moreBtn').textContent=st.more?'Show fewer looks':`Show more looks (${more.length})`;
-  $('looksSub').textContent=filt?`${six.length} ${FAM.find(f=>f[0]===st.dir)[1].toLowerCase()} looks for ${window.CATNAMES[st.cat]}. Tap one to try it.`:`${firstSix().length} looks for ${window.CATNAMES[st.cat]}${frames.length?', matched to your video':''}. Each says why it fits. Tap one to try it.`;
+  $('looksSub').textContent=filt?`${six.length} ${FAM.find(f=>f[0]===st.dir)[1].toLowerCase()} looks for ${window.CATNAMES[st.cat]}. Tap one to try it.`:`The 6 best looks for ${window.CATNAMES[st.cat]}, ${frames.length?'ranked for your video':'ranked for the sample footage'}${st.concept.trim()?' and concept':''}. Each says why it fits. Tap one to try it.`;
   requestAnimationFrame(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fit()));
 }
+/* Edits are kept per look, so trying another look never throws them away. */
+function stash(){st.tunes=st.tunes||{};const key=st.cat+'/'+st.look;if(Object.keys(st.tune).length||st.moved)st.tunes[key]={tune:st.tune,x:st.x,y:st.y,align:st.align};else delete st.tunes[key]}
+function restore(r){const k=(st.tunes||{})[st.cat+'/'+r.id];st.look=r.id;st.moved=false;
+  if(k){st.tune=clone(k.tune);st.x=k.x;st.y=k.y;st.align=k.align;st.moved=true}else{st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center'}}
 function pick(r){
-  st.look=r.id;st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';
+  if(r.id!==st.look){stash();restore(r);renderLooksSoon()}
   document.querySelectorAll('.lk').forEach(b=>b.setAttribute('aria-pressed',b.querySelector('b').textContent===r.name));
   draw();if(innerWidth<=820)$('phone').scrollIntoView({behavior:'smooth',block:'center'});
 }
@@ -549,8 +585,10 @@ function bbox(el){const Lr=$('layer').getBoundingClientRect(),r=el.getBoundingCl
 function checks(){
   const out=[];
   let cr=99;spans.forEach(sp=>{let c=sp._cr;if(!sp._own&&frames.length){const B=bbox(sp);if(B){const b=behind(B.x0,B.x1,B.y0,B.y1);if(b)c=Math.min(...b.bg.map(g=>ratio(col(sp._spec.color,scNow),g)))}}cr=Math.min(cr,c)});
-  const shadowHelps=spans.some(sp=>!sp._own&&(sp._spec.shadow||['hard','long','glow','double','sticker'].some(k=>has(sp._spec,k))));
-  out.push(cr>=TUNING.minContrast?['ok',`<b>Easy to read</b> (${cr.toFixed(1)}:1 contrast)`]:shadowHelps&&cr>=2?['ok',`<b>Readable with its shadow</b> (text ${cr.toFixed(1)}:1 on the footage). Check it while the video plays.`]:['bad',`<b>Hard to read here</b> (${cr.toFixed(1)}:1, aim for 3:1). Try Box or Outline, or set Footage behind the text to Busy.`]);
+  /* A glow or double outline wraps every letter, so it counts as the background when it contrasts with the text. Plain drop shadows don't. */
+  const halo=spans.filter(sp=>!sp._own&&(has(sp._spec,'glow')||has(sp._spec,'double'))).every(sp=>ratio(col(sp._spec.color,scNow),col(has(sp._spec,'glow')?(sp._spec.shc||sp._spec.fxc||'accent'):sp._spec.fxc,scNow))>=TUNING.minContrast);
+  const haloOnly=spans.every(sp=>sp._own||has(sp._spec,'glow')||has(sp._spec,'double'))&&spans.some(sp=>!sp._own);
+  out.push(cr>=TUNING.minContrast?['ok',`<b>Easy to read</b> (${cr.toFixed(1)}:1 contrast)`]:haloOnly&&halo?['ok',`<b>Easy to read</b> thanks to its glow or outer outline, which contrasts with the letters.`]:['bad',`<b>Hard to read here</b> (${cr.toFixed(1)}:1, aim for 3:1). ${st.tune.base?'Turn on a Box, Outline or Glow in Effects, or pick a color that isn\'t crossed out.':'Try Box or Outline in Effects, or set Footage behind the text to Busy.'}`]);
   const small=spans.filter(sp=>parseFloat(sp.style.fontSize)*capOf(sp._spec.font)<TUNING.minCapPx);
   out.push(small.length?['bad',`<b>Letters too small</b> in the ${small.map(s=>s._role.toLowerCase()).join(' and ')}. Capitals need to be about 38 px tall. Shorten the words or break them into fewer.`]:['ok','<b>Big enough</b> (capitals at least 2% of the frame height)']);
   const B=bbox($('txt'));const inside=B&&B.x0>=63&&B.x1<=1017&&B.y0>=267&&B.y1<=1251&&!(B.x1>855&&B.y1>1154);
@@ -575,14 +613,14 @@ function renderTune(r){
   $('subFonts').innerHTML=[...subs.values()].map(f=>`<button class="fnt" data-f="${esc(f.join('|'))}" aria-pressed="${f.join('|')===scur}"><span class="a" style="font-family:'${esc(f[0])}';font-weight:${f[1]};font-style:${f[2]?'italic':'normal'}">Aa</span><span class="n">${esc(fname(f))}</span></button>`).join('');
   $('subFonts').querySelectorAll('.fnt').forEach(b=>b.onclick=()=>{const f=b.dataset.f.split('|');st.tune.subFont=[f[0],+f[1],+f[2]];draw()});
   $('spaced').checked=(T.track||0)>=.08;
-  const L=layersOf(T);
+  const L=layersOf((spans[0]&&spans[0]._spec)||T);
   if(!$('trts').children.length){
     const demo={pal:{accent:'#ff9f1c',tint:'#ffe0b3',deep:'#8a3d0c'},bg:['#3a2d27']};
     $('trts').innerHTML=GROUPS.map(([g,gn,opts])=>`<span class="grpL">${gn}</span><div class="trts" role="group" aria-label="${gn}">${[['','None']].concat(opts).map(([k,n])=>`<button class="trt" data-g="${g}" data-k="${k}"><span class="a"></span><span class="n">${n}</span></button>`).join('')}</div>`
       +`<div class="lctl hidden" data-g="${g}"><div class="cl"></div><div class="rng"><label class="lbl" for="rng_${g}"></label></div><div class="rng"><input type="range" id="rng_${g}" step="5"><output></output></div></div>`).join('');
     GROUPS.forEach(([g])=>{const [key,,mn,mx]=STRENGTH[g],inp=$('rng_'+g);inp.min=mn;inp.max=mx;inp.oninput=()=>{st.tune[key]=+inp.value;draw()}});
     $('trts').querySelectorAll('.trt').forEach(b=>{
-      b.onclick=()=>{const g=b.dataset.g,k=b.dataset.k,cur=layersOf(tuned(curRec()).title),nx=Object.assign({},cur);let note='';
+      b.onclick=()=>{const g=b.dataset.g,k=b.dataset.k,cur=layersOf((spans[0]&&spans[0]._spec)||tuned(curRec()).title),nx=Object.assign({},cur);let note='';
         nx[g]=k&&cur[g]!==k?k:null;
         if(g==='edge'&&k==='sticker'&&nx.sh){nx.sh=null;note='Sticker comes with its own soft shadow, so the other shadow was turned off.'}
         if(g==='sh'&&nx.sh&&cur.edge==='sticker'){nx.edge='outline';note='Sticker has its own shadow, so it changed to Outline to stack with this shadow.'}
@@ -594,9 +632,11 @@ function renderTune(r){
   $('trts').querySelectorAll('.trt').forEach(b=>b.setAttribute('aria-pressed',(L[b.dataset.g]||'')===b.dataset.k));
   const sc=scNow,vids=(vtop||[]).slice(0,4);
   /* A color row: app colors, colors from the video, then the creator's own color (picker, hex code, eyedropper). */
-  const sw=(el,cur,on)=>{if(el.contains(document.activeElement)&&document.activeElement.type==='color')return;const opts=ROLES.map(([k,n])=>[k,n,col(k,sc)]).concat(vids.map(h=>[h,'Color from your video '+h,h]));
+  /* vs: the colors a choice must stand out from. Choices under 3:1 are dimmed and say so. */
+  const sw=(el,cur,on,vs)=>{if(el.contains(document.activeElement)&&document.activeElement.type==='color')return;
+    const weak=h=>vs&&vs.length&&Math.min(...vs.map(b=>ratio(h,b)))<TUNING.minContrast;const opts=ROLES.map(([k,n])=>[k,n,col(k,sc)]).concat(vids.map(h=>[h,'Color from your video '+h,h]));
     const known=opts.some(o=>o[0]===cur),own=cur&&cur[0]==='#'&&!known?cur:'';
-    el.innerHTML=opts.map(([k,n,h])=>`<button class="chip" style="background:${h}" data-c="${k}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${k===cur}"></button>`).join('')
+    el.innerHTML=opts.map(([k,n,h])=>{const w=weak(h);return `<button class="chip${w?' weak':''}" style="background:${h}" data-c="${k}" aria-label="${esc(n)}${w?', hard to read here':''}" title="${esc(n)}${w?' (hard to read here)':''}" aria-pressed="${k===cur}"></button>`}).join('')
       +`<label class="own" title="Pick your own color" aria-pressed="${!!own}" style="${own?'background:'+own:''}"><span aria-hidden="true">${own?'':'+'}</span><input type="color" aria-label="Pick your own color" value="${own||'#ff5a5f'}"></label>`
       +`<input class="hexin" type="text" maxlength="7" placeholder="#hex" aria-label="Your own color as a hex code" value="${own}">`
       +(window.EyeDropper?`<button class="mini eye" type="button" style="min-height:36px;padding:0 12px" title="Pick a color from anywhere on the screen">Eyedropper</button>`:'');
@@ -604,18 +644,22 @@ function renderTune(r){
     el.querySelector('.own input').onchange=e=>{on(e.target.value);draw()};
     el.querySelector('.own input').oninput=e=>{on(e.target.value);clearTimeout(sw.t);sw.t=setTimeout(draw,60)};
     el.querySelector('.hexin').onchange=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{3}$/i.test(v))v='#'+[...v.slice(1)].map(c=>c+c).join('');if(/^#[0-9a-f]{6}$/i.test(v)){on(v.toLowerCase());draw()}else e.target.value=own};
-    const ey=el.querySelector('.eye');if(ey)ey.onclick=async()=>{try{const x=await new EyeDropper().open();on(x.sRGBHex);draw()}catch(e){}}};
-  sw($('cText'),T.color,c=>st.tune.color=c);
-  const slots=colorSlots(T);
+    const ey=el.querySelector('.eye');if(ey)ey.onclick=async()=>{try{const x=await new EyeDropper().open();on(x.sRGBHex);draw()}catch(e){}};
+    if(own&&weak(own)){const n=document.createElement('span');n.className='swl weakNote';n.textContent='Your color is hard to read here.';el.appendChild(n)}};
+  const D=(spans[0]&&spans[0]._spec)||T,DS=spans[1]&&spans[1]._spec,C=k=>col(k,sc),foot=sc.bg||[];
+  const textVs=sp=>sp?(sp.box?[C(sp.box)]:sp.stroke?[C(sp.stroke)]:has(sp,'marker')?[C(sp.hl||sp.fxc||'accent')]:foot):foot;
+  sw($('cText'),D.color,c=>st.tune.color=c,textVs(D));
+  const slots=colorSlots(D);
   GROUPS.forEach(([g])=>{const box=$('trts').querySelector(`.lctl[data-g="${g}"]`),cl=box.querySelector('.cl'),[key,lab]=STRENGTH[g],name=L[g]&&lab(L[g]),mine=slots.filter(x=>x[3]===g);
     box.classList.toggle('hidden',!L[g]||(!name&&!mine.length));if(!L[g])return;
     const sig=mine.map(x=>x[0]).join();if(cl.dataset.sig!==sig){cl.innerHTML=mine.map(([k,n])=>`<span class="lbl">${n}</span><div class="sw" data-k="${k}"></div>`).join('');cl.dataset.sig=sig}
-    mine.forEach(([k,,f])=>sw(cl.querySelector(`[data-k="${k}"]`),T[f],c=>st.tune[k]=c));
+    mine.forEach(([k,,f])=>sw(cl.querySelector(`[data-k="${k}"]`),D[f],c=>st.tune[k]=c,[C(D.color)]));
     const rg=box.querySelectorAll('.rng');rg.forEach(x=>x.classList.toggle('hidden',!name));
     if(name){rg[0].querySelector('label').textContent=name;const inp=$('rng_'+g);if(document.activeElement!==inp)inp.value=st.tune[key]||100;rg[1].querySelector('output').textContent=(st.tune[key]||100)+'%'}});
   const subOn=!!r.sub&&st.mode==='two';$('cSubL').classList.toggle('hidden',!subOn);$('cSub').classList.toggle('hidden',!subOn);
-  if(subOn)sw($('cSub'),r.sub.color,c=>st.tune.subColor=c);
-  $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color.';
+  if(subOn)sw($('cSub'),r.sub.color,c=>st.tune.subColor=c,textVs(DS));
+  $('fxWarn').textContent=SCRIPT.includes(T.font)&&['outline','routline','hollow','sticker'].includes(L.edge)?'Heads up: outlines can fill in the thin joins of a handwritten font. Check it at full size, or try a thinner outline or Soft shadow.':'';
+  $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color. Crossed-out swatches would be hard to read here.';
   $('size').value=st.tune.size||100;$('sizeV').textContent=(st.tune.size||100)+'%';$('caps').checked=!!T.caps;
   document.querySelectorAll('#place button').forEach(b=>b.setAttribute('aria-pressed',TOPS[b.dataset.p]===Math.round(st.y)));
   document.querySelectorAll('#align button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.align));
@@ -702,7 +746,7 @@ function refPng(){
 }
 
 /* ---------- events ---------- */
-function setCat(c){st.cat=c;st.look=firstSix()[0].id;st.tune={};st.y=null;st.x=540;st.align=firstSix()[0].align||'center';$('feel').textContent=FEEL[c]||'';loadFonts();renderLooks();draw()}
+function setCat(c){stash();st.cat=c;restore(ranked()[0].r);$('feel').textContent=FEEL[c]||'';loadFonts();renderLooks();draw()}
 $('cat').innerHTML=ORDER.filter(c=>window.LOOKS[c]).map(c=>`<option value="${c}">${esc(window.CATNAMES[c])}</option>`).join('');
 $('cat').onchange=e=>setCat(e.target.value);
 $('wT').oninput=e=>{st.wT=e.target.value;draw();renderLooksSoon()};
@@ -720,14 +764,18 @@ $('spaced').onchange=e=>{st.tune.spaced=e.target.checked;draw()};
 $('moreBtn').onclick=()=>{st.more=!st.more;renderLooks();save()};
 $('size').oninput=e=>{st.tune.size=+e.target.value;draw()};
 $('caps').onchange=e=>{st.tune.caps=e.target.checked;draw()};
-document.querySelectorAll('#place button').forEach(b=>b.onclick=()=>{st.y=TOPS[b.dataset.p];st.x=540;draw()});
-document.querySelectorAll('#align button').forEach(b=>b.onclick=()=>{st.align=b.dataset.a;draw()});
+document.querySelectorAll('#place button').forEach(b=>b.onclick=()=>{st.y=TOPS[b.dataset.p];st.x=540;st.moved=true;draw()});
+document.querySelectorAll('#align button').forEach(b=>b.onclick=()=>{st.align=b.dataset.a;st.moved=true;draw()});
 document.querySelectorAll('#kindPick button').forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;draw();renderLooks()});
 document.querySelectorAll('#samplePick button').forEach(b=>b.onclick=()=>{st.sample=b.dataset.k;draw();renderLooks()});
 $('szOn').onchange=e=>{st.sz=e.target.checked;draw()};
 $('uiOn').onchange=e=>{st.ui=e.target.checked;draw()};
-$('reset').onclick=()=>{const r=curRec();st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw()};
-$('saveSig').onclick=()=>{const r=tuned(curRec());r.id='signature';r.name='My signature look';r.alias=r.alias||'Signature';r.place=Object.keys(TOPS).find(k=>TOPS[k]===Math.round(st.y))||place(r);delete r.isNew;sig[st.cat]=r;try{localStorage.setItem('tsl-signature',JSON.stringify(sig))}catch(e){}st.look='signature';st.tune={};$('sigNote').textContent='Saved on this computer. Use it again from Pick a look, with Use my signature look.';renderLooks();draw()};
+$('reset').onclick=()=>{const r=curRec();st.tune={};st.moved=false;if(st.tunes)delete st.tunes[st.cat+'/'+r.id];st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw();renderLooks()};
+function saveSig(){const r=tuned(curRec());r.id='signature';r.name='My signature look';r.alias=r.alias||'Signature';r.place=Object.keys(TOPS).find(k=>TOPS[k]===Math.round(st.y))||place(r);delete r.isNew;sig[st.cat]=r;try{localStorage.setItem('tsl-signature',JSON.stringify(sig))}catch(e){}st.look='signature';st.tune={};$('sigNote').textContent='Saved on this computer. Use it again from Pick a look, with Use my signature look.';renderLooks();draw()}
+$('saveSig').onclick=()=>{
+  if(!sig[st.cat]||st.look==='signature'){saveSig();return}
+  $('sigNote').innerHTML=`You already have a signature look for ${esc(window.CATNAMES[st.cat])}. Replace it? <button class="mini" id="sigYes">Replace it</button> <button class="mini" id="sigNo">Keep the old one</button>`;
+  $('sigYes').onclick=saveSig;$('sigNo').onclick=()=>{$('sigNote').textContent='Kept your old signature look.'};$('sigYes').focus()};
 /* Inside the Claude artifact viewer, files are saved through its downloads capability; opened as a plain file, a normal download link works. */
 let dl=null;if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
 $('refBtn').onclick=()=>{refPng().toBlob(async bl=>{
@@ -740,7 +788,7 @@ $('copy').onclick=()=>{navigator.clipboard.writeText(copyText()).then(()=>$('cop
 let drag=null;
 $('txt').addEventListener('pointerdown',e=>{const s=$('phone').clientWidth/1080;drag={sx:e.clientX,sy:e.clientY,x:st.x,y:st.y,s};$('txt').setPointerCapture(e.pointerId);$('txt').classList.add('drag')});
 $('txt').addEventListener('pointermove',e=>{if(!drag)return;st.x=drag.x+(e.clientX-drag.sx)/drag.s;st.y=drag.y+(e.clientY-drag.sy)/drag.s;lock()});
-const end=()=>{if(drag){drag=null;$('txt').classList.remove('drag');draw()}};
+const end=()=>{if(drag){drag=null;st.moved=true;$('txt').classList.remove('drag');draw()}};
 $('txt').addEventListener('pointerup',end);$('txt').addEventListener('pointercancel',end);
 $('txt').tabIndex=0;
 $('txt').addEventListener('keydown',e=>{const d={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[e.key];if(!d)return;e.preventDefault();st.x+=d[0];st.y+=d[1];draw()});
@@ -758,7 +806,7 @@ vid.addEventListener('loadeddata',async()=>{
   vid.classList.remove('hidden');$('empty').classList.add('hidden');$('tag').classList.add('hidden');$('sampleRow').classList.add('hidden');['play','seek'].forEach(i=>$(i).disabled=false);
   frames=await sampleFrames();const vc=videoColors(frames);vpal=vc.pal;vtop=vc.top;
   $('vidName').textContent=(vid.dataset.name||'Your video')+(vpal?'':' (few strong colors, so the looks use soft defaults)');
-  renderLooks();draw();
+  if(!Object.keys(st.tune).length&&!st.moved)restore(ranked()[0].r);renderLooks();draw();
 });
 vid.addEventListener('error',()=>{if(vid.src)$('vidName').textContent="This video won't play in your browser. Try Chrome, or export it as an H.264 .mp4."});
 vid.addEventListener('timeupdate',()=>{if(vid.duration&&!busySampling)$('seek').value=Math.round(vid.currentTime/vid.duration*1000)});
@@ -791,7 +839,7 @@ const fitPhone=()=>{const w=$('phone').clientWidth;$('layer').style.transform=`s
 new ResizeObserver(fitPhone).observe($('phone'));
 new ResizeObserver(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fit())).observe($('looks'));
 $('cat').value=st.cat;$('feel').textContent=FEEL[st.cat]||'';$('wT').value=st.wT;$('wS').value=st.wS;$('concept').value=st.concept;
-if(!allLooks().some(r=>r.id===st.look)){st.look=firstSix()[0].id;st.tune={};st.y=null}
+if(!allLooks().some(r=>r.id===st.look)){st.look=ranked()[0].r.id;st.tune={};st.y=null}
 loadFonts();renderLooks();fitPhone();
 window.__lab={TUNING,get st(){return st},tuned,curRec,refPng,checks:()=>[...$('checks').children].map(l=>l.textContent)};
 }
