@@ -48,22 +48,15 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 .phone .wrap{max-width:none}
 .small{display:block;color:#bb3643!important;font-weight:600;margin-top:5px}
 .foot{margin-top:28px;color:#5c5a52;font-size:13px;max-width:90ch}
-/* stand-in footage */
-.bg-light{background:radial-gradient(60% 18% at 50% 88%,#fff 0 60%,#e9dfcf 61% 64%,transparent 65%),linear-gradient(180deg,#f2ebde,#e6dccb)}
-.bg-dark{background:radial-gradient(55% 16% at 50% 86%,#3b302a 0 60%,transparent 61%),repeating-linear-gradient(90deg,#2b221d 0 60px,#30261f 60px 64px,#271f1a 64px 130px),#2a211c}
-.bg-busy{background:
- radial-gradient(circle at 18% 22%,#d93a26 0 9%,transparent 9.5%),radial-gradient(circle at 70% 15%,#2e5d2a 0 11%,transparent 11.5%),
- radial-gradient(circle at 45% 40%,#f2d65a 0 8%,transparent 8.5%),radial-gradient(circle at 85% 45%,#d93a26 0 10%,transparent 10.5%),
- radial-gradient(circle at 20% 58%,#7fb342 0 12%,transparent 12.5%),radial-gradient(circle at 60% 66%,#f6efe3 0 9%,transparent 9.5%),
- radial-gradient(circle at 35% 82%,#e8892f 0 11%,transparent 11.5%),radial-gradient(circle at 80% 85%,#2e5d2a 0 12%,transparent 12.5%),
- radial-gradient(circle at 10% 92%,#f2d65a 0 8%,transparent 8.5%),#6b3a22}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1 id="h"></h1>
-  <p class="lead">The 6 looks creators see first for this category, then the ones behind <b>Show more looks</b>. Each is shown on stand-in footage (a light wall, a dark kitchen, a busy table) and as title only. On light and busy footage a look switches to its readable alternative. The tag in each corner is the weakest contrast; red means under 3:1. Use <b>Phone size</b> to see the previews at the size they appear on a phone. Mark each look <b>Approve</b> or <b>Change</b> and add a note, then copy your feedback.</p>
+  <p class="lead">The 6 looks creators see first for this category, then the ones behind <b>Show more looks</b>. Each is shown on stand-in footage for the category (light, dark and busy) and as title only. On light and busy footage a look switches to its readable alternative. The tag in each corner is the weakest contrast; red means under 3:1. Use <b>Phone size</b> to see the previews at the size they appear on a phone. Mark each look <b>Approve</b> or <b>Change</b> and add a note, then copy your feedback.</p>
   <div class="bar">
+    <label for="catPick" style="font-weight:600">Category</label>
+    <select id="catPick" style="font:inherit;padding:7px 10px;border:1.5px solid #141414;border-radius:8px;background:#fff"></select>
     <span class="count" id="count"></span>
     <button id="safeBtn" aria-pressed="false">Show safe zone</button>
     <button id="phoneBtn" aria-pressed="false">Phone size</button>
@@ -74,9 +67,11 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
   <textarea id="out" aria-label="Your feedback, ready to copy"></textarea>
   <div class="colh"><div></div><div>Light footage</div><div>Dark footage</div><div>Busy footage</div><div>Title only</div><div>Your call</div></div>
   <div id="rows"></div>
+  <div id="moreWrap">
   <h2>More looks</h2>
   <p class="lead">Shown when a creator taps <b>Show more looks</b>.</p>
   <div id="more"></div>
+  </div>
   <div id="benchWrap">
   <h2>Bench</h2>
   <p class="lead">Drafts creators don't see. Mark one <b>Swap in</b> and say which look it should replace.</p>
@@ -85,29 +80,44 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
   <p class="foot">Stand-in backgrounds, not real video. Colors such as the box or tint color come from each background's sample palette, the way the lab pulls them from a creator's video.</p>
 </div>
 <script src="../looks/caps.js"></script>
+<script src="../looks/categories.js"></script>
 <script src="../looks/food.js"></script>
+<script src="../looks/beauty.js"></script>
+<script src="../looks/pets.js"></script>
+<script src="../looks/fitness.js"></script>
+<script src="../looks/home.js"></script>
 <script>
-const CAT=(new URLSearchParams(location.search).get('cat'))||Object.keys(window.LOOKS)[0];
-const NAMES={food:'Food & Cooking'};
-const SCENES={
-  light:{cls:'bg-light',kind:'light',bg:['#efe6d6'],pal:{accent:'#c4572e',tint:'#f3c9a8',deep:'#8a3417'}},
-  dark:{cls:'bg-dark',kind:'dark',bg:['#2a211c'],pal:{accent:'#e8892f',tint:'#ffd9a0',deep:'#9a4d12'}},
-  busy:{cls:'bg-busy',kind:'busy',bg:['#f6efe3','#2e5d2a','#d93a26'],pal:{accent:'#d93a26',tint:'#ffe7a3',deep:'#8f2416'}}
-};
+const $=id=>document.getElementById(id);
+const CATS=Object.keys(window.LOOKS);
+let CAT=new URLSearchParams(location.search).get('cat');if(!CATS.includes(CAT))CAT=CATS[0];
+const NAMES=window.CATNAMES||{};
 const FIXED={white:'#ffffff',ink:'#1d1915',cream:'#f6efe3'};
-const TOPS={top:330,middle:640,bottom:960};
-const looks=LOOKS[CAT]||[],more=(window.MORE||{})[CAT]||[],bench=(window.BENCH||{})[CAT]||[],place=(window.PLACE||{})[CAT]||'middle';
-document.getElementById('h').textContent=`${NAMES[CAT]||CAT}: look review`;
-document.title=`${NAMES[CAT]||CAT} look review`;
-/* load every font the looks use */
-const fams={};[...looks,...more,...bench].forEach(r=>[r.title,r.sub].forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w)}));
+const TOPS={top:330,middle:640,bottom:860};
+const LIGHT=['white','cream','tint'];
+const listOf=(o,c)=>(o||{})[c]||[];
+/* category picker */
+$('catPick').innerHTML=CATS.map(c=>`<option value="${c}">${NAMES[c]||c} (${listOf(LOOKS,c).length+listOf(window.MORE,c).length})</option>`).join('');
+$('catPick').onchange=e=>build(e.target.value);
+/* load every font every category uses */
+const fams={},need=[];CATS.forEach(c=>[...listOf(LOOKS,c),...listOf(window.MORE,c),...listOf(window.BENCH,c)].forEach(r=>[r.title,r.sub].forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w);need.push(`${f.i?'italic ':''}${f.w} 100px "${f.font}"`)})));
 const q=Object.entries(fams).map(([f,set])=>'family='+f.replace(/ /g,'+')+':ital,wght@'+[...set].sort().join(';')).join('&');
-const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+q+'&family=Inter:wght@400;600&display=swap';document.head.appendChild(ln);
+const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+q+'&family=Inter:wght@400;600&display=swap';
+const fontsReady=new Promise(res=>{ln.onload=()=>Promise.all([...new Set(need)].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready).then(res);ln.onerror=res});
+document.head.appendChild(ln);
 
 const lum=h=>{const n=parseInt(h.slice(1),16);const c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const col=(role,s)=>FIXED[role]||s.pal[role];
-const merge=(a,b)=>Object.assign({},a,b||{});
+/* Light and busy versions. A look can give its own; otherwise a line with no box or outline
+   turns dark with no shadow on light footage, and sits on an ink box on busy footage. */
+function adapt(r,line,kind){
+  const base=r[line],own=(r[kind]||{})[line];
+  if(own)return Object.assign({},base,own);
+  if(base.box||base.stroke||kind==='dark')return base;
+  if(kind==='light'&&LIGHT.includes(base.color))return Object.assign({},base,{color:line==='title'?'deep':'ink',shadow:false});
+  if(kind==='busy')return Object.assign({},base,{box:'ink',color:LIGHT.includes(base.color)?base.color:'cream',shadow:false});
+  return base;
+}
 function lineEl(spec,s){
   const el=document.createElement('span'),px=spec.px;
   el.style.fontFamily=`"${spec.font}"`;el.style.fontWeight=spec.w;el.style.fontStyle=spec.i?'italic':'normal';el.style.fontSize=px+'px';
@@ -120,28 +130,27 @@ function lineEl(spec,s){
   el._cr=Math.min(...behind.map(b=>ratio(fg,b)));el._font=spec.font;
   return el;
 }
-function tile(r,sceneKey,titleOnly){
-  const s=SCENES[sceneKey],o=r[s.kind]||{};
-  const t=document.createElement('div');t.className='tile '+s.cls;
+let looks,more,bench,place,fb,KEY;
+function tile(r,kind,titleOnly){
+  const s=(SCENES[CAT]||SCENES.food)[kind];
+  const t=document.createElement('div');t.className='tile';t.style.background=s.css;
   t.setAttribute('role','img');
   const layer=document.createElement('div');layer.className='layer';
   layer.insertAdjacentHTML('beforeend','<svg class="safe" viewBox="0 0 1080 1920" aria-hidden="true"><path d="M65 269H1015V1152H853V1249H65Z" fill="none" stroke="#00c878" stroke-width="5" stroke-dasharray="18 12"/></svg>');
   const box=document.createElement('div');box.className='txt'+(r.align==='left'?' left':'');
   box.style.top=TOPS[r.place||place]+'px';
   if(r.rotate)box.style.transform=`rotate(${r.rotate}deg)`;
-  const T=merge(r.title,o.title),S=merge(r.sub,o.sub);
+  const T=adapt(r,'title',kind),S=adapt(r,'sub',kind);
   const a=lineEl(T,s);a.textContent=r.words[0];box.appendChild(a);
   let cr=a._cr;
   if(!titleOnly){const b=lineEl(S,s);b.textContent=r.words[1];b.style.marginTop=(T.box||S.box)?'18px':'6px';box.appendChild(b);cr=Math.min(cr,b._cr)}
   layer.appendChild(box);t.appendChild(layer);
-  const c=document.createElement('span');c.className='cr'+(cr<3?' bad':'');c.textContent=cr.toFixed(1)+':1';c._cr=cr;t.appendChild(c);
-  t.setAttribute('aria-label',`${r.name} on ${sceneKey} footage${titleOnly?', title only':''}, weakest contrast ${cr.toFixed(1)} to 1`);
+  const c=document.createElement('span');c.className='cr'+(cr<3?' bad':'');c.textContent=cr.toFixed(1)+':1';t.appendChild(c);
+  t.setAttribute('aria-label',`${r.name} on ${kind} footage${titleOnly?', title only':''}, weakest contrast ${cr.toFixed(1)} to 1`);
   return t;
 }
-const KEY='tsl-review-'+CAT;
-let fb={};try{fb=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(fb))}catch(e){};count()};
-function count(){const all=[...looks,...more],n=all.filter(r=>(fb[r.id]||{}).v==='ok').length;document.getElementById('count').textContent=`${n} of ${all.length} approved`}
+function count(){const all=[...looks,...more],n=all.filter(r=>(fb[r.id]||{}).v==='ok').length;$('count').textContent=`${n} of ${all.length} approved`}
 function controls(r,opts){
   const d=document.createElement('div');d.className='fb';
   const st=fb[r.id]=fb[r.id]||{};
@@ -152,7 +161,7 @@ function controls(r,opts){
   ta.oninput=()=>{st.note=ta.value;save()};
   d.appendChild(btns);d.appendChild(ta);return d;
 }
-const meta=r=>{const m=document.createElement('div');m.className='meta';m.dataset.id=r.id;
+const meta=r=>{const m=document.createElement('div');m.className='meta';
   m.innerHTML=`<b></b><span class="d"></span><span class="f"></span>${r.isNew?'<span class="tag new">New</span>':''}${r.note?'<span class="note"></span>':''}`;
   m.querySelector('b').textContent=r.name;m.querySelector('.d').textContent=`${r.direction} · app-style name: ${r.alias}`;
   m.querySelector('.f').textContent=r.title.font===r.sub.font?r.title.font:`${r.title.font} + ${r.sub.font}`;
@@ -162,28 +171,34 @@ const addRows=(list,el,start)=>list.forEach((r,i)=>{const row=document.createEle
   const m=meta(r);m.querySelector('b').textContent=`${start+i+1}. ${r.name}`;row.appendChild(m);
   row.appendChild(tile(r,'light'));row.appendChild(tile(r,'dark'));row.appendChild(tile(r,'busy'));row.appendChild(tile(r,'dark',true));
   row.appendChild(controls(r,[['ok','Approve','ok'],['chg','Change','chg']]));el.appendChild(row)});
-addRows(looks,document.getElementById('rows'),0);addRows(more,document.getElementById('more'),looks.length);
-const bw=document.getElementById('bench');if(!bench.length)document.getElementById('benchWrap').hidden=true;
-bench.forEach(r=>{const c=document.createElement('div');c.className='bcard';c.appendChild(tile(r,'dark'));
-  const right=document.createElement('div');right.appendChild(meta(r));right.appendChild(controls(r,[['swap','Swap in','ok']]));c.appendChild(right);bw.appendChild(c)});
-count();
-document.getElementById('phoneBtn').onclick=e=>{const on=document.body.classList.toggle('phone');e.target.setAttribute('aria-pressed',on);setTimeout(check,50)};
-document.getElementById('safeBtn').onclick=e=>{const on=document.body.classList.toggle('show-safe');e.target.setAttribute('aria-pressed',on)};
-document.getElementById('copy').onclick=async()=>{
+function build(c){
+  CAT=c;$('catPick').value=c;delete document.body.dataset.ready;
+  looks=listOf(LOOKS,c);more=listOf(window.MORE,c);bench=listOf(window.BENCH,c);place=(window.PLACE||{})[c]||'middle';
+  KEY='tsl-review-'+c;fb={};try{fb=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  $('h').textContent=`${NAMES[c]||c}: look review`;document.title=`${NAMES[c]||c} look review`;
+  ['rows','more','bench'].forEach(id=>$(id).innerHTML='');$('out').style.display='none';$('copied').textContent='';
+  addRows(looks,$('rows'),0);addRows(more,$('more'),looks.length);$('moreWrap').hidden=!more.length;
+  $('benchWrap').hidden=!bench.length;
+  bench.forEach(r=>{const d=document.createElement('div');d.className='bcard';d.appendChild(tile(r,'dark'));
+    const right=document.createElement('div');right.appendChild(meta(r));right.appendChild(controls(r,[['swap','Swap in','ok']]));d.appendChild(right);$('bench').appendChild(d)});
+  count();
+  fontsReady.then(()=>setTimeout(()=>{fit();check();document.body.dataset.ready=1},200));
+}
+$('phoneBtn').onclick=e=>{const on=document.body.classList.toggle('phone');e.target.setAttribute('aria-pressed',on);setTimeout(check,50)};
+$('safeBtn').onclick=e=>{const on=document.body.classList.toggle('show-safe');e.target.setAttribute('aria-pressed',on)};
+$('copy').onclick=async()=>{
   const L=[`${NAMES[CAT]||CAT} look review`];
   [...looks,...more].forEach((r,i)=>{const s=fb[r.id]||{};L.push(`${i+1}. ${r.name}: ${s.v==='ok'?'Approve':s.v==='chg'?'Change':'No call'}${s.note?' - '+s.note:''}`)});
   const sw=bench.filter(r=>(fb[r.id]||{}).v==='swap'||(fb[r.id]||{}).note);
   if(sw.length){L.push('Bench:');sw.forEach(r=>{const s=fb[r.id];L.push(`- ${r.name}: ${s.v==='swap'?'Swap in':'Note'}${s.note?' - '+s.note:''}`)})}
-  const txt=L.join('\n'),out=document.getElementById('out');out.value=txt;out.style.display='block';
-  try{await navigator.clipboard.writeText(txt);document.getElementById('copied').textContent='Copied. Paste it into the chat.'}
-  catch(e){out.select();document.getElementById('copied').textContent='Select the text below and copy it.'}
+  const txt=L.join('\n'),out=$('out');out.value=txt;out.style.display='block';
+  try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied. Paste it into the chat.'}
+  catch(e){out.select();$('copied').textContent='Select the text below and copy it.'}
 };
 /* shrink any line wider than the safe width (930 px) */
-const need=[];[...looks,...more,...bench].forEach(r=>[r.title,r.sub].forEach(f=>need.push(`${f.i?'italic ':''}${f.w} 100px "${f.font}"`)));
-ln.onload=()=>Promise.all([...new Set(need)].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready).then(()=>setTimeout(()=>{document.querySelectorAll('.txt span').forEach(sp=>{const w=sp.offsetWidth;if(w>930)sp.style.fontSize=parseFloat(sp.style.fontSize)*930/w+'px'});check();document.body.dataset.ready=1},300));
+function fit(){document.querySelectorAll('.txt span').forEach(sp=>{const w=sp.offsetWidth;if(w>930)sp.style.fontSize=parseFloat(sp.style.fontSize)*930/w+'px'})}
 /* rules: capitals at least 38.4 px tall; text inside x 65-1015, y 269-1249, not in the buttons notch x>853, y>1152 */
-let fails=0;
-function check(){fails=0;document.querySelectorAll('.tile').forEach(t=>{
+function check(){let fails=0;document.querySelectorAll('.tile').forEach(t=>{
   const L=t.querySelector('.layer').getBoundingClientRect(),k=L.width/1080,bad=[];
   t.querySelectorAll('.txt span').forEach(sp=>{
     if(parseFloat(sp.style.fontSize)*(CAPS[sp._font]||.7)<MIN_CAP_PX)bad.push('small letters');
@@ -191,7 +206,8 @@ function check(){fails=0;document.querySelectorAll('.tile').forEach(t=>{
     if(x0<64||x1>1016||y0<268||y1>1250||(x1>854&&y1>1153))bad.push('outside safe zone')});
   const c=t.querySelector('.cr');
   if(bad.length){fails++;c.classList.add('bad');c.textContent=[...new Set(bad)].join(', ')}});
-  document.getElementById('rules').textContent=fails?`${fails} preview${fails>1?'s':''} break a rule (marked in red).`:'Every preview passes: capitals at least 38.4 px tall and all text inside the safe zone (x 65–1015, y 269–1249, clear of the buttons corner).'}
+  $('rules').textContent=fails?`${fails} preview${fails>1?'s':''} break a rule (marked in red).`:'Every preview passes: capitals at least 38.4 px tall and all text inside the safe zone (x 65–1015, y 269–1249, clear of the buttons corner).'}
+build(CAT);
 </script>
 </body>
 </html>

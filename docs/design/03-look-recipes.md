@@ -97,6 +97,14 @@ Changes from the research:
 - Food text sits near the **top** by default, so it doesn't cover the dish.
 - Street food title is now **ink** on the bold box. White on orange was 2.6:1.
 
+## Batch 2: Beauty, Pets, Fitness, Home (draft)
+
+Each has 6 looks shown first and 2 or 3 more. Fonts come from each category's approved list, and the looks avoid repeating Food's (for example, Beauty's handwritten look is a tilted sticky note, not Food's shadowed note). Files: `looks/beauty.js`, `looks/pets.js`, `looks/fitness.js`, `looks/home.js`.
+
+Default placement follows where the subject usually is: Beauty near the bottom (the face is high), Pets and Fitness near the top (the pet or body is low), Home in the middle.
+
+**Automatic light and busy versions.** A look can give its own light and busy versions. If it doesn't, a line with no box or outline turns dark with no shadow on light footage, and sits on an ink box on busy footage. The review board and the lab both follow this rule.
+
 ## Next
 
 1. Build each approved look as a DaVinci title, then test it in Resolve.
