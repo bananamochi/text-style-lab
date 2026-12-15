@@ -1,5 +1,7 @@
 # DaVinci test: one look as a preset
 
+**Version 4.** Same idea as Resolve's own Lift title: the Text color, Box color and Box corners controls are the title's real settings, shown on the Text page. There are no custom controls in between any more.
+
 **Version 3.** All the title's controls are now on the Inspector's main Text page, where the Edit page shows them. Version 2 put the new color and corner controls on a page the Edit page doesn't show.
 
 **Version 2.** The text is bigger (Size 0.11, made for 1080 x 1920), the lines have more space between them, and the title now has its own **Text color**, **Box color** and **Box corners** controls.
