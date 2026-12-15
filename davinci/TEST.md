@@ -8,7 +8,7 @@ What we learned for the full text pack:
 - Controls only show on the Edit page when they come from a node's own visible inputs. Helper nodes (a Background node for each color, a Custom node for numbers) are the dependable way to do this.
 - A title doesn't shrink to fit. The lab has to give each creator a Size that keeps their exact lines inside the safe zone.
 
-`safe-zone-guide-1080x1920.png` is a see-through guide: no text in the top 14%, the bottom 36% or the outer 6% on each side, and not in the bottom-right corner where the app's buttons sit. The "H" under the box is the smallest capital letter allowed (38 px tall). Put it on the top video track while placing text, then turn that track off before you export.
+`safe-zone-guide-1080x1920.png` is a see-through guide: no text in the top 14%, the bottom 35% or the outer 6% on each side, and not in the bottom-right corner where the app's buttons sit. The "H" under the box is the smallest capital letter allowed (38 px tall). Put it on the top video track while placing text, then turn that track off before you export.
 
 To update from an earlier version: replace the old file in the Titles folder with this one, then restart Resolve. Delete any copy of the title that is already on your timeline and drag in a new one, because clips already on the timeline keep the old settings.
 
