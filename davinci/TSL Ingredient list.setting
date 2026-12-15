@@ -1,0 +1,118 @@
+{
+	Tools = ordered() {
+		TSL_IngredientList = MacroOperator {
+			CtrlWZoom = false,
+			Inputs = ordered() {
+				Text = InstanceInput {
+					SourceOp = "Template",
+					Source = "StyledText",
+				},
+				Font = InstanceInput {
+					SourceOp = "Template",
+					Source = "Font",
+					ControlGroup = 1,
+				},
+				Style = InstanceInput {
+					SourceOp = "Template",
+					Source = "Style",
+					ControlGroup = 1,
+				},
+				Size = InstanceInput {
+					SourceOp = "Template",
+					Source = "Size",
+					Default = 0.07,
+				},
+				Position = InstanceInput {
+					SourceOp = "Template",
+					Source = "Center",
+				},
+				TextRed = InstanceInput {
+					SourceOp = "Template",
+					Source = "Red1",
+					Name = "Text color",
+					ControlGroup = 2,
+					Default = 0.1137,
+				},
+				TextGreen = InstanceInput {
+					SourceOp = "Template",
+					Source = "Green1",
+					ControlGroup = 2,
+					Default = 0.098,
+				},
+				TextBlue = InstanceInput {
+					SourceOp = "Template",
+					Source = "Blue1",
+					ControlGroup = 2,
+					Default = 0.0824,
+				},
+				BoxRed = InstanceInput {
+					SourceOp = "Template",
+					Source = "Red4",
+					Name = "Box color",
+					ControlGroup = 3,
+					Default = 1,
+				},
+				BoxGreen = InstanceInput {
+					SourceOp = "Template",
+					Source = "Green4",
+					ControlGroup = 3,
+					Default = 1,
+				},
+				BoxBlue = InstanceInput {
+					SourceOp = "Template",
+					Source = "Blue4",
+					ControlGroup = 3,
+					Default = 1,
+				},
+				BoxRound = InstanceInput {
+					SourceOp = "Template",
+					Source = "Round4",
+					Name = "Box corners",
+					Default = 0.3,
+				},
+			},
+			Outputs = {
+				MainOutput1 = InstanceOutput {
+					SourceOp = "Template",
+					Source = "Output",
+				},
+			},
+			ViewInfo = GroupInfo { Pos = { 0, 0 } },
+			Tools = ordered() {
+				Template = TextPlus {
+					CtrlWZoom = false,
+					Inputs = {
+						GlobalOut = Input { Value = 149, },
+						Width = Input { Value = 1080, },
+						Height = Input { Value = 1920, },
+						UseFrameFormatSettings = Input { Value = 1, },
+						Center = Input { Value = { 0.5, 0.6 }, },
+						SelectElement = Input { Value = 1, },
+						Select = Input { Value = 1, },
+						StyledText = Input { Value = "you'll need:\nyogurt, berries, honey", },
+						Font = Input { Value = "Inter", },
+						Style = Input { Value = "SemiBold", },
+						Size = Input { Value = 0.07, },
+						VerticalJustificationNew = Input { Value = 3, },
+						HorizontalJustificationNew = Input { Value = 3, },
+						LineSpacing = Input { Value = 1.25, },
+						Red1 = Input { Value = 0.1137, },
+						Green1 = Input { Value = 0.098, },
+						Blue1 = Input { Value = 0.0824, },
+						Enabled4 = Input { Value = 1, },
+						Level4 = Input { Value = 1, },
+						Red4 = Input { Value = 1, },
+						Green4 = Input { Value = 1, },
+						Blue4 = Input { Value = 1, },
+						Opacity4 = Input { Value = 1, },
+						ExtendHorizontal4 = Input { Value = 0.18, },
+						ExtendVertical4 = Input { Value = 0.04, },
+						Round4 = Input { Value = 0.3, },
+					},
+					ViewInfo = OperatorInfo { Pos = { 0, 0 } },
+				},
+			},
+		},
+	},
+	ActiveTool = "TSL_IngredientList"
+}

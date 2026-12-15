@@ -1,0 +1,37 @@
+# DaVinci test: one look as a preset
+
+Goal: find out whether a look from the lab can go into **free DaVinci Resolve** already styled, so nobody has to type settings in by hand.
+
+File: `TSL Ingredient list.setting`. It is the "Ingredient list" look: dark Inter SemiBold text on a white rounded box behind **each line**. That's the hardest style, so if it works, the others will too.
+
+Before you start, install the free font **Inter** from Google Fonts, then restart Resolve. Use a vertical 1080 x 1920 timeline.
+
+## Test A: install it as a title (the "text pack" way)
+
+1. Copy the file into the titles folder:
+   - Mac: `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles/`
+   - Windows: `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\Edit\Titles\`
+2. Restart Resolve.
+3. On the Edit page, open Effects, then Titles. Look for **TSL Ingredient list**.
+4. Drag it onto the track above your clip.
+5. In the Inspector, change the text.
+
+## Test B: paste it (the "one exact look per video" way)
+
+1. Open the file in a text editor (TextEdit, Notepad), select all and copy.
+2. In Resolve, add a Fusion Composition to the timeline (Effects, Effects, Fusion Composition) and open it on the Fusion page.
+3. Click in the empty node area and paste. A node called TSL_IngredientList appears.
+4. Connect its output to MediaOut1.
+
+## What to tell me
+
+For each test:
+
+- Did it show up or paste at all?
+- Is the font Inter SemiBold, and is the text dark?
+- Is there a **white rounded box behind each line separately**, not one big box?
+- Is the size about right? It should be roughly as wide as the phone's width minus a margin.
+- In the Inspector, can you see **Text color**, **Box color** and **Box corners**?
+- A screenshot helps a lot.
+
+If something is off, say what you see. The box padding and size are guesses until we see them in Resolve.
