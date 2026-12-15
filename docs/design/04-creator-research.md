@@ -5,7 +5,7 @@ A quick scan of published guidance on on-screen text for short vertical videos, 
 ## What most guides agree on
 
 1. **Give each font a job.** A bold sans for fast hooks, an elegant serif for title cards and quotes, a clean sans for lists and numbers. Use one or two fonts per video and reuse them.
-2. **Big, short and held.** Hooks are large (one guide says 64 px or more on a 1080 x 1920 frame, with supporting text around 32 to 48 px), a few words long, and on screen for at least 2 to 3 seconds without animating in.
+2. **Big, short and held.** Hooks are large (one guide says 64 px or more on a 1080 x 1920 frame, with supporting text around 32 to 48 px; that's below our letter-size rule, so our subtext is bigger), a few words long, and on screen for at least 2 to 3 seconds without animating in.
 3. **Separation beats color alone.** White text needs a shadow, an outline or a box. When the background keeps changing, a box is the most reliable choice.
 4. **Thin is out for video text.** Thin serifs and light weights are flagged as hard to read on a phone.
 5. **Hooks sit in the upper-middle third.** Not dead center and not near the bottom, where app buttons and captions sit. Safe-zone sizes differ between sources and apps, and there's no official spec, so test on a phone.

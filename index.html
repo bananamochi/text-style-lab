@@ -152,7 +152,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
         <div class="sample" id="sample"></div>
         <video id="vid" playsinline loop preload="metadata" class="hidden"></video>
         <div class="layer" id="layer">
-          <svg id="sz" viewBox="0 0 1080 1920" aria-hidden="true"><path fill="#e23b4d" fill-opacity=".28" fill-rule="evenodd" d="M0 0H1080V1920H0Z M65 269H1015V1152H853V1248H65Z"/><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-dasharray="18 12" d="M65 269H1015V1152H853V1248H65Z"/></svg>
+          <svg id="sz" viewBox="0 0 1080 1920" aria-hidden="true"><path fill="#e23b4d" fill-opacity=".28" fill-rule="evenodd" d="M0 0H1080V1920H0Z M65 269H1015V1229H65Z"/><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-dasharray="18 12" d="M65 269H1015V1229H65Z"/></svg>
           <div id="txt" role="img" aria-label="Text preview"></div>
         </div>
         <span class="tag" id="tag">Sample background</span>
@@ -291,9 +291,11 @@ const TUNING={
   /* A spot counts as dark when its brightest 10% is below darkSpot (0-1), bright when its darkest 10% is above brightSpot. */
   darkSpot:.35,
   brightSpot:.6,
-  /* Title size at 100%, in px on a 1080 x 1920 frame. Site rule: title 70-90, subtext 50-60, never under 48. */
+  /* Title size at 100%, in px on a 1080 x 1920 frame. */
   titlePx:{normal:84,script:96,condensed:112},
   subtextPx:54,
+  /* Letter-size rule: capital letters at least 2% of the frame height (38.4 px). Fonts with short capitals get a bigger subtext automatically. */
+  minCapPx:38.4,
   /* Space between boxed lines, as a share of the title size. */
   boxLineGap:.2
 };
@@ -304,6 +306,9 @@ const CATS=[{"id":"books","emoji":"🎵","name":"Books, Music & Entertainment","
 const MOOD={books:['#3b2a4a','#1d1626'],home:['#c9b8a3','#8c7a66'],gardening:['#5d7a4c','#2f4527'],diy:['#a5774f','#5c3d24'],pets:['#d8a868','#8a5a2b'],outdoor:['#7fb0d6','#e9b98a'],tech:['#1f2a3a','#0d1117'],education:['#e8e1cf','#a89c7e'],work:['#5a6472','#2b3038'],money:['#3f6b55','#1f3a2c'],relationships:['#e7a6a1','#8c4f5c'],fitness:['#2b2b2b','#111111'],beauty:['#c98b9b','#6e3b4a'],daily:['#f0d9a8','#b08a52'],food:['#e2a46b','#8a4b2a']};
 /* Fonts already on a computer [Mac, Windows]. */
 const SYS={'Montserrat':['Avenir Next','Segoe UI'],'Poppins':['Futura','Segoe UI'],'Bebas Neue':['DIN Condensed','Bahnschrift Condensed'],'Anton':['Impact','Impact'],'Inter':['Helvetica Neue','Segoe UI'],'Playfair Display':['Didot','Georgia'],'EB Garamond':['Hoefler Text','Cambria'],'DM Serif Display':['Didot','Georgia'],'Special Elite':['American Typewriter','Courier New'],'DM Mono':['Menlo','Consolas'],'Caveat':['Noteworthy','Segoe Print'],'Archivo Black':['Arial Black','Arial Black'],'Great Vibes':['Snell Roundhand','Segoe Script'],'Permanent Marker':['Marker Felt','Segoe Print'],'Fredoka':['Arial Rounded MT Bold','Segoe UI'],'Luckiest Guy':['Arial Rounded MT Bold','Segoe UI Black']};
+/* Cap height of each font as a share of its font size (same data as looks/caps.js). */
+const CAPS={"Playfair Display":0.719,"Caveat":0.719,"Inter":0.734,"Montserrat":0.703,"Anton":0.859,"Poppins":0.703,"Fredoka":0.703,"Yellowtail":0.734,"Bigshot One":0.625,"Abril Fatface":0.703,"Chela One":0.719,"Special Elite":0.703,"Bebas Neue":0.703,"EB Garamond":0.656,"Creepster":0.75,"Akronim":0.734,"DM Mono":0.703,"DM Serif Display":0.672,"Aboreto":0.703,"Poiret One":0.75,"Albert Sans":0.703,"Amiri":0.656,"Petit Formal Script":0.797,"Dr Sugiyama":0.891,"Permanent Marker":0.75,"Archivo Black":0.703,"Bowlby One":0.75,"Barrio":0.719,"Courier Prime":0.594,"Luckiest Guy":0.703,"Bangers":0.75,"Cherry Bomb One":0.703,"Great Vibes":0.813,"Alumni Sans":0.594,"Chivo":0.688,"Asset":0.641,"Bungee":0.734,"Oswald":0.813,"Barlow Condensed":0.703,"Engagement":0.734,"Aguafina Script":0.781};
+const capOf=f=>CAPS[f[0]]||.7,minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 /* BIG = tall condensed fonts (start bigger). SCRIPTS = script/handwriting (1-3 words, never outlined in suggestions). */
 const BIG=['Bebas Neue','Anton','Alumni Sans','Barlow Condensed','Oswald'],SCRIPTS=['Great Vibes','Caveat','Permanent Marker','Yellowtail','Petit Formal Script','Aguafina Script','Dr Sugiyama','Engagement'];
 /* Font tabs: which group each font sits in. */
@@ -345,8 +350,8 @@ const rgba=(h,o)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* base sizes at 1080 wide, inside the page's guide: title 70-90 (tall condensed fonts bigger), subtext 50-60 */
-const tPx=f=>BIG.includes(f[0])?TUNING.titlePx.condensed:SCRIPTS.includes(f[0])?TUNING.titlePx.script:TUNING.titlePx.normal;
-const sPx=()=>TUNING.subtextPx;
+const tPx=f=>Math.max(minPx(f),BIG.includes(f[0])?TUNING.titlePx.condensed:SCRIPTS.includes(f[0])?TUNING.titlePx.script:TUNING.titlePx.normal);
+const sPx=()=>Math.max(TUNING.subtextPx,minPx(sF()));
 
 function line(f,px,sty,col,isTitle){
   const L={f,s:px,color:col,stroke:null,sh:null,bg:null,mk:null,caps:isTitle?st.caps:false,track:isTitle&&st.spaced?(f[0]==='Bebas Neue'?.03:.15):0};
@@ -410,13 +415,12 @@ function render(fT,fS){
   t.querySelectorAll('span[data-i]').forEach(sp=>{const r=R[+sp.dataset.i];apply(sp,css(r.r==='h'?A:B));sp.textContent=r.t});
   t.style.gap='0px';const gp=Math.round(A.s*((A.bg||A.mk)?TUNING.boxLineGap:.02));t.querySelectorAll('.ln').forEach((l,k)=>l.style.marginTop=k?gp+'px':'0px');
 }
-/* safe area in 1080 x 1920: x 65-1015, y 269-1248, minus the buttons notch x>853, y>1152 */
+/* safe area in 1080 x 1920: x 65-1015, y 269-1229 (no text in the top 14%, bottom 36% or outer 6% each side) */
 function lock(){
   const t=$('txt'),s=$('layer').getBoundingClientRect().width/1080,r=t.getBoundingClientRect();
   if(!s)return;
   const w=r.width/s,h=r.height/s;
-  let x=Math.min(Math.max(st.x,65+w/2),1015-w/2),y=Math.min(Math.max(st.y,269+h/2),1248-h/2);
-  if(x+w/2>853&&y+h/2>1152)y=1152-h/2;
+  let x=Math.min(Math.max(st.x,65+w/2),1015-w/2),y=Math.min(Math.max(st.y,269+h/2),1229-h/2);
   st.x=x;st.y=y;t.style.left=x+'px';t.style.top=y+'px';
 }
 function draw(){
@@ -449,7 +453,8 @@ function box(el){const Lr=$('layer').getBoundingClientRect(),r=el.getBoundingCli
 function warn(){
   const w=[],hw=R.filter(r=>r.r==='h').map(r=>r.t).join(' ').trim().split(/\s+/).filter(Boolean).length;
   if(A.s<70)w.push(`Your ${st.mode==='one'?'text':'title'} is long, so it was shrunk to fit the safe zone and is now under 70 px. Shorten it or break it into 2 lines.`);
-  if(R.some(r=>r.r==='s')&&B.s<48)w.push('The subtext is under 48 px. Below this, people squint or scroll. Shorten it.');
+  if(A.s*capOf(tF())<TUNING.minCapPx)w.push(`The ${st.mode==='one'?'text':'title'} letters are too small: capitals must be at least 2% of the video's height (about 38 px tall). Shorten it, break it into 2 lines, or make it bigger.`);
+  if(R.some(r=>r.r==='s')&&B.s*capOf(sF())<TUNING.minCapPx)w.push("The subtext letters are too small: capitals must be at least 2% of the video's height (about 38 px tall). Shorten it or make it bigger.");
   if(R.length>2)w.push('Keep it to 2 lines max. Long, busy blocks of text get skipped.');
   if(SCRIPTS.includes(tF()[0])&&hw>3)w.push('Scripts and handwriting are for 1 to 3 words. Shorten the text or pick a plainer font.');
   if(st.caps&&hw>5)w.push('Caps work for a short label. For a full sentence, sentence case is easier to read.');

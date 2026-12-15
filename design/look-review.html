@@ -25,13 +25,14 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #3d6bff;outline-of
 .meta .note{color:#8a4b00;margin-top:5px}
 .tile{flex-shrink:0;position:relative;width:180px;height:320px;border-radius:10px;overflow:hidden;border:1.5px solid #141414}
 .layer{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(.16667);transform-origin:0 0}
-.safe{position:absolute;left:65px;top:269px;width:950px;height:979px;border:4px dashed rgba(255,255,255,.0)}
+.safe{position:absolute;left:65px;top:269px;width:950px;height:960px;border:4px dashed rgba(255,255,255,.0)}
 .show-safe .safe{border-color:rgba(0,200,120,.85)}
 .txt{position:absolute;left:75px;right:75px;display:flex;flex-direction:column;align-items:center;text-align:center;transform-origin:50% 50%}
 .txt.left{align-items:flex-start;text-align:left}
 .txt span{display:inline-block;white-space:nowrap;line-height:1.15;-webkit-box-decoration-break:clone;box-decoration-break:clone;paint-order:stroke fill}
 .cr{position:absolute;right:5px;bottom:5px;font:600 11px/1 "Inter",sans-serif;background:rgba(20,20,20,.78);color:#fff;border-radius:6px;padding:4px 6px}
 .cr.bad{background:#bb3643}
+.rulebar{margin:-8px 0 18px;color:#5c5a52;font-size:13px}
 .fb{display:flex;flex-direction:column;gap:8px}
 .fb .btns{display:flex;gap:6px}
 .fb button[aria-pressed=true].ok{background:#1f7a4d;border-color:#1f7a4d;color:#fff}
@@ -42,6 +43,10 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 .bcard{display:flex;gap:14px;align-items:flex-start}.bcard>div:last-child{flex:1;min-width:0}
 .bcard .meta b{font-size:14px}
 #out{width:100%;min-height:160px;margin-top:10px;display:none}
+.phone .row,.phone .colh{grid-template-columns:200px repeat(4,390px) minmax(220px,1fr)}
+.phone .tile{width:390px;height:693px}.phone .layer{transform:scale(.3611)}
+.phone .wrap{max-width:none}
+.small{display:block;color:#bb3643!important;font-weight:600;margin-top:5px}
 .foot{margin-top:28px;color:#5c5a52;font-size:13px;max-width:90ch}
 /* stand-in footage */
 .bg-light{background:radial-gradient(60% 18% at 50% 88%,#fff 0 60%,#e9dfcf 61% 64%,transparent 65%),linear-gradient(180deg,#f2ebde,#e6dccb)}
@@ -57,13 +62,15 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 <body>
 <div class="wrap">
   <h1 id="h"></h1>
-  <p class="lead">The 6 looks creators see first for this category, then the ones behind <b>Show more looks</b>. Each is shown on stand-in footage (a light wall, a dark kitchen, a busy table) and as title only. On light and busy footage a look switches to its readable alternative. The tag in each corner is the weakest contrast; red means under 3:1. Mark each look <b>Approve</b> or <b>Change</b> and add a note, then copy your feedback.</p>
+  <p class="lead">The 6 looks creators see first for this category, then the ones behind <b>Show more looks</b>. Each is shown on stand-in footage (a light wall, a dark kitchen, a busy table) and as title only. On light and busy footage a look switches to its readable alternative. The tag in each corner is the weakest contrast; red means under 3:1. Use <b>Phone size</b> to see the previews at the size they appear on a phone. Mark each look <b>Approve</b> or <b>Change</b> and add a note, then copy your feedback.</p>
   <div class="bar">
     <span class="count" id="count"></span>
     <button id="safeBtn" aria-pressed="false">Show safe zone</button>
+    <button id="phoneBtn" aria-pressed="false">Phone size</button>
     <button id="copy">Copy my feedback</button>
     <span id="copied" role="status" style="color:#1f7a4d;font-weight:600"></span>
   </div>
+  <p class="rulebar" id="rules"></p>
   <textarea id="out" aria-label="Your feedback, ready to copy"></textarea>
   <div class="colh"><div></div><div>Light footage</div><div>Dark footage</div><div>Busy footage</div><div>Title only</div><div>Your call</div></div>
   <div id="rows"></div>
@@ -77,6 +84,7 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
   </div>
   <p class="foot">Stand-in backgrounds, not real video. Colors such as the box or tint color come from each background's sample palette, the way the lab pulls them from a creator's video.</p>
 </div>
+<script src="../looks/caps.js"></script>
 <script src="../looks/food.js"></script>
 <script>
 const CAT=(new URLSearchParams(location.search).get('cat'))||Object.keys(window.LOOKS)[0];
@@ -106,10 +114,10 @@ function lineEl(spec,s){
   el.style.color=col(spec.color,s);el.style.letterSpacing=(spec.track||0)+'em';
   el.style.textTransform=spec.caps?'uppercase':spec.lower?'lowercase':'none';
   if(spec.box){el.style.background=col(spec.box,s);el.style.padding=`${Math.round(px*.06)}px ${Math.round(px*.3)}px`;el.style.borderRadius=Math.round(px*.16)+'px'}
-  if(spec.stroke){el.style.webkitTextStroke=`${Math.round(px*.08)*2}px ${col(spec.stroke,s)}`}
+  if(spec.stroke){el.style.webkitTextStroke=`${Math.round(px*(spec.strokeW||.08))*2}px ${col(spec.stroke,s)}`}
   if(spec.shadow){el.style.textShadow=`0 ${Math.round(px*.06)}px ${Math.round(px*.22)}px rgba(0,0,0,.6)`}
   const fg=col(spec.color,s),behind=spec.box?[col(spec.box,s)]:spec.stroke?[col(spec.stroke,s)]:s.bg;
-  el._cr=Math.min(...behind.map(b=>ratio(fg,b)));
+  el._cr=Math.min(...behind.map(b=>ratio(fg,b)));el._font=spec.font;
   return el;
 }
 function tile(r,sceneKey,titleOnly){
@@ -126,7 +134,7 @@ function tile(r,sceneKey,titleOnly){
   let cr=a._cr;
   if(!titleOnly){const b=lineEl(S,s);b.textContent=r.words[1];b.style.marginTop=(T.box||S.box)?'18px':'6px';box.appendChild(b);cr=Math.min(cr,b._cr)}
   layer.appendChild(box);t.appendChild(layer);
-  const c=document.createElement('span');c.className='cr'+(cr<3?' bad':'');c.textContent=cr.toFixed(1)+':1';t.appendChild(c);
+  const c=document.createElement('span');c.className='cr'+(cr<3?' bad':'');c.textContent=cr.toFixed(1)+':1';c._cr=cr;t.appendChild(c);
   t.setAttribute('aria-label',`${r.name} on ${sceneKey} footage${titleOnly?', title only':''}, weakest contrast ${cr.toFixed(1)} to 1`);
   return t;
 }
@@ -144,11 +152,12 @@ function controls(r,opts){
   ta.oninput=()=>{st.note=ta.value;save()};
   d.appendChild(btns);d.appendChild(ta);return d;
 }
-const meta=r=>{const m=document.createElement('div');m.className='meta';
+const meta=r=>{const m=document.createElement('div');m.className='meta';m.dataset.id=r.id;
   m.innerHTML=`<b></b><span class="d"></span><span class="f"></span>${r.isNew?'<span class="tag new">New</span>':''}${r.note?'<span class="note"></span>':''}`;
   m.querySelector('b').textContent=r.name;m.querySelector('.d').textContent=`${r.direction} · app-style name: ${r.alias}`;
   m.querySelector('.f').textContent=r.title.font===r.sub.font?r.title.font:`${r.title.font} + ${r.sub.font}`;
-  if(r.note)m.querySelector('.note').textContent=r.note;return m};
+  if(r.note)m.querySelector('.note').textContent=r.note;
+  const cap=f=>Math.round(f.px*(CAPS[f.font]||.7));const f=document.createElement('span');f.textContent=`Capitals: title ${cap(r.title)} px, subtext ${cap(r.sub)} px tall (min 38.4)`;m.appendChild(f);return m};
 const addRows=(list,el,start)=>list.forEach((r,i)=>{const row=document.createElement('div');row.className='row';
   const m=meta(r);m.querySelector('b').textContent=`${start+i+1}. ${r.name}`;row.appendChild(m);
   row.appendChild(tile(r,'light'));row.appendChild(tile(r,'dark'));row.appendChild(tile(r,'busy'));row.appendChild(tile(r,'dark',true));
@@ -158,6 +167,7 @@ const bw=document.getElementById('bench');if(!bench.length)document.getElementBy
 bench.forEach(r=>{const c=document.createElement('div');c.className='bcard';c.appendChild(tile(r,'dark'));
   const right=document.createElement('div');right.appendChild(meta(r));right.appendChild(controls(r,[['swap','Swap in','ok']]));c.appendChild(right);bw.appendChild(c)});
 count();
+document.getElementById('phoneBtn').onclick=e=>{const on=document.body.classList.toggle('phone');e.target.setAttribute('aria-pressed',on);setTimeout(check,50)};
 document.getElementById('safeBtn').onclick=e=>{const on=document.body.classList.toggle('show-safe');e.target.setAttribute('aria-pressed',on)};
 document.getElementById('copy').onclick=async()=>{
   const L=[`${NAMES[CAT]||CAT} look review`];
@@ -169,7 +179,19 @@ document.getElementById('copy').onclick=async()=>{
   catch(e){out.select();document.getElementById('copied').textContent='Select the text below and copy it.'}
 };
 /* shrink any line wider than the safe width (930 px) */
-document.fonts.ready.then(()=>setTimeout(()=>{document.querySelectorAll('.txt span').forEach(sp=>{const w=sp.offsetWidth;if(w>930)sp.style.fontSize=parseFloat(sp.style.fontSize)*930/w+'px'});document.body.dataset.ready=1},300));
+const need=[];[...looks,...more,...bench].forEach(r=>[r.title,r.sub].forEach(f=>need.push(`${f.i?'italic ':''}${f.w} 100px "${f.font}"`)));
+ln.onload=()=>Promise.all([...new Set(need)].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready).then(()=>setTimeout(()=>{document.querySelectorAll('.txt span').forEach(sp=>{const w=sp.offsetWidth;if(w>930)sp.style.fontSize=parseFloat(sp.style.fontSize)*930/w+'px'});check();document.body.dataset.ready=1},300));
+/* rules: capitals at least 38.4 px tall; text inside x 65-1015, y 269-1229 */
+let fails=0;
+function check(){fails=0;document.querySelectorAll('.tile').forEach(t=>{
+  const L=t.querySelector('.layer').getBoundingClientRect(),k=L.width/1080,bad=[];
+  t.querySelectorAll('.txt span').forEach(sp=>{
+    if(parseFloat(sp.style.fontSize)*(CAPS[sp._font]||.7)<MIN_CAP_PX)bad.push('small letters');
+    const r=sp.getBoundingClientRect(),x0=(r.left-L.left)/k,x1=(r.right-L.left)/k,y0=(r.top-L.top)/k,y1=(r.bottom-L.top)/k;
+    if(x0<64||x1>1016||y0<268||y1>1230)bad.push('outside safe zone')});
+  const c=t.querySelector('.cr');
+  if(bad.length){fails++;c.classList.add('bad');c.textContent=[...new Set(bad)].join(', ')}});
+  document.getElementById('rules').textContent=fails?`${fails} preview${fails>1?'s':''} break a rule (marked in red).`:'Every preview passes: capitals at least 38.4 px tall and all text inside the safe zone (x 65–1015, y 269–1229).'}
 </script>
 </body>
 </html>
