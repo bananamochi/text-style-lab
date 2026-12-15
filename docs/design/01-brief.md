@@ -32,7 +32,7 @@ Creators who film and edit their own short vertical videos. They already make co
 ## Hard rules
 
 - Free fonts only. One approved master set, then 8 to 10 fonts per category; a font can sit in more than one category.
-- Text stays inside the safe zone and off faces and focal points. Safe zone: no text in the top 14%, the bottom 36% or the outer 6% on either side (x 65–1015, y 269–1229 on 1080 x 1920).
+- Text stays inside the safe zone and off faces and focal points. Safe zone: no text in the top 14%, the bottom 36% or the outer 6% on either side (x 65–1015, y 269–1229 on 1080 x 1920), and out of the corner where the app's buttons sit (x over 853 and y over 1152).
 - No letters smaller than 2% of the picture's height: capital letters at least 38.4 px tall on 1080 x 1920. The smallest font size depends on the font (`looks/caps.js`).
 - Styles: none, background, reverse background, outline, reverse outline, drop shadow.
 - Colors can come from the video, with a contrast check.

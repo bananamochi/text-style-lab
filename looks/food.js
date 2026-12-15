@@ -1,7 +1,7 @@
 /* Food & Cooking look recipes (draft). See docs/design/03-look-recipes.md.
    Sizes are px on a 1080 x 1920 frame. A phone shows that frame about 390 pt wide, so 1 px is about 0.36 pt.
    Letter-size rule: capital letters at least 38.4 px tall (2% of the frame height). The smallest size depends on the font: see looks/caps.js.
-   Text stays in x 65-1015, y 269-1229.
+   Text stays in x 65-1015, y 269-1229, and out of the buttons corner (x>853, y>1152).
    strokeW: outline width as a share of the font size (default .08). Colors are roles, filled from the video:
    white, ink, cream, accent (bold color from the video), tint (soft color from the video), deep (dark version of accent).
    Each recipe has a base style, plus overrides for light and busy footage so it never goes plain or unreadable.

@@ -25,8 +25,8 @@ button:focus-visible,textarea:focus-visible{outline:3px solid #3d6bff;outline-of
 .meta .note{color:#8a4b00;margin-top:5px}
 .tile{flex-shrink:0;position:relative;width:180px;height:320px;border-radius:10px;overflow:hidden;border:1.5px solid #141414}
 .layer{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(.16667);transform-origin:0 0}
-.safe{position:absolute;left:65px;top:269px;width:950px;height:960px;border:4px dashed rgba(255,255,255,.0)}
-.show-safe .safe{border-color:rgba(0,200,120,.85)}
+.safe{position:absolute;left:0;top:0;width:1080px;height:1920px;display:none}
+.show-safe .safe{display:block}
 .txt{position:absolute;left:75px;right:75px;display:flex;flex-direction:column;align-items:center;text-align:center;transform-origin:50% 50%}
 .txt.left{align-items:flex-start;text-align:left}
 .txt span{display:inline-block;white-space:nowrap;line-height:1.15;-webkit-box-decoration-break:clone;box-decoration-break:clone;paint-order:stroke fill}
@@ -125,7 +125,7 @@ function tile(r,sceneKey,titleOnly){
   const t=document.createElement('div');t.className='tile '+s.cls;
   t.setAttribute('role','img');
   const layer=document.createElement('div');layer.className='layer';
-  const sz=document.createElement('div');sz.className='safe';layer.appendChild(sz);
+  layer.insertAdjacentHTML('beforeend','<svg class="safe" viewBox="0 0 1080 1920" aria-hidden="true"><path d="M65 269H1015V1152H853V1229H65Z" fill="none" stroke="#00c878" stroke-width="5" stroke-dasharray="18 12"/></svg>');
   const box=document.createElement('div');box.className='txt'+(r.align==='left'?' left':'');
   box.style.top=TOPS[r.place||place]+'px';
   if(r.rotate)box.style.transform=`rotate(${r.rotate}deg)`;
@@ -181,17 +181,17 @@ document.getElementById('copy').onclick=async()=>{
 /* shrink any line wider than the safe width (930 px) */
 const need=[];[...looks,...more,...bench].forEach(r=>[r.title,r.sub].forEach(f=>need.push(`${f.i?'italic ':''}${f.w} 100px "${f.font}"`)));
 ln.onload=()=>Promise.all([...new Set(need)].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready).then(()=>setTimeout(()=>{document.querySelectorAll('.txt span').forEach(sp=>{const w=sp.offsetWidth;if(w>930)sp.style.fontSize=parseFloat(sp.style.fontSize)*930/w+'px'});check();document.body.dataset.ready=1},300));
-/* rules: capitals at least 38.4 px tall; text inside x 65-1015, y 269-1229 */
+/* rules: capitals at least 38.4 px tall; text inside x 65-1015, y 269-1229, not in the buttons notch x>853, y>1152 */
 let fails=0;
 function check(){fails=0;document.querySelectorAll('.tile').forEach(t=>{
   const L=t.querySelector('.layer').getBoundingClientRect(),k=L.width/1080,bad=[];
   t.querySelectorAll('.txt span').forEach(sp=>{
     if(parseFloat(sp.style.fontSize)*(CAPS[sp._font]||.7)<MIN_CAP_PX)bad.push('small letters');
     const r=sp.getBoundingClientRect(),x0=(r.left-L.left)/k,x1=(r.right-L.left)/k,y0=(r.top-L.top)/k,y1=(r.bottom-L.top)/k;
-    if(x0<64||x1>1016||y0<268||y1>1230)bad.push('outside safe zone')});
+    if(x0<64||x1>1016||y0<268||y1>1230||(x1>854&&y1>1153))bad.push('outside safe zone')});
   const c=t.querySelector('.cr');
   if(bad.length){fails++;c.classList.add('bad');c.textContent=[...new Set(bad)].join(', ')}});
-  document.getElementById('rules').textContent=fails?`${fails} preview${fails>1?'s':''} break a rule (marked in red).`:'Every preview passes: capitals at least 38.4 px tall and all text inside the safe zone (x 65–1015, y 269–1229).'}
+  document.getElementById('rules').textContent=fails?`${fails} preview${fails>1?'s':''} break a rule (marked in red).`:'Every preview passes: capitals at least 38.4 px tall and all text inside the safe zone (x 65–1015, y 269–1229, clear of the buttons corner).'}
 </script>
 </body>
 </html>

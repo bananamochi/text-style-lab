@@ -152,7 +152,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
         <div class="sample" id="sample"></div>
         <video id="vid" playsinline loop preload="metadata" class="hidden"></video>
         <div class="layer" id="layer">
-          <svg id="sz" viewBox="0 0 1080 1920" aria-hidden="true"><path fill="#e23b4d" fill-opacity=".28" fill-rule="evenodd" d="M0 0H1080V1920H0Z M65 269H1015V1229H65Z"/><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-dasharray="18 12" d="M65 269H1015V1229H65Z"/></svg>
+          <svg id="sz" viewBox="0 0 1080 1920" aria-hidden="true"><path fill="#e23b4d" fill-opacity=".28" fill-rule="evenodd" d="M0 0H1080V1920H0Z M65 269H1015V1152H853V1229H65Z"/><path fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-dasharray="18 12" d="M65 269H1015V1152H853V1229H65Z"/></svg>
           <div id="txt" role="img" aria-label="Text preview"></div>
         </div>
         <span class="tag" id="tag">Sample background</span>
@@ -415,12 +415,14 @@ function render(fT,fS){
   t.querySelectorAll('span[data-i]').forEach(sp=>{const r=R[+sp.dataset.i];apply(sp,css(r.r==='h'?A:B));sp.textContent=r.t});
   t.style.gap='0px';const gp=Math.round(A.s*((A.bg||A.mk)?TUNING.boxLineGap:.02));t.querySelectorAll('.ln').forEach((l,k)=>l.style.marginTop=k?gp+'px':'0px');
 }
-/* safe area in 1080 x 1920: x 65-1015, y 269-1229 (no text in the top 14%, bottom 36% or outer 6% each side) */
+/* safe area in 1080 x 1920: x 65-1015, y 269-1229 (no text in the top 14%, bottom 36% or outer 6% each side),
+   minus the app buttons notch: x>853, y>1152 */
 function lock(){
   const t=$('txt'),s=$('layer').getBoundingClientRect().width/1080,r=t.getBoundingClientRect();
   if(!s)return;
   const w=r.width/s,h=r.height/s;
   let x=Math.min(Math.max(st.x,65+w/2),1015-w/2),y=Math.min(Math.max(st.y,269+h/2),1229-h/2);
+  if(x+w/2>853&&y+h/2>1152)y=1152-h/2;
   st.x=x;st.y=y;t.style.left=x+'px';t.style.top=y+'px';
 }
 function draw(){
