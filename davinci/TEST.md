@@ -1,5 +1,9 @@
 # DaVinci test: one look as a preset
 
+**Version 2.** The text is bigger (Size 0.11, made for 1080 x 1920), the lines have more space between them, and the title now has its own **Text color**, **Box color** and **Box corners** controls.
+
+To update from version 1: replace the old file in the Titles folder with this one, then restart Resolve. Delete any copy of the title that is already on your timeline and drag in a new one, because clips already on the timeline keep the old settings.
+
 Goal: find out whether a look from the lab can go into **free DaVinci Resolve** already styled, so nobody has to type settings in by hand.
 
 File: `TSL Ingredient list.setting`. It is the "Ingredient list" look: dark Inter SemiBold text on a white rounded box behind **each line**. That's the hardest style, so if it works, the others will too.
@@ -30,8 +34,8 @@ For each test:
 - Did it show up or paste at all?
 - Is the font Inter SemiBold, and is the text dark?
 - Is there a **white rounded box behind each line separately**, not one big box?
-- Is the size about right? It should be roughly as wide as the phone's width minus a margin.
-- In the Inspector, can you see **Text color**, **Box color** and **Box corners**?
+- Is the size about right? On a 1080 x 1920 timeline, the longest line should fill most of the width but stay inside the edges.
+- In the Inspector, can you see **Text color**, **Box color** and **Box corners**? Change each one. Does the text, the box color or the box roundness change straight away?
 - A screenshot helps a lot.
 
 If something is off, say what you see. The box padding and size are guesses until we see them in Resolve.
