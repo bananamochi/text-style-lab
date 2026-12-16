@@ -240,7 +240,7 @@ subtext font picker for a note: pick Same font or Highlight for the accent to ch
 ### Retired
 
 Neon glow (its display font was hard to read on video), Poster tag, Label card, Magazine, Sticker, and the
-category glow looks (Glam glow for Beauty, Loading for Tech). Their places in
+category glow looks (Glam glow for Beauty, Loading for Tech), and Butter panel (Food takes Pill tag). Their places in
 the library go to looks of the same kind: Outdoor takes Retro shadow and Bold label; Beauty takes Editorial
 serif; Home, Gardening, Work and Daily take Pill tag; DIY, Education and Money take Bold label.
 Sticker's places go to Comic outline (Food, Gardening) and Reverse outline (Relationships). Customize no
