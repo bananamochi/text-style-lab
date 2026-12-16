@@ -1,12 +1,12 @@
 {
 	Tools = ordered() {
-		NoteCaptionbox = MacroOperator {
+		OnscreenPlaintext = MacroOperator {
 			CtrlWZoom = false,
 			Inputs = ordered() {
 				Input1 = InstanceInput {
 					SourceOp = "T1",
 					Source = "StyledText",
-					Name = "Note 1",
+					Name = "On-screen text 1",
 				},
 			},
 			Outputs = {
@@ -24,28 +24,26 @@
 						Width = Input { Value = 1080, },
 						Height = Input { Value = 1920, },
 						StyledText = Input { Value = "the step most people skip", },
-						Font = Input { Value = "Caveat Brush", },
+						Font = Input { Value = "Instrument Serif", },
 						Style = Input { Value = "Regular", },
-						Size = Input { Value = 0.1076, },
-						Center = Input { Value = { 0.5000, 0.5271 }, },
+						Size = Input { Value = 0.0977, },
+						Center = Input { Value = { 0.5000, 0.5315 }, },
 						VerticalJustificationNew = Input { Value = 3, },
 						HorizontalJustificationNew = Input { Value = 3, },
-						Red1 = Input { Value = 0.1137, },
-						Green1 = Input { Value = 0.098, },
-						Blue1 = Input { Value = 0.0824, },
-						Enabled4 = Input { Value = 1, },
-						Level4 = Input { Value = 1, },
-						Red4 = Input { Value = 1, },
-						Green4 = Input { Value = 1, },
-						Blue4 = Input { Value = 1, },
-						Round4 = Input { Value = 0.3, },
-						ExtendHorizontal4 = Input { Value = 0.25, },
-						ExtendVertical4 = Input { Value = 0.12, },
+						Red1 = Input { Value = 1, },
+						Green1 = Input { Value = 1, },
+						Blue1 = Input { Value = 1, },
+						Enabled3 = Input { Value = 1, },
+						Red3 = Input { Value = 0, },
+						Green3 = Input { Value = 0, },
+						Blue3 = Input { Value = 0, },
+						Opacity3 = Input { Value = 0.6, },
+						Softness3 = Input { Value = 2, },
 					},
 					ViewInfo = OperatorInfo { Pos = { 0, 60 } },
 				},
 			},
 		},
 	},
-	ActiveTool = "NoteCaptionbox"
+	ActiveTool = "OnscreenPlaintext"
 }

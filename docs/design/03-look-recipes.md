@@ -255,22 +255,31 @@ note, Typewriter, Warm slab, Menu board, Dark academia, Too scary) are out of th
 Customize drops the effects no remaining look uses: Reverse outline, Hollow and Wave. Long shadow stays
 (Strong caps uses it).
 
-## Note mode (text partway through the video)
+## On-screen text (text partway through the video)
 
-The **Adding a: Title / Note** switch at the top of Customize. A note is quiet context at a moment in the video, not a hook.
+The Text library has two tabs, **Titles** and **On-screen text**, each with a one-line description and a
+"+ Add ... at <playhead time>" button. On-screen text is quiet context at a moment in the video, not a hook.
+(The code still calls it a note: `tm:'note'`.)
 
-- Words: one box, "Your note". No subtext. A long note wraps onto balanced lines (up to 4) instead of shrinking;
-  Enter still breaks lines by hand.
-- Styles: Plain note (white, soft shadow), Caption box (one white box per line) and Highlight one word. All use the
-  title look's font and weight at the time of switching, so the video stays at 2 fonts. Size: capitals about
-  50 px (never under 38.4 px). Default position: lower middle (y 860), inside the safe zone.
-- The title and the note each keep their own words, look, accent, edits and position; switching back loses nothing.
-- Timing: "Starts at" takes the current video frame; "On screen for" defaults to about 1 second per 3 words plus 1
-  (never under 2), long enough to read twice. While the video plays, the note shows only in that window.
-- The note styles live in `library.js` (`window.noteLooks`), shared by the app and the review board's Notes tab,
-  which shows them in each of the 7 styles' fonts.
-- The "Looks plain" check is skipped for notes. Export adds the start time and length, and a Resolve step to place
-  the Text+ clip there.
+- Adding one puts it at the playhead on V2 (or the next free track), selects it, opens Customize's Text tab with
+  the cursor in the words box, and shows a short confirmation. Customize's header says "Edit title" or
+  "Edit on-screen text"; the words box shows the style's sample words as its placeholder.
+- A library tab for a kind the video has none of shows an empty state that says how to add one. Choosing a tab
+  for a kind it has selects the nearest one to the playhead.
+- Words: one box, "Your on-screen text". No subtext. Long text wraps onto balanced lines (up to 4) instead of
+  shrinking; Enter still breaks lines by hand.
+- Styles: Plain text (white, soft shadow), Caption box (one white box per line) and Highlight one word. All use the
+  title look's font and weight, so the video stays at 2 fonts. Size: capitals about 50 px (never under 38.4 px).
+  Default position: lower middle (y 860), inside the safe zone.
+- Every text keeps its own words, look, accent, edits, position and time.
+- Timing: placed at the playhead; it lasts about 1 second per 3 words plus 1 (never under 2), long enough to read
+  twice. Drag or trim its clip on the timeline to change it.
+- The player shows every text on a visible track at the playhead, not only the selected one; click another text
+  in the player to select it.
+- The styles live in `library.js` (`window.noteLooks`), shared by the app and the review board's On-screen text
+  tab, which shows them in each of the 7 styles' fonts.
+- The "Looks plain" check is skipped for on-screen text. Export adds the start time and length, and a Resolve step
+  to place the Text+ clip there.
 
 ## Resolve title files (.setting)
 
@@ -282,5 +291,5 @@ through Character Level Styling, which is hard to write into a file reliably). E
 it, so the file matches the preview on a 1080 x 1920 timeline; the macro exposes each run's words in the Inspector.
 Shading: Element 2 outline, 3 shadow, 4 background (Level Line for boxes and per-line caption boxes, Level Text for
 a highlighted word). Shadows and outline thickness are approximate. `resolve-presets/` holds the generated pack (every
-category's 4 looks, and the 3 note styles in each style's font) with install steps in its README.txt. Not yet checked
+category's 4 looks, and the 3 on-screen text styles in each style's font) with install steps in its README.txt. Not yet checked
 inside Resolve itself: open one file there before sharing the pack widely.

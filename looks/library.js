@@ -349,7 +349,7 @@
     const cap = (window.CAPS || {})[F.font] || .7, px = Math.ceil(50 / cap), W = ['the step most people skip', ''], sfx = tag ? '-' + tag : '';
     const base = o => Object.assign({ font: F.font, w: F.w, i: F.i || 0, px, lh: 1.08 }, o), sub = base({ color: 'white', shadow: true });
     return [
-      { id: 'n-plain' + sfx, name: 'Plain note', direction: 'Note', alias: 'Plain', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true }), sub },
+      { id: 'n-plain' + sfx, name: 'Plain text', direction: 'Note', alias: 'Plain', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true }), sub },
       { id: 'n-caption' + sfx, name: 'Caption box', direction: 'Note', alias: 'Caption box', simple: 1, place: 'bottom', words: W, title: base({ color: 'ink', box: 'white', perLine: 1 }), sub },
       { id: 'n-highlight' + sfx, name: 'Highlight one word', direction: 'Note', alias: 'Highlight', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true, acc: { text: 'skip', color: 'ink', hl: BUTTER } }), sub }];
   };

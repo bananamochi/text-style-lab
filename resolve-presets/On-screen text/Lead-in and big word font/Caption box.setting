@@ -1,17 +1,17 @@
 {
 	Tools = ordered() {
-		NoteCaptionbox = MacroOperator {
+		OnscreenCaptionbox = MacroOperator {
 			CtrlWZoom = false,
 			Inputs = ordered() {
 				Input1 = InstanceInput {
 					SourceOp = "T1",
 					Source = "StyledText",
-					Name = "Note 1",
+					Name = "On-screen text 1",
 				},
 				Input2 = InstanceInput {
 					SourceOp = "T2",
 					Source = "StyledText",
-					Name = "Note 2",
+					Name = "On-screen text 2",
 				},
 			},
 			Outputs = {
@@ -87,5 +87,5 @@
 			},
 		},
 	},
-	ActiveTool = "NoteCaptionbox"
+	ActiveTool = "OnscreenCaptionbox"
 }

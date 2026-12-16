@@ -1,27 +1,22 @@
 {
 	Tools = ordered() {
-		NoteHighlightoneword = MacroOperator {
+		OnscreenHighlightoneword = MacroOperator {
 			CtrlWZoom = false,
 			Inputs = ordered() {
 				Input1 = InstanceInput {
 					SourceOp = "T1",
 					Source = "StyledText",
-					Name = "Note 1",
+					Name = "On-screen text 1",
 				},
 				Input2 = InstanceInput {
 					SourceOp = "T2",
 					Source = "StyledText",
-					Name = "Note 2",
-				},
-				Input3 = InstanceInput {
-					SourceOp = "T3",
-					Source = "StyledText",
-					Name = "Note accent 3",
+					Name = "On-screen text accent 2",
 				},
 			},
 			Outputs = {
 				MainOutput1 = InstanceOutput {
-					SourceOp = "Merge3",
+					SourceOp = "Merge2",
 					Source = "Output",
 				},
 			},
@@ -33,11 +28,11 @@
 						UseFrameFormatSettings = Input { Value = 1, },
 						Width = Input { Value = 1080, },
 						Height = Input { Value = 1920, },
-						StyledText = Input { Value = "the step most", },
-						Font = Input { Value = "Poppins", },
-						Style = Input { Value = "ExtraBold", },
-						Size = Input { Value = 0.1020, },
-						Center = Input { Value = { 0.5000, 0.5320 }, },
+						StyledText = Input { Value = "the step most people", },
+						Font = Input { Value = "Caveat Brush", },
+						Style = Input { Value = "Regular", },
+						Size = Input { Value = 0.1076, },
+						Center = Input { Value = { 0.4431, 0.5297 }, },
 						VerticalJustificationNew = Input { Value = 3, },
 						HorizontalJustificationNew = Input { Value = 3, },
 						Red1 = Input { Value = 1, },
@@ -58,36 +53,11 @@
 						UseFrameFormatSettings = Input { Value = 1, },
 						Width = Input { Value = 1080, },
 						Height = Input { Value = 1920, },
-						StyledText = Input { Value = "people", },
-						Font = Input { Value = "Poppins", },
-						Style = Input { Value = "ExtraBold", },
-						Size = Input { Value = 0.1020, },
-						Center = Input { Value = { 0.4201, 0.4905 }, },
-						VerticalJustificationNew = Input { Value = 3, },
-						HorizontalJustificationNew = Input { Value = 3, },
-						Red1 = Input { Value = 1, },
-						Green1 = Input { Value = 1, },
-						Blue1 = Input { Value = 1, },
-						Enabled3 = Input { Value = 1, },
-						Red3 = Input { Value = 0, },
-						Green3 = Input { Value = 0, },
-						Blue3 = Input { Value = 0, },
-						Opacity3 = Input { Value = 0.6, },
-						Softness3 = Input { Value = 2, },
-					},
-					ViewInfo = OperatorInfo { Pos = { 0, 120 } },
-				},
-				T3 = TextPlus {
-					NameSet = true,
-					Inputs = {
-						UseFrameFormatSettings = Input { Value = 1, },
-						Width = Input { Value = 1080, },
-						Height = Input { Value = 1920, },
 						StyledText = Input { Value = "skip", },
-						Font = Input { Value = "Poppins", },
-						Style = Input { Value = "ExtraBold", },
-						Size = Input { Value = 0.1020, },
-						Center = Input { Value = { 0.6242, 0.4905 }, },
+						Font = Input { Value = "Caveat Brush", },
+						Style = Input { Value = "Regular", },
+						Size = Input { Value = 0.1076, },
+						Center = Input { Value = { 0.7588, 0.5297 }, },
 						VerticalJustificationNew = Input { Value = 3, },
 						HorizontalJustificationNew = Input { Value = 3, },
 						Red1 = Input { Value = 0.1137, },
@@ -108,7 +78,7 @@
 						ExtendHorizontal4 = Input { Value = 0.06, },
 						ExtendVertical4 = Input { Value = 0.00, },
 					},
-					ViewInfo = OperatorInfo { Pos = { 0, 180 } },
+					ViewInfo = OperatorInfo { Pos = { 0, 120 } },
 				},
 				Merge2 = Merge {
 					Inputs = {
@@ -118,16 +88,8 @@
 					},
 					ViewInfo = OperatorInfo { Pos = { 160, 120 } },
 				},
-				Merge3 = Merge {
-					Inputs = {
-						Background = Input { SourceOp = "Merge2", Source = "Output", },
-						Foreground = Input { SourceOp = "T3", Source = "Output", },
-						PerformDepthMerge = Input { Value = 0, },
-					},
-					ViewInfo = OperatorInfo { Pos = { 160, 180 } },
-				},
 			},
 		},
 	},
-	ActiveTool = "NoteHighlightoneword"
+	ActiveTool = "OnscreenHighlightoneword"
 }

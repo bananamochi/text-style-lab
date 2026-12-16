@@ -1,12 +1,12 @@
 {
 	Tools = ordered() {
-		NotePlainnote = MacroOperator {
+		OnscreenPlaintext = MacroOperator {
 			CtrlWZoom = false,
 			Inputs = ordered() {
 				Input1 = InstanceInput {
 					SourceOp = "T1",
 					Source = "StyledText",
-					Name = "Note 1",
+					Name = "On-screen text 1",
 				},
 			},
 			Outputs = {
@@ -45,5 +45,5 @@
 			},
 		},
 	},
-	ActiveTool = "NotePlainnote"
+	ActiveTool = "OnscreenPlaintext"
 }
