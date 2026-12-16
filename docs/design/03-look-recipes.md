@@ -263,7 +263,8 @@ The Text library has two tabs, **Titles** and **On-screen text**, each with a on
 "+ Add ... at <playhead time>" button. On-screen text is quiet context at a moment in the video, not a hook.
 (The code still calls it a note: `tm:'note'`.)
 
-- Adding one puts it at the playhead on V2 (or the next free track), selects it, opens Customize's Text tab with
+- All texts share one track, V2 (no V3 and up, to keep it simple). Adding one puts it at the playhead, or right after
+  the clip under the playhead, shortened to fit the gap if needed (with no room, a message says to shorten a text). It selects it, opens Customize's Text tab with
   the cursor in the words box, and shows a short confirmation. Customize's header says "Edit title" or
   "Edit on-screen text"; the words box shows the style's sample words as its placeholder.
 - A library tab for a kind the video has none of shows an empty state that says how to add one. Choosing a tab
