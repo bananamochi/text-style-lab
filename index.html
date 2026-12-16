@@ -557,7 +557,7 @@ function build(el,r,sc){
   el.innerHTML='';const W=wordsFor(r);
   const T=adapt(r,'title',sc.kind),S=adapt(r,'sub',sc.kind);
   let host=el,s2=sc;
-  if(r.panel){const pc=col(r.panel.color,sc);host=document.createElement('div');host.className='panel';host.style.cssText=`display:flex;flex-direction:column;align-items:center;background:${pc};padding:${r.panel.py||36}px ${r.panel.px||56}px;border-radius:${r.panel.r||0}px`;el.appendChild(host);s2=Object.assign({},sc,{bg:[pc]})}
+  if(r.panel){const pc=col(r.panel.color,sc);host=document.createElement('div');host.className='panel';host.style.cssText=`display:flex;flex-direction:column;align-items:center;background:${pc};padding:${r.panel.py||36}px ${r.panel.px||56}px;border-radius:${r.panel.r??32}px`;el.appendChild(host);s2=Object.assign({},sc,{bg:[pc]})}
   const a=lineEl(T,s2);a._set(W[0]);a._spec=T;a._role='Title';a._text=W[0];host.appendChild(a);const out=[a];
   if(st.mode==='two'&&W[1]){const b=lineEl(S,s2);b._set(W[1]);b._spec=S;b._role='Subtext';b._text=W[1];const gap=(T.box||S.box)?'18px':T.stroke?Math.round(T.px*(T.strokeW||.08)*2+10)+'px':'6px';
     if(r.subFirst){host.insertBefore(b,a);a.style.marginTop=gap}else{b.style.marginTop=gap;host.appendChild(b)}out.push(b)}
@@ -801,7 +801,7 @@ const FACE=s=>{const n=WN[s.w]||s.w;return s.i?(n==='Regular'?'Italic':n+' Itali
 const sw=h=>`<span class="dot" style="background:${h}"></span>${h.toUpperCase()}`;
 function dvRows(r){
   const rows=[],Lr=$('layer').getBoundingClientRect(),s=Lr.width/1080;
-  {const pw=$('txt').querySelector('.panel');if(pw){const B=bbox(pw);rows.push(['h','Panel behind both lines'],['How','On a track under the text, add a Solid Color (Effects, Generators). In the Inspector, crop or scale it to the size below and move it to the center below.'],['Color',sw(rgbHex(pw.style.backgroundColor))],['Size',`About ${Math.round(B.x1-B.x0)} x ${Math.round(B.y1-B.y0)} px`],['Center',`X ${((B.x0+B.x1)/2/1080).toFixed(3)}, Y ${(1-(B.y0+B.y1)/2/1920).toFixed(3)}`])}}
+  {const pw=$('txt').querySelector('.panel');if(pw){const B=bbox(pw);rows.push(['h','Panel behind both lines'],['How','On a track under the text, add Effects, Generators, Solid Color and open it on the Fusion page. Add a Rectangle mask to the Background node, set its size and center to the values below and Corner Radius to about '+(parseFloat(pw.style.borderRadius)/Math.max(1,B.y1-B.y0)).toFixed(2)+', then go back to the Edit page.'],['Color',sw(rgbHex(pw.style.backgroundColor))],['Size',`About ${Math.round(B.x1-B.x0)} x ${Math.round(B.y1-B.y0)} px`],['Center',`X ${((B.x0+B.x1)/2/1080).toFixed(3)}, Y ${(1-(B.y0+B.y1)/2/1920).toFixed(3)}`])}}
   spans.forEach(sp=>{
     const p=sp._spec,px=Math.round(parseFloat(sp.style.fontSize)),c=k=>col(k,scNow),B=bbox(sp);
     const cxp=(B.x0+B.x1)/2,cyp=(B.y0+B.y1)/2,text=p.caps?sp._text.toUpperCase():sp._text;
@@ -813,7 +813,7 @@ function dvRows(r){
     if(r.rotate)rows.push(['Angle',`${-r.rotate} (Layout, Rotation)`]);
     rows.push(['g','Shading tab']);
     const pad=p.pad||1;
-    if(p.box)rows.push(['Element 4: Background',`On. Level Line, color ${sw(c(p.box))}, ${p.round?'fully rounded ends (Round 1)':'rounded corners (Round about 0.3)'}, extend about ${Math.round(px*(p.round?.5:.3*pad))} px past each end`]);
+    if(p.box)rows.push(['Element 4: Background',`On. Level Line, color ${sw(c(p.box))}, ${p.round?'fully rounded ends (Round 1)':'rounded corners (Round about 0.6)'}, extend about ${Math.round(px*(p.round?.5:.3*pad))} px past each end`]);
     if(has(p,'marker'))rows.push(['Element 4: Background',`On. Level Line, color ${sw(c(p.hl||p.fxc))}, no rounding. Move it down so it covers the lower ${['ink','deep'].includes(p.color)?'85':'60'}% of the letters`]);
     if(p.stroke)rows.push(['Element 2: Outline',`On, color ${sw(c(p.stroke))}, thickness about ${Math.round(px*(p.strokeW||.08))} px${has(p,'sticker')?', rounded joins':''}`]);
     if(has(p,'hollow'))rows.push(['Element 1: Text','Off'],['Element 2: Outline',`On, color ${sw(c(p.color))}, thin (about ${Math.round(px*(p.strokeW||.035))} px)`]);

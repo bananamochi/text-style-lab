@@ -208,21 +208,21 @@
     { id: 'big-result', name: 'Big result', direction: 'Count', alias: 'Bold', place: 'top', subFirst: 1, words: ['STRETCH', 'after every run'],
       title: { font: 'Bebas Neue', w: 400, px: 210, caps: 1, color: '#df4942' },
       sub: { font: 'Barlow Condensed', w: 700, px: 78, caps: 1, track: .025, color: 'white' } },
-    { id: 'punchline-strip', name: 'Punchline strip', direction: 'Challenge', alias: 'Strip', place: 'middle', subFirst: 1, words: ['15 MIN ABS', 'for busy days'],
-      title: { font: 'Montserrat', w: 900, px: 104, caps: 1, track: -.025, color: '#111111', box: 'white', pad: .9 },
+    { id: 'punchline-strip', name: 'Punchline', direction: 'Challenge', alias: 'Bold', place: 'middle', subFirst: 1, words: ['15 MIN ABS', 'for busy days'],
+      title: { font: 'Montserrat', w: 900, px: 112, caps: 1, track: -.025, color: 'white', shadow: true },
       sub: { font: 'Barlow Condensed', w: 600, px: 72, caps: 1, track: .02, color: 'white', shadow: true } },
-    { id: 'recipe-card', name: 'Recipe card', direction: 'Recipe', alias: 'Card', place: 'middle', panel: { color: 'white', px: 56, py: 34, r: 6 }, words: ['Red lentil soup', 'weeknight dinners'],
-      title: { font: 'Caveat', w: 500, px: 140, color: '#af3936' },
-      sub: { font: 'Montserrat', w: 500, px: 58, caps: 1, track: .06, color: '#242424' } },
-    { id: 'butter-panel', name: 'Butter panel', direction: 'Recipe', alias: 'Card', place: 'middle', subFirst: 1, panel: { color: '#ffed95', px: 56, py: 30 }, words: ['PEACH GALETTE', 'how to make'],
+    { id: 'recipe-card', name: 'Handwritten recipe', direction: 'Recipe', alias: 'Soft', place: 'middle', words: ['Red lentil soup', 'weeknight dinners'],
+      title: { font: 'Caveat', w: 600, px: 150, color: 'white', shadow: true },
+      sub: { font: 'Montserrat', w: 600, px: 58, caps: 1, track: .06, color: 'white', shadow: true } },
+    { id: 'butter-panel', name: 'Butter panel', direction: 'Recipe', alias: 'Card', place: 'middle', subFirst: 1, panel: { color: '#ffed95', px: 60, py: 34, r: 40 }, words: ['PEACH GALETTE', 'how to make'],
       title: { font: 'Anton', w: 400, px: 104, caps: 1, track: .005, color: '#151310' },
       sub: { font: 'Caveat', w: 500, px: 100, color: '#493e32' } },
-    { id: 'menu-plaque', name: 'Menu plaque', direction: 'Editorial', alias: 'Elegant', place: 'middle', panel: { color: '#ad9d7c', px: 60, py: 34 }, words: ['Five-minute', 'dinner sides'],
-      title: { font: 'Playfair Display', w: 700, px: 112, track: -.015, color: '#19150f' },
-      sub: { font: 'Montserrat', w: 500, px: 58, caps: 1, track: .12, color: '#201b15' } },
-    { id: 'slab-badge', name: 'Slab badge', direction: 'Recipe', alias: 'Card', place: 'middle', subFirst: 1, panel: { color: '#d6ab89', px: 56, py: 32, r: 14 }, words: ['GINGER SOUP', '5 recipes for'],
-      title: { font: 'Roboto Slab', w: 900, px: 108, caps: 1, track: -.02, color: '#84291f' },
-      sub: { font: 'Nunito', w: 800, px: 80, color: '#42342b' } }
+    { id: 'menu-plaque', name: 'Menu serif', direction: 'Editorial', alias: 'Elegant', place: 'middle', words: ['Five-minute', 'dinner sides'],
+      title: { font: 'Playfair Display', w: 700, px: 120, track: -.015, color: 'white', shadow: true },
+      sub: { font: 'Montserrat', w: 500, px: 58, caps: 1, track: .12, color: 'white', shadow: true } },
+    { id: 'slab-badge', name: 'Warm slab', direction: 'Recipe', alias: 'Bold', place: 'middle', subFirst: 1, words: ['GINGER SOUP', '5 recipes for'],
+      title: { font: 'Roboto Slab', w: 900, px: 118, caps: 1, track: -.02, color: '#f2c9a5', shadow: true },
+      sub: { font: 'Nunito', w: 800, px: 80, color: 'white', shadow: true } }
   ];
   window.CANDIDATES = CANDIDATES;
   window.LIB = LIB; window.SPECIALS = SPECIALS; window.CATLOOKS = CATLOOKS;

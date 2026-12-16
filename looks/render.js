@@ -23,7 +23,7 @@ window.TSL = (() => {
 
   /* The version of a line for light, dark or busy footage. A look can give its own; otherwise a line with
      no box or outline turns dark on light footage. On busy footage heavy fonts get an outline and a soft shadow,
-     thinner fonts a soft dark halo, and handwritten or hollow letters a box. */
+     thinner and handwritten fonts a soft dark halo, and hollow letters a rounded box. */
   function adapt(r, line, kind) {
     const base = r[line], own = (r[kind] || {})[line];
     /* A panel behind both lines is the background, so the footage doesn't change the text. */
@@ -39,9 +39,11 @@ window.TSL = (() => {
     }
     if (kind === 'busy') {
       if (has(base, 'marker')) return Object.assign({}, base, { fx: swapFx(base, 'marker', ''), box: 'tint', color: 'ink', shadow: false });
-      /* Busy footage: an outline plus a soft shadow keeps letters clear without a box. Handwritten fonts and
-         hollow letters can't take an outline (it fills them in), so they sit on an ink box instead. */
-      if (SCRIPT.includes(base.font) || has(base, 'hollow')) return Object.assign({}, base, { box: 'ink', color: lc ? base.color : 'cream', shadow: false });
+      /* Busy footage: an outline plus a soft shadow keeps letters clear without a box. Handwritten fonts can't
+         take an outline (it fills in their joins), so they get the soft dark halo too, a little stronger.
+         Hollow letters have no fill to wrap, so they still sit on a rounded ink box. */
+      if (has(base, 'hollow')) return Object.assign({}, base, { box: 'ink', color: lc ? base.color : 'cream', shadow: false });
+      if (SCRIPT.includes(base.font)) return Object.assign({}, base, { fx: [...fxs(base).filter(f => !['glow', 'hard', 'long'].includes(f)), 'glow'].join(' '), shc: 'ink', shk: .85, color: lc ? base.color : 'cream', shadow: false });
       if (heavy(base)) return Object.assign({}, base, { stroke: 'ink', strokeW: .05, color: lc ? base.color : 'white', shadow: true });
       return Object.assign({}, base, { fx: [...fxs(base).filter(f => !['glow', 'hard', 'long'].includes(f)), 'glow'].join(' '), shc: 'ink', shk: .7, color: lc ? base.color : 'white', shadow: false });
     }
@@ -58,7 +60,7 @@ window.TSL = (() => {
     el.style.color = col(spec.color, s); el.style.letterSpacing = (scr ? 0 : spec.track || 0) + 'em';
     el.style.textTransform = spec.caps && !scr ? 'uppercase' : spec.lower ? 'lowercase' : 'none';
     const pd = spec.pad || 1;
-    if (spec.box) { el.style.background = col(spec.box, s); el.style.padding = `${Math.round(px * .06 * pd)}px ${Math.round(px * .3 * pd)}px`; el.style.borderRadius = Math.round(px * .16 * pd) + 'px' }
+    if (spec.box) { el.style.background = col(spec.box, s); el.style.padding = `${Math.round(px * .06 * pd)}px ${Math.round(px * .3 * pd)}px`; el.style.borderRadius = Math.round(px * .3 * pd) + 'px' }
     if (spec.stroke) { el.style.webkitTextStroke = `${Math.round(px * (spec.strokeW || .08)) * 2}px ${col(spec.stroke, s)}` }
     else if (spec.bold) { el.style.webkitTextStroke = `${Math.max(1, Math.round(px * spec.bold))}px ${col(spec.color, s)}` }
     const fc = spec.fxc ? col(spec.fxc, s) : '#000', hc = col(spec.shc || spec.fxc || 'accent', s), mc = col(spec.hl || spec.fxc || 'accent', s), o = n => Math.max(1, Math.round(px * n)), F = fxs(spec), ts = [], k = spec.shk || 1;
