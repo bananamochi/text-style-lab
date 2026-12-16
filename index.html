@@ -48,10 +48,14 @@ select,input[type=text]{min-height:44px}
 #wT{resize:vertical;min-height:64px}
 .accw button{font:600 14px/1 inherit;font-family:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 12px;min-height:36px;cursor:pointer}
 .accw button[aria-pressed=true]{background:#ffd84d;border-color:#141414}
-.accw button.none{color:var(--muted,#666)}
-#accStyle{margin-top:8px}
-.accc{margin-top:8px}.accc button{width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.25);cursor:pointer;padding:0}
-.accc button[aria-pressed=true]{outline:3px solid #141414;outline-offset:2px}
+#accStyle{margin-top:10px}
+.hint{margin:6px 0 0;text-align:left}
+#subPos{margin-top:8px}
+.acchd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:18px}.acchd .lbl{margin:0}
+#accNow{font-weight:600}
+#accHint{margin:4px 0 8px}
+.accw button.add{border-style:dashed;color:var(--ink)}
+
 textarea{resize:vertical;min-height:64px}
 .lbl{display:block;font-weight:550;margin:14px 0 6px}
 .lbl i{font-style:normal;font-weight:400;color:var(--muted)}
@@ -96,8 +100,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .own{position:relative;width:36px;height:36px;border-radius:50%;border:2px dashed var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;overflow:hidden;cursor:pointer}.own input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}.own[aria-pressed=true]{border-style:solid;outline:3px solid var(--ink);outline-offset:2px}
 .sw .hexin{width:92px;flex:0 0 92px;min-height:0;height:36px;padding:0 8px;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px}
 .trts{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
-.trt{height:78px;flex-direction:column;gap:6px;padding:4px;border-width:1px;border-color:var(--line);background:#2b2421 linear-gradient(160deg,#5d4436,#1e1917);font-weight:400}
-.trt:hover{background:#2b2421 linear-gradient(160deg,#6d5040,#251e1b)}
+.trt{height:78px;flex-direction:column;gap:6px;padding:4px;border-width:1px;border-color:var(--line);background:#26262b linear-gradient(160deg,#45454d,#1c1c21);font-weight:400}
+.trt:hover{background:#2c2c32 linear-gradient(160deg,#55555f,#222227)}
 .trt .a{display:block;height:34px;display:flex;align-items:center;justify-content:center}
 .trt .a span{display:inline-block;paint-order:stroke fill;white-space:nowrap;line-height:1.15}
 .trt .n{font:500 12px/1.2 "Inter Tight",sans-serif;color:#f3f1e9}
@@ -161,7 +165,14 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
 .cust input[type=text]{width:100%;box-sizing:border-box}
 .linkb{border:0;background:none;padding:6px 0;min-height:auto;font-size:13.5px;text-decoration:underline;color:var(--muted);font-weight:500;cursor:pointer}
 .why{font-size:13.5px;background:var(--soft);border-radius:10px;padding:10px 12px;margin:12px 0 0}.why:empty{display:none}
-.morefx{margin-top:16px;border-top:1px solid var(--line);padding-top:6px}.morefx summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center}
+.morefx{margin-top:18px}
+.morefx>summary{cursor:pointer;font-weight:650;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;border:1.5px solid var(--ink);border-radius:12px;background:var(--card);list-style:none}
+.morefx>summary::-webkit-details-marker{display:none}
+.morefx>summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .15s}
+.morefx[open]>summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
+.morefx>summary:hover{background:#eceae2}
+.morefx>summary:focus-visible{outline:3px solid #3d6bff;outline-offset:2px}
+.morefx[open]>summary{margin-bottom:6px}
 .nextrow{display:flex;justify-content:flex-start;margin-top:22px}.nextrow.mob{display:none}
 button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
 .todo{list-style:none;margin:6px 0 14px;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14.5px}
@@ -247,14 +258,18 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <p class="sub hidden" id="tuneSub"></p>
             <div class="seg hidden" role="group" aria-label="Lines" id="mode"><button data-m="two">Title + subtext</button><button data-m="one">Title only</button></div>
             <label class="lbl" for="wT" style="margin-top:0">Your title</label>
-            <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title. Press Enter to start a new line."></textarea>
-            <div id="accWrap"><span class="lbl">Accent word <i>(tap a word, or several next to each other)</i></span>
-            <div class="chips accw" id="accWords" role="group" aria-label="Accent word"></div>
-            <div class="seg" role="group" aria-label="Accent style" id="accStyle"><button data-a="color">Color</button><button data-a="script">Script</button><button data-a="hl">Highlight</button></div>
-            <div class="chips accc" id="accCols" role="group" aria-label="Accent color"></div></div>
+            <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title"></textarea>
+            <p class="small hint">Enter starts a new line.</p>
             <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
-            <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext"></div>
-            <p class="small" style="margin-top:6px">Your words stay the same when you switch looks.</p>
+            <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext">
+            <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div></div>
+            <div id="accWrap">
+              <div class="acchd"><span class="lbl">Accent</span><span id="accNow" aria-live="polite"></span><button type="button" class="linkb" id="accNone">No accent</button></div>
+              <p class="small" id="accHint"></p>
+              <div class="chips accw" id="accWords" role="group" aria-label="Accent word"></div>
+              <div class="seg" role="group" aria-label="Accent style" id="accStyle"><button data-a="script">Script</button><button data-a="color">Same font</button><button data-a="hl">Highlight</button></div>
+            </div>
+            <p class="small" style="margin-top:10px">Your words and accent stay the same when you switch looks.</p>
             <span class="lbl">Colors</span>
             <div class="presets" id="presets" role="group" aria-label="Color presets"></div>
             <p class="swl" id="presetNote"></p>
@@ -262,18 +277,18 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <span class="lbl">Title font</span>
             <div class="fdd" id="fonts"></div>
             <div class="prow" style="justify-content:flex-start;margin-top:12px;gap:18px"><label class="toggle"><input type="checkbox" id="caps"> All caps</label><label class="toggle"><input type="checkbox" id="spaced"> Spaced out</label></div>
-            <span class="lbl">Subtext</span>
-            <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div>
             <details class="morefx" id="moreFx"><summary>More: effects and placement</summary>
               <span class="lbl">Size</span>
               <div class="range"><input type="range" id="size" min="80" max="130" value="100" aria-label="Size"><span id="sizeV">100%</span></div>
               <span class="lbl">Title color</span>
               <div class="sw" id="cText"></div>
               <p class="swl" id="colNote"></p>
+              <span class="lbl" id="cAccL">Accent color</span>
+              <div class="sw" id="cAcc"></div>
               <span class="lbl" id="cSubL">Subtext color</span>
               <div class="sw" id="cSub"></div>
-              <span class="lbl">Subtext font</span>
-              <div class="fdd" id="subFonts"></div>
+              <div id="subFontW"><span class="lbl">Subtext font</span>
+              <div class="fdd" id="subFonts"></div></div>
               <span class="lbl">Effects</span>
               <p class="small" style="margin-top:0">Pick one from each group to stack them. Its color and strength show right under it.</p>
               <div id="trts"></div>
@@ -517,10 +532,25 @@ function fromCat(c,kind){const q=hsv(c),dark=lum(c)<.18,pale=fromHsv(q.h,.2,1),d
   /* Thin letters: a strong color is softened so it doesn't buzz (rule 7). */
   return dark?['#f6efe3',c,pale]:[q.s>.5?fromHsv(q.h,.32,1):c,ink,'#ffffff']}
 /* Accent word: one word or phrase of the title in its own color, a script, or a highlight (from the screenshot study). */
-const BUTTER='#ffd84d',ACC_COLS=[['Butter',BUTTER],['Pink','#ffb3c7'],['Mint','#a8f0c6'],['Lilac','#d4c4ff'],['White','#ffffff']];
+const BUTTER='#ffd84d';
 /* With the creator's own words, the accent starts on the last line, or the last word of a one-line title. */
 function defaultAcc(t){const L=t.trim().split('\n').map(x=>x.trim()).filter(Boolean);if(L.length>1)return L[L.length-1];const w=L[0]?L[0].split(/\s+/):[];return w.length>1?w[w.length-1]:(L[0]||'')}
 const accStyleOf=A=>!A?null:A.hl?'hl':A.font&&SCRIPT.includes(A.font)?'script':'color';
+/* The title's accent for this look: the creator's pick (st.acc: words, '' for none; st.accS: script, color or hl),
+   else the look's own accent moved onto the last line or word of their title. Box looks have no accent: the box is the accent. */
+function withAcc(T,title){
+  if(T.box)return T.acc?Object.assign({},T,{acc:null}):T;
+  const inT=t=>!!t&&title.toLowerCase().includes(t.toLowerCase());
+  let A=T.acc?Object.assign({},T.acc):null;
+  if(st.acc==='')A=null;
+  else if(inT(st.acc))A=Object.assign({color:BUTTER,font:'Yellowtail',w:400,i:0,scale:1.1},A||{},{text:st.acc});
+  else if(A&&!inT(A.text))A.text=defaultAcc(title);
+  if(A&&st.accS){const k=st.accS;
+    if(k==='script'){A.font='Yellowtail';A.w=400;A.i=0;A.scale=A.scale>1?A.scale:1.1;if(A.hl){A.color=A.hl;delete A.hl}if(!A.color||A.color==='ink')A.color=BUTTER}
+    else if(k==='hl'){A.hl=A.hl||(A.color&&!['ink','deep'].includes(A.color)?A.color:BUTTER);A.color='ink';delete A.font;delete A.w;delete A.i;A.scale=1}
+    else{if(A.hl){A.color=A.hl;delete A.hl}delete A.font;delete A.w;delete A.i;A.scale=1;if(!A.color||A.color==='ink')A.color=BUTTER}}
+  if(A&&T.accC){if(A.hl)A.hl=T.accC;else A.color=T.accC}
+  return Object.assign({},T,{acc:A})}
 /* Simple color presets for the simplified looks: white plus one accent, cream, and a pastel from the category. */
 function simplePresets(r,sc){const base=curRec(),B=adapt(base,'title',sc.kind),C=k=>col(k,sc),ink='#1d1915';
   const cc=(CATCOL[st.cat]||[['Pastel','#c9b6ff']]).find(([,c])=>hsv(c).s>.3)||CATCOL[st.cat][0],h=hsv(cc[1]).h,pastel=fromHsv(h,.36,1),deep=fromHsv(h,.85,.42);
@@ -694,13 +724,8 @@ function tuned(r){
   if(T.caps!=null)o.title.caps=T.caps?1:0;
   if(T.spaced!=null)o.title.track=T.spaced?Math.max(o.title.track||0,.12):0;
   if(T.subPos)o.subFirst=T.subPos==='above'?1:0;
-  /* Accent word: which words (acc), its style (accS: color, script or hl) and its color (accC). */
-  if(T.acc!=null){if(T.acc==='')delete o.title.acc;else o.title.acc=Object.assign({color:BUTTER,font:'Yellowtail',w:400,i:0,scale:1.1},o.title.acc||{},{text:T.acc})}
-  {const A=o.title.acc;
-   if(A&&T.accS){if(T.accS==='script'){A.font='Yellowtail';A.w=400;A.i=0;A.scale=A.scale>1?A.scale:1.1;if(A.hl){A.color=A.hl;delete A.hl}if(!A.color||A.color==='ink')A.color=BUTTER}
-     else if(T.accS==='hl'){A.hl=A.hl||(A.color&&!['ink','deep'].includes(A.color)?A.color:BUTTER);A.color='ink';delete A.font;delete A.w;delete A.i;A.scale=1}
-     else{if(A.hl){A.color=A.hl;delete A.hl}delete A.font;delete A.w;delete A.i;A.scale=1;if(!A.color||A.color==='ink')A.color=BUTTER}}
-   if(A&&T.accC){if(A.hl)A.hl=T.accC;else A.color=T.accC}}
+  /* The accent color is kept per look (presets set it); which words and the accent style are kept for all looks (st.acc, st.accS). */
+  if(T.accC)o.title.accC=T.accC;
   if(T.panelColor&&o.panel)o.panel=Object.assign({},o.panel,{color:T.panelColor});
   /* One tap from Customize: a soft dark halo behind both lines, for footage with bright and dark parts. */
   if(T.halo){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));if(!T.subColor)o.sub=clone(T.subBase);o.light=Object.assign({},o.light,{sub:{}});o.busy=Object.assign({},o.busy,{sub:{}});
@@ -715,13 +740,14 @@ function tuned(r){
 
 /* ---------- drawing ---------- */
 /* Before anything is typed, each look shows its own sample words. Once the creator types, every look shows the same words. */
-const wordsFor=r=>{const t=st.wT.trim(),s=st.wS.trim();if(!t&&!s)return r.words;const d=(firstSix()[0]||r).words;return[t||d[0],s||d[1]]};
+/* Once the creator types, the subtext is only what they typed: no sample subtext under their own title. */
+const wordsFor=r=>{const t=st.wT.trim(),s=st.wS.trim();if(!t&&!s)return r.words;const d=(firstSix()[0]||r).words;return[t||d[0],s]};
 /* Builds the text block for a recipe into box el. Returns the line spans. */
 /* A look's lines. A look can have a panel behind both lines (r.panel) and can put the subtext above the title (r.subFirst). */
 function build(el,r,sc){
   el.innerHTML='';const W=wordsFor(r);
   let T=adapt(r,'title',sc.kind);const S=adapt(r,'sub',sc.kind);
-  if(T.acc&&!(T.acc.text&&W[0].toLowerCase().includes(T.acc.text.toLowerCase())))T=Object.assign({},T,{acc:Object.assign({},T.acc,{text:defaultAcc(W[0])})});
+  T=withAcc(T,W[0]);
   let host=el,s2=sc;
   if(r.panel){const pc=col(r.panel.color,sc);host=document.createElement('div');host.className='panel';host.style.cssText=`display:flex;flex-direction:column;align-items:center;background:${pc};padding:${r.panel.py||36}px ${r.panel.px||56}px;border-radius:${r.panel.r??32}px`;el.appendChild(host);s2=Object.assign({},sc,{bg:[pc]})}
   const a=lineEl(T,s2);a._set(W[0]);a._spec=T;a._role='Title';a._text=W[0];a._accText=T.acc&&T.acc.text;host.appendChild(a);const out=[a];
@@ -815,7 +841,7 @@ function bbox(el){const Lr=$('layer').getBoundingClientRect(),r=el.getBoundingCl
    letter only gets the credit it really earns. Returns the weakest contrast, or null while there is no video. */
 const lumPx=(r,g,b)=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
 let pix={key:null,cr:null},pixT=null;
-function pixKey(){return JSON.stringify([st.look,st.tune,st.wT,st.wS,Math.round(st.x),Math.round(st.y),st.align,st.mode,st.cat,bigFrames.length,st.kind,spans.map(s=>s.style.fontSize+JSON.stringify(s._spec))])}
+function pixKey(){return JSON.stringify([st.look,st.tune,st.wT,st.wS,st.acc,st.accS,Math.round(st.x),Math.round(st.y),st.align,st.mode,st.cat,bigFrames.length,st.kind,spans.map(s=>s.style.fontSize+JSON.stringify(s._spec))])}
 function measurePix(){
   if(!bigFrames.length||!spans.length)return null;
   const B=bbox($('txt'));if(!B)return null;const S=1/3,pad=12;
@@ -907,7 +933,6 @@ function renderTune(r){
   $('spaced').checked=(T.track||0)>=.08;
   const L=layersOf((spans[0]&&spans[0]._spec)||T);
   if(!$('trts').children.length){
-    const demo={pal:{accent:'#ff9f1c',tint:'#ffe0b3',deep:'#8a3d0c'},bg:['#3a2d27']};
     $('trts').innerHTML=GROUPS.map(([g,gn,opts])=>`<span class="grpL">${gn}</span><div class="trts" role="group" aria-label="${gn}">${[['','None']].concat(opts).map(([k,n])=>`<button class="trt" data-g="${g}" data-k="${k}"><span class="a"></span><span class="n">${n}</span></button>`).join('')}</div>`
       +`<div class="lctl hidden" data-g="${g}"><div class="cl"></div><div class="rng"><label class="lbl" for="rng_${g}"></label></div><div class="rng"><input type="range" id="rng_${g}" step="5"><output></output></div></div>`).join('');
     GROUPS.forEach(([g])=>{const [key,,mn,mx]=STRENGTH[g],inp=$('rng_'+g);inp.min=mn;inp.max=mx;inp.oninput=()=>{st.tune[key]=+inp.value;draw()}});
@@ -918,9 +943,13 @@ function renderTune(r){
         if(g==='sh'&&nx.sh&&cur.edge==='sticker'){nx.edge='outline';note='Sticker has its own shadow, so it changed to Outline to stack with this shadow.'}
         if(!nx.bg&&!nx.edge&&!nx.sh&&!nx.mo)note='No style is on, so the text is plain. Check "Easy to read" and "Not plain" under the preview.';
         st.tune.layers=nx;if(nx[g]!==cur[g])GKEYS[g].forEach(c=>delete st.tune[c]);$('styleNote').textContent=note;draw()};
-      const L1={bg:null,edge:null,sh:null,mo:null};L1[b.dataset.g]=b.dataset.k||null;
-      const sp=lineEl(Object.assign(compose({font:'Inter',w:700,px:30,color:'white'},L1),{px:30}),demo);sp._set('Aa');b.querySelector('.a').appendChild(sp)});
+    });
   }
+  /* Each sample is drawn in the colors of your video (or the category's sample footage), on a neutral tile. */
+  {const pal=(scNow||{}).pal||{accent:BUTTER,tint:'#fff1b8',deep:'#1d1915'},key=JSON.stringify(pal);
+   if($('trts').dataset.pal!==key){$('trts').dataset.pal=key;const demo={pal,bg:['#2a2a2f']};
+     $('trts').querySelectorAll('.trt').forEach(b=>{const L1={bg:null,edge:null,sh:null,mo:null};L1[b.dataset.g]=b.dataset.k||null;
+       const sp=lineEl(Object.assign(compose({font:'Inter',w:700,px:30,color:'white'},L1),{px:30}),demo);sp._set('Aa');const a=b.querySelector('.a');a.innerHTML='';a.appendChild(sp)})}}
   $('trts').querySelectorAll('.trt').forEach(b=>b.setAttribute('aria-pressed',(L[b.dataset.g]||'')===b.dataset.k));
   const sc=scNow,vids=(vtop||[]).slice(0,4);
   /* A color row: app colors, colors from the video, then the creator's own color (picker, hex code, eyedropper). */
@@ -942,20 +971,20 @@ function renderTune(r){
   const textVs=sp=>sp?(sp.box?[C(sp.box)]:sp.stroke?[C(sp.stroke)]:has(sp,'marker')?[C(sp.hl||sp.fxc||'accent')]:haloOf(sp)?[C('ink')]:foot):foot;
   sw($('cText'),D.color,c=>{st.tune.color=c;st.tune.mine=1;matchColors('title')},textVs(D));
   const slots=colorSlots(D);
-  {/* Accent word: tap words of the title; Color, Script or Highlight; a few accent colors. Not on box looks (a box is the accent). */
-   const sp0=spans[0],title=sp0?sp0._text:'',A=D.acc,on=!D.box&&!!title.trim();$('accWrap').classList.toggle('hidden',!on);
-   if(on){const tok=[...title.matchAll(/\S+/g)].map(m=>({t:m[0],s:m.index,e:m.index+m[0].length})),ph=sp0._accText||'',ps=ph?title.toLowerCase().indexOf(ph.toLowerCase()):-1,pe=ps+ph.length;
-     const sel=tok.map((k,i)=>ps>=0&&k.s>=ps&&k.e<=pe?i:-1).filter(i=>i>=0);
-     $('accWords').innerHTML=`<button type="button" class="none" data-i="-1" aria-pressed="${!sel.length}">None</button>`+tok.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${sel.includes(i)}">${esc(k.t)}</button>`).join('');
-     $('accWords').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;let lo=sel.length?sel[0]:null,hi=sel.length?sel[sel.length-1]:null;
-       if(i<0){st.tune.acc='';draw();return}
-       if(lo==null){lo=hi=i}else if(i>=lo&&i<=hi){if(lo===hi){st.tune.acc='';draw();return}if(i===lo)lo++;else if(i===hi)hi--;else lo=hi=i}else if(i===lo-1)lo=i;else if(i===hi+1)hi=i;else lo=hi=i;
-       st.tune.acc=title.slice(tok[lo].s,tok[hi].e);draw()});
-     const as=accStyleOf(A);$('accStyle').classList.toggle('hidden',!A);$('accCols').classList.toggle('hidden',!A);
-     $('accStyle').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.a===as);b.onclick=()=>{st.tune.accS=b.dataset.a;draw()}});
-     const cur=A?col(A.hl||A.color,sc):null;
-     $('accCols').innerHTML=ACC_COLS.map(([n,h])=>`<button type="button" style="background:${h}" data-c="${h}" aria-label="${n}" title="${n}" aria-pressed="${!!cur&&cur.toLowerCase()===h}"></button>`).join('');
-     $('accCols').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.tune.accC=b.dataset.c;st.tune.mine=1;draw()})}}
+  {/* Accent: tap a word of your title to make it the accent; "+ next word" widens it to a phrase. Hidden on box looks. */
+   const sp0=spans[0],title=sp0?sp0._text:'',A=D.acc,typed=!!st.wT.trim();
+   $('accWrap').classList.toggle('hidden',!!D.box);
+   const tok=typed?[...title.matchAll(/\S+/g)].map(m=>({t:m[0],s:m.index,e:m.index+m[0].length})):[],ph=A&&sp0._accText||'',ps=ph?title.toLowerCase().indexOf(ph.toLowerCase()):-1,pe=ps+ph.length;
+   const sel=tok.map((k,i)=>ps>=0&&k.s>=ps&&k.e<=pe?i:-1).filter(i=>i>=0),lo=sel[0],hi=sel[sel.length-1];
+   $('accNow').textContent=!typed?'':sel.length?`“${title.slice(tok[lo].s,tok[hi].e).replace(/\s+/g,' ')}”`:'None';
+   $('accNone').classList.toggle('hidden',!typed||!sel.length);$('accNone').onclick=()=>{st.acc='';draw();renderLooksSoon()};
+   $('accHint').textContent=!typed?'Type your title to choose an accent word.':sel.length?'Tap another word to move it.':'Tap a word to make it the accent.';
+   $('accWords').innerHTML=tok.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${sel.includes(i)}">${esc(k.t)}</button>`+(i===hi&&hi<tok.length-1?`<button type="button" class="add" data-i="next" aria-label="Add the next word, ${esc(tok[hi+1].t)}">+ next word</button>`:'')).join('');
+   $('accWords').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=b.dataset.i;st.acc=i==='next'?title.slice(tok[lo].s,tok[hi+1].e):tok[+i].t;draw();renderLooksSoon()});
+   const as=accStyleOf(A);$('accStyle').classList.toggle('hidden',!A||!typed);
+   $('accStyle').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.a===as);b.onclick=()=>{st.accS=b.dataset.a;draw();renderLooksSoon()}});
+   const accOn=!!A&&!D.box;$('cAccL').classList.toggle('hidden',!accOn);$('cAcc').classList.toggle('hidden',!accOn);
+   if(accOn)sw($('cAcc'),A.hl||A.color,c=>{st.tune.accC=c;st.tune.mine=1},A.hl?[col('ink',sc)]:textVs(D))}
   {/* Color presets: Original, From your video, and 3 designed sets for this kind of look. */
    const PS=curRec().simple?simplePresets(r,sc):presetsFor(r,D,DS,sc);
    $('presets').innerHTML=PS.map((x,i)=>`<button type="button" class="pre" data-i="${i}" aria-pressed="${(st.tune.preset||'Original')===x.name}" aria-label="${esc(x.name)} colors"><span class="dots" aria-hidden="true">${x.dots.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="pn">${esc(x.name)}</span></button>`).join('');
@@ -973,7 +1002,8 @@ function renderTune(r){
     mine.forEach(([k,,f])=>sw(cl.querySelector(`[data-k="${k}"]`),D[f],c=>{st.tune[k]=c;st.tune.mine=1;matchColors('second')},[C(D.color)]));
     const rg=box.querySelectorAll('.rng');rg.forEach(x=>x.classList.toggle('hidden',!name));
     if(name){rg[0].querySelector('label').textContent=name;const inp=$('rng_'+g);if(document.activeElement!==inp)inp.value=st.tune[key]||100;rg[1].querySelector('output').textContent=(st.tune[key]||100)+'%'}});
-  const subOn=!!r.sub&&st.mode==='two';$('cSubL').classList.toggle('hidden',!subOn);$('cSub').classList.toggle('hidden',!subOn);
+  /* Subtext settings show once the creator has typed a subtext. */
+  const subOn=!!r.sub&&st.mode==='two'&&!!st.wS.trim();['cSubL','cSub','subFontW','subPos'].forEach(id=>$(id).classList.toggle('hidden',!subOn));
   if(subOn)sw($('cSub'),r.sub.color,c=>{st.tune.subColor=c;st.tune.mine=1;delete st.tune.subAuto},textVs(DS));
   $('fxWarn').textContent=SCRIPT.includes(T.font)?'Locked for script fonts: All caps, Spaced out, Outline, Reverse outline, Hollow and Wave. They make joined letters hard to read.':'';
   $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color. A line through a swatch means that color would be hard to read on the footage behind the title'+(haloOf(D)||D.box||D.stroke?'.':'; a soft dark halo, a box or an outline fixes that.');

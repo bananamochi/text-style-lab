@@ -215,8 +215,11 @@ New recipe fields:
   (dark letters on that color). On light footage a light accent turns to the video's deep color.
 - `perLine` (with `box`): one rounded background per line that hugs the words, instead of one block.
 
-In the app the accent starts on the last line of the creator's title (or its last word), and they can tap words
-to move or widen it, and pick Color, Script or Highlight and an accent color. The recommended looks get simple
+In the app the accent starts on the last line of the creator's title (or its last word), as a yellow script.
+Customize puts the words first (title, then subtext with its Above/Below switch, which only shows once there is a
+subtext), then one Accent row: tap a word to make it the accent, "+ next word" to widen it, "No accent" to drop
+it, and Script, Same font or Highlight. The accent choice is kept across looks like the words, and the look
+cards show it. Its color comes from the presets, or Accent color under More. Box looks have no accent. The recommended looks get simple
 color presets: White + yellow, White, Cream and a pastel from the category (on light footage: Ink + gold, Ink
 and a deep category color; on the caption look the presets change the background). Library looks keep the
 earlier presets.
