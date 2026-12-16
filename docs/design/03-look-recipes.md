@@ -257,7 +257,7 @@ Customize drops the effects no remaining look uses: Reverse outline, Hollow and 
 
 ## Note mode (text partway through the video)
 
-The top bar's **Adding a: Title / Note** switch. A note is quiet context at a moment in the video, not a hook.
+The **Adding a: Title / Note** switch at the top of Customize. A note is quiet context at a moment in the video, not a hook.
 
 - Words: one box, "Your note". No subtext. A long note wraps onto balanced lines (up to 4) instead of shrinking;
   Enter still breaks lines by hand.

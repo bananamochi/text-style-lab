@@ -199,7 +199,6 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
   <div class="card bar">
     <label class="btn" for="file2">Choose video<input type="file" id="file2" accept="video/*"></label>
     <span class="small" id="vidName">No video yet, so the looks use sample footage. It stays on your computer.</span>
-    <div class="catw"><span class="lbl">Adding a</span><div class="seg" role="group" aria-label="What you are adding" id="tmode"><button data-t="title">Title</button><button data-t="note">Note</button></div></div>
     <label class="catw"><span class="lbl">Category</span><select id="cat"></select></label>
     <p class="feel hidden" id="feel"></p>
   </div>
@@ -260,8 +259,10 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
           <section class="card cust" aria-labelledby="custH">
             <div class="hd"><h2 id="custH">Customize</h2><button class="linkb" id="reset">Reset look</button></div>
             <p class="sub hidden" id="tuneSub"></p>
+            <span class="lbl" style="margin-top:0">Adding a</span>
+            <div class="seg" role="group" aria-label="What you are adding" id="tmode" style="margin-bottom:14px"><button data-t="title">Title</button><button data-t="note">Note for partway through</button></div>
             <div class="seg hidden" role="group" aria-label="Lines" id="mode"><button data-m="two">Title + subtext</button><button data-m="one">Title only</button></div>
-            <label class="lbl" for="wT" style="margin-top:0" id="wTL">Your title</label>
+            <label class="lbl" for="wT" id="wTL">Your title</label>
             <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title"></textarea>
             <p class="small hint">Enter starts a new line.</p>
             <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
@@ -940,7 +941,8 @@ function checks(){
   if(spans.some(sp=>sp._shrunk))out.push(['bad','<b>Shrunk to fit.</b> A line was too long, so it was made smaller. Shorter words look better.']);
   /* One badge when everything passes; only the problems show when something needs a fix. */
   const bad=out.filter(o=>o[0]!=='ok');
-  $('checks').innerHTML=bad.length?bad.map(([k,h])=>`<li class="${k}">! ${h}</li>`).join(''):`<li class="ok ready"><details><summary>✓ <b>Ready to post</b> <span class="small" style="margin:0">(details)</span></summary><ul>${out.map(([,h])=>`<li>${h}</li>`).join('')}</ul></details></li>`;
+  /* Quiet when everything passes: only a problem is worth the space. */
+  $('checks').innerHTML=bad.map(([k,h])=>`<li class="${k}">! ${h}</li>`).join('');
 }
 
 /* ---------- fine-tune controls ---------- */
