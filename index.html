@@ -545,7 +545,7 @@ function tuned(r){
   if(T.subPos)o.subFirst=T.subPos==='above'?1:0;
   if(T.subFont){o.sub.font=T.subFont[0];o.sub.w=T.subFont[1];o.sub.i=T.subFont[2]}
   /* Locked pairings: script letters join up, so no all caps, no spacing and no outline. */
-  [o.title,o.sub].forEach(l=>{if(!SCRIPT.includes(l.font))return;l.caps=0;l.track=0;if(['outline','routline','hollow'].includes(layersOf(l).edge)){l.stroke=null;l.fx=fxs(l).filter(f=>f!=='hollow').join(' ')||null}});
+  [o.title,o.sub].forEach(l=>{if(!SCRIPT.includes(l.font))return;l.caps=0;l.track=0;if(['outline','routline','hollow'].includes(layersOf(l).edge)){l.stroke=null;l.fx=fxs(l).filter(f=>f!=='hollow').join(' ')||null}if(fxs(l).includes('wave'))l.fx=fxs(l).filter(f=>f!=='wave').join(' ')||null});
   const k=(T.size||100)/100;
   o.title.px=Math.max(minPx(o.title.font),Math.round(o.title.px*k));o.sub.px=Math.max(minPx(o.sub.font),Math.round(o.sub.px*Math.min(1.15,Math.max(1,k))));
   return o;
@@ -781,12 +781,12 @@ function renderTune(r){
     if(name){rg[0].querySelector('label').textContent=name;const inp=$('rng_'+g);if(document.activeElement!==inp)inp.value=st.tune[key]||100;rg[1].querySelector('output').textContent=(st.tune[key]||100)+'%'}});
   const subOn=!!r.sub&&st.mode==='two';$('cSubL').classList.toggle('hidden',!subOn);$('cSub').classList.toggle('hidden',!subOn);
   if(subOn)sw($('cSub'),r.sub.color,c=>st.tune.subColor=c,textVs(DS));
-  $('fxWarn').textContent=SCRIPT.includes(T.font)?'Locked for script fonts: All caps, Spaced out, Outline, Reverse outline and Hollow. They make joined letters hard to read.':'';
+  $('fxWarn').textContent=SCRIPT.includes(T.font)?'Locked for script fonts: All caps, Spaced out, Outline, Reverse outline, Hollow and Wave. They make joined letters hard to read.':'';
   $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color. Crossed-out swatches would be hard to read here.';
   $('size').value=st.tune.size||100;$('sizeV').textContent=(st.tune.size||100)+'%';$('caps').checked=!!T.caps;
   {const scr=SCRIPT.includes(T.font),why='Locked for script fonts: their letters join up, so all caps and spacing read badly.';
    ['caps','spaced'].forEach(id=>{const i=$(id);i.disabled=scr;i.parentElement.classList.toggle('locked',scr);i.parentElement.title=scr?why:''});
-   $('trts').querySelectorAll('.trt').forEach(b=>{const lk=scr&&b.dataset.g==='edge'&&['outline','routline','hollow'].includes(b.dataset.k);b.disabled=lk;b.classList.toggle('locked',lk);b.title=lk?'Locked for script fonts: an outline fills in their thin joins.':''})}
+   $('trts').querySelectorAll('.trt').forEach(b=>{const lk=scr&&((b.dataset.g==='edge'&&['outline','routline','hollow'].includes(b.dataset.k))||b.dataset.k==='wave');b.disabled=lk;b.classList.toggle('locked',lk);b.title=lk?(b.dataset.k==='wave'?'Locked for script fonts: the wave splits joined letters apart.':'Locked for script fonts: an outline fills in their thin joins.'):''})}
   document.querySelectorAll('#place button').forEach(b=>b.setAttribute('aria-pressed',TOPS[b.dataset.p]===Math.round(st.y)));
   document.querySelectorAll('#align button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.align));
   {const sf=tuned(curRec()).subFirst?'above':'below';document.querySelectorAll('#subPos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sf))}
