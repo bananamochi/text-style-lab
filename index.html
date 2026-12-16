@@ -99,6 +99,9 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .pairs{display:flex;flex-wrap:wrap;gap:8px}
 .pair{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500}
 .pdd .n{flex:1}.pdd .tg{font-size:12px;color:var(--muted,#6b6b6b);font-weight:400}.pdd li[aria-selected=true]::after{margin-left:8px}.ac.none{background:var(--soft);color:var(--ink);font-weight:600;font-size:15px}.pdd .ac{flex:0 0 auto}
+.presets{display:flex;flex-wrap:wrap;gap:10px}.pre{flex-direction:column;gap:6px;min-height:0;padding:8px 6px;width:76px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-weight:500}
+.pre[aria-pressed=true]{border:2px solid var(--ink);padding:7px 5px}.pre .dots{display:inline-flex}.pre .dots i{width:26px;height:26px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:block}.pre .dots i+i{margin-left:-9px}.pre .pn{font-size:12px;line-height:1.2;text-align:center}
+.linkbtn{border:0;background:none;padding:0;min-height:0;font:inherit;text-decoration:underline;color:inherit;cursor:pointer}
 .pair .ac,.pdd .ac{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:30px;padding:0 6px;border-radius:999px;border:1px solid rgba(0,0,0,.2)}.pair .ac b,.pdd .ac b{display:inline-block}.pair .dd{display:inline-flex}.pair .dd i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:block}.pair .dd i+i{margin-left:-7px}
 .pair[aria-pressed=true]{border:2px solid var(--ink);font-weight:650}
 .chip[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--card) inset}
@@ -240,13 +243,10 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
             <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext"></div>
             <p class="small" style="margin-top:6px">Your words stay the same when you switch looks.</p>
-            <span class="lbl">Color pairs</span>
-            <div class="fdd pdd" id="pairs"></div>
-            <p class="swl" id="pairNote"></p>
+            <span class="lbl">Colors</span>
+            <div class="presets" id="presets" role="group" aria-label="Color presets"></div>
+            <p class="swl" id="presetNote"></p>
             <button class="mini hidden" id="haloBtn" type="button" aria-pressed="false">Add a soft dark halo</button>
-            <span class="lbl">Title color</span>
-            <div class="sw" id="cText"></div>
-            <p class="swl" id="colNote"></p>
             <span class="lbl">Title font</span>
             <div class="fdd" id="fonts"></div>
             <div class="prow" style="justify-content:flex-start;margin-top:12px;gap:18px"><label class="toggle"><input type="checkbox" id="caps"> All caps</label><label class="toggle"><input type="checkbox" id="spaced"> Spaced out</label></div>
@@ -255,6 +255,9 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <details class="morefx" id="moreFx"><summary>More: effects and placement</summary>
               <span class="lbl">Size</span>
               <div class="range"><input type="range" id="size" min="80" max="130" value="100" aria-label="Size"><span id="sizeV">100%</span></div>
+              <span class="lbl">Title color</span>
+              <div class="sw" id="cText"></div>
+              <p class="swl" id="colNote"></p>
               <span class="lbl" id="cSubL">Subtext color</span>
               <div class="sw" id="cSub"></div>
               <span class="lbl">Subtext font</span>
@@ -344,7 +347,7 @@ const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
 /* ---------- state ---------- */
 let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false,ui:false};
-try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);st.stage=st.stage===3?1:0;st.mode='two';st.concept='';if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);st.stage=st.stage===3?1:0;st.mode='two';st.pair=null;st.concept='';if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={}}catch(e){}
 const save=()=>{try{localStorage.setItem('tsl-app',JSON.stringify(st))}catch(e){}};
 let sig={};try{sig=JSON.parse(localStorage.getItem('tsl-signature')||'{}')}catch(e){}
 const list=k=>((window[k]||{})[st.cat]||[]);
@@ -462,6 +465,60 @@ function colorPairs(h,slot,foot,subSafe,thin){
 function pairSlot(D){const sl=colorSlots(D)[0];return{sl,kind:!sl?null:sl[2]==='box'?'box':sl[2]==='hl'?'hl':sl[2]==='stroke'||sl[2]==='fxc'||(has(D,'glow')&&D.shc==='ink')?'wrap':has(D,'glow')?'glow':'shadow'}}
 function pairFor(name,D,sc,subOn){const {sl,kind}=pairSlot(D);if(!sl&&!subOn)return null;
   const x=colorPairs(hsv(col('accent',sc)).h,kind,sc.bg||[],false,!TSL.heavy(D)).find(p=>p.name===name);return x?Object.assign({key:sl?sl[0]:'subColor',field:sl?sl[2]:null},x):null}
+/* ---------- color presets ---------- */
+/* Designed sets per kind of look: t = title, f = the look's second color (box, highlighter, outline, shadow or glow), s = subtext.
+   They follow the color rules in docs/design/07-pairing-audit.md: light against dark first, one loud color, quiet subtext. */
+const PRESETS={
+  box:[['Orange','#141414','#f26b1d','#ffffff'],['Yellow','#141414','#ffd23f','#ffffff'],['Pine','#f6efe3','#1f4d3a','#f6efe3']],
+  marker:[['Butter','#1d1915','#ffe27a','#ffffff'],['Mint','#12312a','#b8f0d8','#ffffff'],['Blush','#3a1420','#ffc9d6','#ffffff']],
+  outline:[['Navy','#ffffff','#1b2a6b','#ffffff'],['Sunny','#ffd23f','#141414','#ffffff'],['Plum','#ffb3c7','#4a1340','#ffffff']],
+  caps:[['Clean','#ffffff','#141414','#ffd23f'],['Sunny','#ffd23f','#141414','#ffffff'],['Ember','#ff5a36','#141414','#ffffff']],
+  serif:[['Cream','#f6efe3','#141414','#e9c9a0'],['Blush','#ffd6dc','#141414','#ffffff'],['Gold','#f3c969','#141414','#f6efe3']],
+  soft:[['Peach','#fff3e6','#141414','#ffb58a'],['Lilac','#e3d6ff','#141414','#ffffff'],['Sunny','#ffd23f','#141414','#ffffff']]};
+const SERIFS=['Playfair Display','Instrument Serif','EB Garamond','Aboreto','Special Elite','Roboto Slab','Fraunces','DM Serif Display','Courier Prime'];
+function lookKind(r){const t=r.title,L=layersOf(t);if(L.bg==='marker')return'marker';if(L.bg||r.panel)return'box';if(L.edge&&L.edge!=='hollow')return'outline';
+  if(SCRIPT.includes(t.font)||SERIFS.includes(t.font))return'serif';if(TSL.heavy(t)&&(t.caps||['Bebas Neue','Anton','Bungee'].includes(t.font)))return'caps';return'soft'}
+/* Moves c lighter or darker (keeping its hue) until it reaches need:1 against every color in vs. Returns null if it can't. */
+function shiftTo(c,vs,need){if(!vs.length||vs.every(b=>ratio(c,b)>=need))return c;const dark=vs.reduce((a,b)=>a+lum(b),0)/vs.length>.4;let q=hsv(c);
+  for(let i=0;i<24;i++){q=dark?{h:q.h,s:q.s,v:Math.max(0,q.v-.04)}:{h:q.h,s:Math.max(0,q.s-.04),v:Math.min(1,q.v+.04)};const x=fromHsv(q.h,q.s,q.v);if(vs.every(b=>ratio(x,b)>=need))return x}return null}
+/* A quiet subtext color next to title color t: a pale tint of its hue, or white, or ink, whichever reads on vs. */
+function quietSub(t,vs){const q=hsv(t);for(const c of [q.s>.35?fromHsv(q.h,.16,1):'#ffffff','#ffffff','#1d1915'])if(!vs.length||vs.every(b=>ratio(c,b)>=TUNING.minContrast))return c;return null}
+/* Where each color goes on this look, and what the text sits on. */
+function slotsNow(r,D,DS,sc){const {sl,kind}=pairSlot(D),C=k=>col(k,sc),foot=sc.bg||[];
+  const key=r.panel?'panelColor':sl?sl[0]:null,k=r.panel?'box':kind;
+  /* A soft halo carries thin letters on dark or mixed footage, but not on mostly light footage (measured on real frames). */
+  const lightish=foot.length&&foot.reduce((a,b)=>a+lum(b),0)/foot.length>.45;
+  const onT=f=>k==='box'||k==='hl'||(k==='wrap'&&!(haloOf(D)&&lightish))?[f]:haloOf(D)&&!lightish?[C('ink')]:foot;
+  const onS=DS?(DS.box?[C(DS.box)]:DS.stroke?[C(DS.stroke)]:haloOf(DS)?[C('ink')]:r.panel?[col(st.tune.panelColor||r.panel.color,sc)]:foot):foot;
+  return{key,k,onT,onS,need:k==='box'||k==='hl'?4.5:3}}
+function presetsFor(r,D0,DS0,sc){let D;
+  /* Built from the look as designed, so the list doesn't change once a preset is applied. */
+  const base=curRec(),foot=sc.bg||[],C=k=>col(k,sc),subOn=!!r.sub&&st.mode==='two';
+  const B=adapt(base,'title',sc.kind),BS=adapt(base,'sub',sc.kind),bs=pairSlot(B).sl,Z=slotsNow(base,B,BS,sc);D=B;
+  const out=[{name:'Original',orig:1,dots:[C(B.color),base.panel?col(base.panel.color,sc):bs?C(B[bs[2]]):null,subOn?C(BS.color):null].filter(Boolean)}];
+  const make=(name,t,f,sub)=>{let halo=false;
+    if(Z.key&&Z.k!=='glow'&&ratio(t,f)<Z.need){f=shiftTo(f,[t],Z.need);if(!f)return null}
+    /* Bare thin letters get a safety margin: the sampled colors are averages, the real pixels vary more. */
+    const needT=TSL.heavy(B)?TUNING.minContrast:4.5;
+    const vt=Z.onT(f);if(vt!==foot||!foot.length||vt.every(b=>ratio(t,b)>=needT)){}
+    else{const lightFoot=foot.reduce((a,b)=>a+lum(b),0)/foot.length>.45;const t2=lightFoot&&hsv(t).s<.25?'#1d1915':shiftTo(t,foot,needT);
+      if(t2&&(!lightFoot||t2==='#1d1915'||hsv(t2).v>.15))t=t2;else if(!D.box&&!D.stroke&&ratio(t,C('ink'))>=TUNING.minContrast)halo=true;else return null}
+    let s2=null;if(subOn){const vs=halo?[C('ink')]:Z.onS;s2=vs.every(b=>ratio(sub,b)>=TUNING.minContrast)?sub:quietSub(t,vs)}
+    return{name,t,f:Z.key?f:null,s:s2,halo,dots:[t,Z.key?f:null,s2].filter(Boolean)}};
+  const v=colorPairs(hsv(C('accent')).h,Z.k,foot,false,!TSL.heavy(D))[0];
+  /* On a halo, a pale version of the video's color reads best (pastels at full strength blur into light footage). */
+  if(v&&frames.length){const vt=haloOf(B)&&!B.box&&!B.stroke&&lum(v.t)>.3?fromHsv(hsv(v.t).h,.1,1):v.t;const x=make('Your video',vt,v.f,quietSub(vt,Z.onS)||'#ffffff');if(x)out.push(x)}
+  for(const [n,t,f,sub] of PRESETS[lookKind(base)]){const x=make(n,t,f,sub);if(x)out.push(x)}
+  return out.slice(0,5)}
+function applyPreset(x){const T=st.tune;['color','subColor','panelColor','cBg','cEdge','cSh','cDbl','mine','subAuto'].forEach(k=>delete T[k]);
+  if(x.orig){delete T.preset;delete T.halo;return}
+  T.preset=x.name;T.color=x.t;if(x.halo)T.halo=true;else delete T.halo;
+  const r=curRec(),D=adapt(tuned(r),'title',scNow.kind),Z=slotsNow(r,D,null,scNow);if(Z.key&&x.f&&!x.halo)T[Z.key]=x.f;if(x.s){T.subColor=x.s;T.subAuto=1}}
+/* Matching: when the creator changes one color, the others follow so the look stays readable. */
+function matchColors(from){const r=curRec(),T=st.tune;if(!scNow)return;const tr=tuned(r),D=adapt(tr,'title',scNow.kind),DS=adapt(tr,'sub',scNow.kind),Z=slotsNow(r,D,DS,scNow),sc=scNow;
+  const t=col(D.color,sc),f=Z.key==='panelColor'?col(tr.panel.color,sc):Z.key?col(D[pairSlot(D).sl[2]],sc):null;
+  if(f&&Z.k!=='glow'&&ratio(t,f)<Z.need){if(from==='title'){const f2=shiftTo(f,[t],Z.need);if(f2)T[Z.key]=f2}else{const t2=shiftTo(t,[f],Z.need);if(t2)T.color=t2}}
+  if(r.sub&&(T.subAuto||!T.subColor)){const t3=col(adapt(tuned(r),'title',sc.kind).color,sc),s2=quietSub(t3,Z.onS);if(s2){T.subColor=s2;T.subAuto=1}}}
 /* A small "Aa" sample for a pair chip: the title color with the second color used the way this look uses it. */
 function pairChip(x,kind,D,foot){
   const bg=foot.length>1?`linear-gradient(135deg,${foot.join(',')})`:foot[0]||'#777',ff=`'${D.font}'`,w=D.w||700,fs=D.i?'italic':'normal';
@@ -572,6 +629,7 @@ function tuned(r){
   if(T.caps!=null)o.title.caps=T.caps?1:0;
   if(T.spaced!=null)o.title.track=T.spaced?Math.max(o.title.track||0,.12):0;
   if(T.subPos)o.subFirst=T.subPos==='above'?1:0;
+  if(T.panelColor&&o.panel)o.panel=Object.assign({},o.panel,{color:T.panelColor});
   /* One tap from Customize: a soft dark halo behind both lines, for footage with bright and dark parts. */
   if(T.halo){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));if(!T.subColor)o.sub=clone(T.subBase);o.light=Object.assign({},o.light,{sub:{}});o.busy=Object.assign({},o.busy,{sub:{}});
     [o.title,o.sub].forEach(l=>{if(l.box||l.stroke)return;l.fx=[...fxs(l).filter(f=>!['glow','hard','long'].includes(f)),'glow'].join(' ');l.shc='ink';l.shk=.8;l.shadow=false})}
@@ -809,36 +867,27 @@ function renderTune(r){
     if(own&&weak(own)){const n=document.createElement('span');n.className='swl weakNote';n.textContent='Your color is hard to read here.';el.appendChild(n)}};
   const D=(spans[0]&&spans[0]._spec)||T,DS=spans[1]&&spans[1]._spec,C=k=>col(k,sc),foot=sc.bg||[];
   const textVs=sp=>sp?(sp.box?[C(sp.box)]:sp.stroke?[C(sp.stroke)]:has(sp,'marker')?[C(sp.hl||sp.fxc||'accent')]:haloOf(sp)?[C('ink')]:foot):foot;
-  sw($('cText'),D.color,c=>{st.tune.color=c;if(st.pair){st.pair=null;renderLooksSoon()}},textVs(D));
+  sw($('cText'),D.color,c=>{st.tune.color=c;st.tune.mine=1;matchColors('title')},textVs(D));
   const slots=colorSlots(D);
-  {const {sl,kind}=pairSlot(D),subOn2=!!r.sub&&st.mode==='two';
-   const P0=(sl||subOn2)?colorPairs(hsv(C('accent')).h,kind,foot,!sl&&haloOf(DS),!TSL.heavy(D)):[];
-   /* Order: the three strongest built pairs, then hand-picked ones (warm first for food, home and outdoors), then the rest. */
-   const warm=['food','home','outdoor','gardening','diy'].includes(st.cat),HO=warm?['Black & orange','Pine & cream','Black & yellow']:['Black & yellow','Black & orange','Pine & cream'];
-   const ORD=['Contrast','Pop','Classic',...HO,'Soft contrast','Playful'];const P=P0.slice().sort((a,b)=>ORD.indexOf(a.name)-ORD.indexOf(b.name));
-   const cur2=sl?st.tune[sl[0]]:st.tune.subColor;
-   const on=P.findIndex(x=>st.pair===x.name&&st.tune.color===x.t&&cur2===x.f);
-   const opts=[{key:'none',html:`<span class="ac none" aria-hidden="true">Aa</span><span class="n">No pair</span><span class="tg">the look's own colors</span>`,label:'No pair'}].concat(P.map((x,i)=>({key:String(i),label:x.name,html:`${pairChip(x,kind,D,foot)}<span class="n">${x.name}</span><span class="tg">${x.hand||x.name==='Classic'?'classic':'from your video'}</span>`})));
-   pickDrop($('pairs'),opts,on<0?'none':String(on),'Color pair',k=>{
-     if(k==='none'){st.pair=null;delete st.tune.color;delete st.tune.subColor;if(sl)delete st.tune[sl[0]]}
-     else{const x=P[+k];st.pair=x.name;st.tune.color=x.t;if(sl)st.tune[sl[0]]=x.f;else st.tune.subColor=x.f}
-     renderLooksSoon()});
-   const what=!sl?'subtext':kind==='box'?(D.box&&D.round?'pill':'box'):kind==='hl'?'highlighter':kind==='glow'?'glow':sl[1].toLowerCase().replace(' color','');
-   const nHand=P.filter(x=>x.hand).length;
-   $('pairNote').textContent=P.length?`Title color first, then the ${what} on this look. ${P.length-nHand} pairs are built to stand out from your ${frames.length?'video':'footage'}${nHand?', '+nHand+' are classic poster pairs':''}. A pair shows on every look; pick "No pair" to go back.`:(sl||subOn2)?'This footage has bright and dark parts behind the text, so no color is easy to read on its own. A soft dark halo fixes that.':'This look has no second color to pair with.';
-   $('pairs').classList.toggle('hidden',!P.length);
+  {/* Color presets: Original, From your video, and 3 designed sets for this kind of look. */
+   const PS=presetsFor(r,D,DS,sc);
+   $('presets').innerHTML=PS.map((x,i)=>`<button type="button" class="pre" data-i="${i}" aria-pressed="${(st.tune.preset||'Original')===x.name}" aria-label="${esc(x.name)} colors"><span class="dots" aria-hidden="true">${x.dots.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="pn">${esc(x.name)}</span></button>`).join('');
+   $('presets').querySelectorAll('.pre').forEach(b=>b.onclick=()=>{applyPreset(PS[+b.dataset.i]);draw()});
+   const edited=st.tune.preset&&st.tune.preset!=='Original'&&st.tune.mine;
+   $('presetNote').innerHTML=(PS.some(x=>x.halo)?'Some presets add a soft dark halo so they stay readable on your footage. ':'')+'Change a single color under More; the others adjust to stay readable.'+(edited?' <button type="button" class="linkbtn" id="presetReset">Reset to preset</button>':'');
+   if(edited)$('presetReset').onclick=()=>{const x=PS.find(p=>p.name===st.tune.preset);if(x)applyPreset(x);draw()};
    /* Never a dead end: when colors can't work on the footage alone, offer the halo. */
-   const needHalo=(!P.length&&(sl||subOn2))||(textVs(D)===foot&&foot.length&&ROLES.concat(vids.map(h=>[h])).every(([k])=>Math.min(...foot.map(b=>ratio(col(k,sc)||k,b)))<TUNING.minContrast));
+   const needHalo=textVs(D)===foot&&foot.length&&ROLES.concat(vids.map(h=>[h])).every(([k])=>Math.min(...foot.map(b=>ratio(col(k,sc)||k,b)))<TUNING.minContrast);
    $('haloBtn').classList.toggle('hidden',!(needHalo||st.tune.halo)||!!D.box||!!D.stroke);
    $('haloBtn').textContent=st.tune.halo?'Remove the dark halo':'Add a soft dark halo';$('haloBtn').setAttribute('aria-pressed',!!st.tune.halo)}
   GROUPS.forEach(([g])=>{const box=$('trts').querySelector(`.lctl[data-g="${g}"]`),cl=box.querySelector('.cl'),[key,lab]=STRENGTH[g],name=L[g]&&lab(L[g]),mine=slots.filter(x=>x[3]===g);
     box.classList.toggle('hidden',!L[g]||(!name&&!mine.length));if(!L[g])return;
     const sig=mine.map(x=>x[0]).join();if(cl.dataset.sig!==sig){cl.innerHTML=mine.map(([k,n])=>`<span class="lbl">${n}</span><div class="sw" data-k="${k}"></div>`).join('');cl.dataset.sig=sig}
-    mine.forEach(([k,,f])=>sw(cl.querySelector(`[data-k="${k}"]`),D[f],c=>st.tune[k]=c,[C(D.color)]));
+    mine.forEach(([k,,f])=>sw(cl.querySelector(`[data-k="${k}"]`),D[f],c=>{st.tune[k]=c;st.tune.mine=1;matchColors('second')},[C(D.color)]));
     const rg=box.querySelectorAll('.rng');rg.forEach(x=>x.classList.toggle('hidden',!name));
     if(name){rg[0].querySelector('label').textContent=name;const inp=$('rng_'+g);if(document.activeElement!==inp)inp.value=st.tune[key]||100;rg[1].querySelector('output').textContent=(st.tune[key]||100)+'%'}});
   const subOn=!!r.sub&&st.mode==='two';$('cSubL').classList.toggle('hidden',!subOn);$('cSub').classList.toggle('hidden',!subOn);
-  if(subOn)sw($('cSub'),r.sub.color,c=>st.tune.subColor=c,textVs(DS));
+  if(subOn)sw($('cSub'),r.sub.color,c=>{st.tune.subColor=c;st.tune.mine=1;delete st.tune.subAuto},textVs(DS));
   $('fxWarn').textContent=SCRIPT.includes(T.font)?'Locked for script fonts: All caps, Spaced out, Outline, Reverse outline, Hollow and Wave. They make joined letters hard to read.':'';
   $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color. A line through a swatch means that color would be hard to read on the footage behind the title'+(haloOf(D)||D.box||D.stroke?'.':'; a soft dark halo, a box or an outline fixes that.');
   $('size').value=st.tune.size||100;$('sizeV').textContent=(st.tune.size||100)+'%';$('caps').checked=!!T.caps;

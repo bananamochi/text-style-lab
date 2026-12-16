@@ -69,6 +69,8 @@ Summary: 5 keep, 22 tune, 4 rework, 1 retire (plus the older Handwritten note, a
 
 ## Color pairing rules
 
+(These rules now drive the color presets: each designed preset follows them, and the matching behavior keeps a creator's own changes inside them. See "Color presets" in 03-look-recipes.md.)
+
 A color pair is two colors: the **title color** and a **second color** that goes wherever the look needs one (box, highlighter, outline, halo, shadow, glow, or the subtext when the look has none of those).
 
 ### Contrast (hard rules, checked in code)

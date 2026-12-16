@@ -166,7 +166,7 @@ Fixes made while drafting:
 - **Script fonts are locked out of** All caps, Spaced out, Outline, Reverse outline and Hollow. Their letters join up, so these make them hard to read. The renderer ignores caps and spacing on a script font, the app drops those settings when you switch to one, and the controls show as locked with the reason.
 - **On busy footage only heavy fonts get the automatic outline** (display fonts such as Anton or Bebas Neue, or weight 700+ upright). Thinner or elegant letters (serifs, italics, light weights) get a soft dark halo instead, which looks cleaner and still wraps every letter. The halo counts toward the contrast check. Before and after: `busy-before-after.png`.
 
-## Update: color pairs
+## Update: color pairs (replaced by color presets, below)
 
 Colors taken only from the video can make the text blend in. Customize now offers **Color pairs**: two colors that work together and stand out from the footage. They are built on the color wheel from the video's main color: **Opposite** (a tint of the video's color with its opposite), **Pop** (the bright opposite with ink), **Split**, **Triad**, and a neutral **Classic** (cream with ink). The first color goes to the title. The second goes to the look's box, highlighter, outline, shadow or glow, or to the subtext if the look has none. Pairs are checked before they're offered: 4.5:1 against a box or highlighter, 3:1 against an outline or shadow, and 3:1 against the footage unless a box, outline or dark halo wraps the letters. On light footage the roles flip to dark text.
 
@@ -183,3 +183,15 @@ Each category recommends 6 looks, and no two are the same kind of treatment. The
 A look that is a near-copy of one of the six is sidelined: it stays in the shared library but leaves that category (see `SIMILAR`). The newer handwritten look replaces the older handwritten note everywhere.
 
 Any look can put its subtext above or below the title (Customize, Subtext). A look can set its own line gap (`gap`, in px; negative pulls the lines together).
+
+## Color presets
+
+Color pairs are replaced by **color presets**, the way template tools offer a few color sets per design. Each look shows up to 5:
+
+- **Original**: the look as designed.
+- **Your video**: built from the video's main color (once a video is loaded).
+- **Three designed sets** for the kind of look: box looks (Orange, Yellow, Pine), highlighter (Butter, Mint, Blush), outlines (Navy, Sunny, Plum), bold caps (Clean, Sunny, Ember), serif and handwritten (Cream, Blush, Gold), soft (Peach, Lilac, Sunny). See `PRESETS` in `index.html`.
+
+Each preset sets the title color, the look's second color (box, highlighter, outline, shadow, glow or panel) and a quiet subtext color. Before it is offered it is checked on the footage: the second color shifts lighter or darker until the text reaches 4.5:1 on a box or highlighter or 3:1 against an outline; bare text must reach 3:1 against the footage (4.5:1 for thin letters). If it can't, the title shifts darker (light footage) or a soft dark halo is added; if neither works the preset is not shown. A preset changes only the look you are on.
+
+**Matching:** the single colors live under More. Change the title color and the box, outline or shadow shifts to stay readable against it; change the second color and the title shifts instead. The subtext follows as a pale tint of the title's hue, or white or ink, until you pick a subtext color yourself. "Reset to preset" puts the preset back.
