@@ -65,6 +65,8 @@ Keep = no change needed. Tune = small fix. Rework = the pairing itself needs to 
 
 Summary: 5 keep, 22 tune, 4 rework, 1 retire (plus the older Handwritten note, already sidelined).
 
+**Status: applied.** Every subtext is raised to at least 50 px capitals (a floor in `looks/library.js`), the tune and rework fixes above are in, Script signature is retired in favor of Script + serif caps, and Food and Gardening no longer repeat a title font (Sticker replaces Bold outline and Reverse outline there). A load-time check now fails if a category's six repeat a title font.
+
 ## Color pairing rules
 
 A color pair is two colors: the **title color** and a **second color** that goes wherever the look needs one (box, highlighter, outline, halo, shadow, glow, or the subtext when the look has none of those).
@@ -94,6 +96,6 @@ A color pair is two colors: the **title color** and a **second color** that goes
 
 ### How many pairs to show
 
-15. Show at most 6: 3 built from the video (Contrast, Pop, Classic) and 3 hand-picked (Pine & cream, Black & orange, Black & yellow). Today the app can show 8, which is too many to compare at a glance. Soft contrast and Playful can come back as a "More pairs" option.
-16. Every chip previews the pair on the look ("Aa" in the title color with the second color used the way the look uses it), and the note under the chips says where the second color goes.
+15. Pairs live in a dropdown, so all of them fit without crowding the panel. Order: No pair, then Contrast, Pop and Classic, then the 3 hand-picked pairs, then Soft contrast and Playful. Each row says whether it comes from the video or is a classic pair.
+16. Every row previews the pair on the look ("Aa" in the title color with the second color used the way the look uses it), and the note under the chips says where the second color goes.
 17. Hand-picked pairs can be weighted by category: warm pairs (Black & orange, Pine & cream) first for food, home and outdoor; Black & yellow first for fitness, money and tech.
