@@ -98,7 +98,7 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .chip.weak{opacity:.35;background-image:linear-gradient(135deg,transparent 46%,var(--ink) 46% 54%,transparent 54%)!important}.weakNote{flex-basis:100%;margin:2px 0 0;color:#9a3412}.warn{color:#9a3412}.warn:empty{display:none}
 .pairs{display:flex;flex-wrap:wrap;gap:8px}
 .pair{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:500}
-.pair .dd{display:inline-flex}.pair .dd i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:block}.pair .dd i+i{margin-left:-7px}
+.pair .ac{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:30px;padding:0 6px;border-radius:999px;border:1px solid rgba(0,0,0,.2)}.pair .ac b{display:inline-block}.pair .dd{display:inline-flex}.pair .dd i{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.25);display:block}.pair .dd i+i{margin-left:-7px}
 .pair[aria-pressed=true]{border:2px solid var(--ink);font-weight:650}
 .chip[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--card) inset}
 .swl{font-size:12px;color:var(--muted);width:100%;margin:2px 0 0}
@@ -242,6 +242,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <span class="lbl">Color pairs</span>
             <div class="pairs" id="pairs" role="group" aria-label="Color pairs"></div>
             <p class="swl" id="pairNote"></p>
+            <button class="mini hidden" id="haloBtn" type="button" aria-pressed="false">Add a soft dark halo</button>
             <span class="lbl">Title color</span>
             <div class="sw" id="cText"></div>
             <p class="swl" id="colNote"></p>
@@ -350,6 +351,8 @@ const firstSix=()=>list('LOOKS');
 const rest=()=>list('MORE').concat(list('EXTRA'));
 const allLooks=()=>(sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
 const SCRIPT=TSL.SCRIPT;
+/* A dark halo (ink glow) wraps every letter, so the letters are read against it, not the footage. */
+const haloOf=sp=>!!sp&&fxs(sp).includes('glow')&&sp.shc==='ink';
 /* Style families for the filter in Pick a look. A look can be in more than one. */
 const FAM=[['box','Boxes & labels'],['outline','Outlines'],['shadow','Shadows & glows'],['script','Handwritten'],['fun','Fun effects']];
 function famsOf(r){const t=r.title,L=layersOf(t),f=new Set();if(L.bg)f.add('box');if(L.edge)f.add('outline');if(L.sh)f.add('shadow');if(SCRIPT.includes(t.font))f.add('script');if(L.mo||['sticker','double'].includes(L.edge)||['glow','long'].includes(L.sh)||r.rotate)f.add('fun');return f}
@@ -415,10 +418,12 @@ const fromHsv=(H,S,V)=>{const f=n=>{const k=(n+H/60)%6;return V-V*S*Math.max(0,M
    Built on the color wheel from the video's main color (h): its opposite, a split and a triad, plus a neutral pair.
    Each pair is [title color, second color]. The second color goes to the look's box, outline, shadow or glow,
    or to the subtext when the look has none. Every pair is checked for contrast before it is offered. */
-function colorPairs(h,slot,foot){
+/* subSafe: the text has its own dark halo, so the footage behind doesn't matter. */
+function colorPairs(h,slot,foot,subSafe){
   const lightFoot=foot.length&&foot.reduce((a,c)=>a+lum(c),0)/foot.length>.45;
   const light=x=>fromHsv((x+360)%360,.36,1),dark=x=>fromHsv((x+360)%360,.8,.42),mid=x=>fromHsv((x+360)%360,.75,.97),vivid=x=>fromHsv((x+360)%360,.85,.78);
-  const S=[['Opposite',h,h+180],['Pop',h+180,null],['Split',h+150,h+210],['Triad',h+120,h+240],['Classic',null,null]];
+  /* Built from the video's main color on the color wheel. Names are plain words, not color theory. */
+  const S=[['Contrast',h,h+180],['Pop',h+180,null],['Soft contrast',h+150,h+210],['Playful',h+120,h+240],['Classic',null,null]];
   const out=[];
   for(const [name,a,b] of S){
     let t,f;
@@ -433,16 +438,36 @@ function colorPairs(h,slot,foot){
     if(slot&&slot!=='glow'){const need=slot==='box'||slot==='hl'?4.5:3;for(let i=0;i<20&&ratio(t,f)<need;i++){const q=hsv(f);f=lum(t)>lum(f)?fromHsv(q.h,q.s,Math.max(0,q.v-.05)):fromHsv(q.h,Math.max(0,q.s-.05),Math.min(1,q.v+.05))}}
     const okFoot=c=>!foot.length||foot.every(x=>ratio(c,x)>=3);
     /* A box, highlighter, outline or dark halo wraps every letter, so the footage behind doesn't matter. */
-    if(!['box','hl','wrap'].includes(slot)&&!okFoot(t))continue;
-    if(!slot&&!okFoot(f))continue;
+    if(!['box','hl','wrap'].includes(slot)&&!subSafe&&!okFoot(t))continue;
+    if(!slot&&!subSafe&&!okFoot(f))continue;
     out.push({name,t,f});
   }
+  /* Hand-picked pairs from poster, menu and cover design, the same whatever the video. [title, second] per slot kind. */
+  const CUR=[['Pine & cream',{box:['#f6efe3','#1f4d3a'],hl:['#1f4d3a','#e8dcc0'],wrap:['#f6efe3','#1f4d3a'],shadow:['#f6efe3','#1f4d3a'],glow:['#f6efe3','#e8743b'],sub:['#f6efe3','#f2b27a']}],
+    ['Black & orange',{box:['#141414','#f26b1d'],hl:['#141414','#ff9a52'],wrap:['#f26b1d','#141414'],shadow:['#f26b1d','#141414'],glow:['#ffb27a','#f26b1d'],sub:['#f26b1d','#ffffff']}],
+    ['Black & yellow',{box:['#141414','#ffd23f'],hl:['#141414','#ffd23f'],wrap:['#ffd23f','#141414'],shadow:['#ffd23f','#141414'],glow:['#fff1b0','#ffd23f'],sub:['#ffd23f','#ffffff']}]];
+  const okF=c=>!foot.length||foot.every(x=>ratio(c,x)>=3);
+  for(const [name,m] of CUR){const [t,f]=m[slot||'sub'];
+    if(!['box','hl','wrap'].includes(slot)&&!subSafe&&!okF(t))continue;
+    if(!slot&&!subSafe&&!okF(f))continue;
+    if(slot==='box'||slot==='hl'?ratio(t,f)<4.5:slot&&slot!=='glow'&&ratio(t,f)<3)continue;
+    out.push({name,t,f,hand:1})}
   return out;
 }
 /* Which pair applies to a title spec on given footage: returns {name,t,f,key} or null. key is where the second color goes. */
 function pairSlot(D){const sl=colorSlots(D)[0];return{sl,kind:!sl?null:sl[2]==='box'?'box':sl[2]==='hl'?'hl':sl[2]==='stroke'||sl[2]==='fxc'||(has(D,'glow')&&D.shc==='ink')?'wrap':has(D,'glow')?'glow':'shadow'}}
 function pairFor(name,D,sc,subOn){const {sl,kind}=pairSlot(D);if(!sl&&!subOn)return null;
   const x=colorPairs(hsv(col('accent',sc)).h,kind,sc.bg||[]).find(p=>p.name===name);return x?Object.assign({key:sl?sl[0]:'subColor',field:sl?sl[2]:null},x):null}
+/* A small "Aa" sample for a pair chip: the title color with the second color used the way this look uses it. */
+function pairChip(x,kind,D,foot){
+  const bg=foot.length>1?`linear-gradient(135deg,${foot.join(',')})`:foot[0]||'#777',ff=`'${D.font}'`,w=D.w||700,fs=D.i?'italic':'normal';
+  let a=`color:${x.t};font-family:${ff};font-weight:${w};font-style:${fs};font-size:17px;line-height:1;`;
+  if(kind==='box'||kind==='hl')a+=`background:${x.f};padding:2px 4px;border-radius:4px;`;
+  else if(kind==='wrap')a+=`-webkit-text-stroke:2px ${x.f};paint-order:stroke fill;`;
+  else if(kind==='shadow')a+=`text-shadow:2px 2px 0 ${x.f};`;
+  else if(kind==='glow')a+=`text-shadow:0 0 4px ${x.f},0 0 8px ${x.f};`;
+  const sub=kind?'':`<i style="color:${x.f};font-style:normal;font-size:11px;font-weight:600;margin-left:2px">a</i>`;
+  return `<span class="ac" aria-hidden="true" style="background:${bg}"><b style="${a}">Aa</b>${sub}</span>`}
 /* A look with the chosen pair applied, for the look cards. */
 function withPair(r,sc){
   if(!st.pair)return r;const o=clone(r),T=adapt(r,'title',sc.kind),x=pairFor(st.pair,T,sc,!!r.sub&&st.mode==='two');if(!x)return r;
@@ -528,7 +553,7 @@ function tuned(r){
   const o=clone(r),T=st.tune;
   /* The first tweak starts from the version on screen (it may be the readable version for light or busy footage),
      and from then on the creator's choices are kept as they are. */
-  const TK=['layers','font','color','caps','spaced','cBg','cEdge','cDbl','cSh','kPad','kEdge','kSh','kWave'];
+  const TK=['layers','font','color','caps','spaced','cBg','cEdge','cDbl','cSh','kPad','kEdge','kSh','kWave','halo'];
   if(TK.some(k=>T[k]!=null)){if(!T.base)T.base=clone(adapt(r,'title',(scNow||{}).kind||'dark'));o.title=clone(T.base);o.light=Object.assign({},o.light,{title:{}});o.busy=Object.assign({},o.busy,{title:{}})}
   if(T.subColor){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));o.sub=Object.assign(clone(T.subBase),{color:T.subColor});o.light=Object.assign({},o.light,{sub:{}});o.busy=Object.assign({},o.busy,{sub:{}})}
   if(T.layers)o.title=compose(o.title,T.layers);
@@ -543,6 +568,9 @@ function tuned(r){
   if(T.caps!=null)o.title.caps=T.caps?1:0;
   if(T.spaced!=null)o.title.track=T.spaced?Math.max(o.title.track||0,.12):0;
   if(T.subPos)o.subFirst=T.subPos==='above'?1:0;
+  /* One tap from Customize: a soft dark halo behind both lines, for footage with bright and dark parts. */
+  if(T.halo){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));if(!T.subColor)o.sub=clone(T.subBase);o.light=Object.assign({},o.light,{sub:{}});o.busy=Object.assign({},o.busy,{sub:{}});
+    [o.title,o.sub].forEach(l=>{if(l.box||l.stroke)return;l.fx=[...fxs(l).filter(f=>!['glow','hard','long'].includes(f)),'glow'].join(' ');l.shc='ink';l.shk=.8;l.shadow=false})}
   if(T.subFont){o.sub.font=T.subFont[0];o.sub.w=T.subFont[1];o.sub.i=T.subFont[2]}
   /* Locked pairings: script letters join up, so no all caps, no spacing and no outline. */
   [o.title,o.sub].forEach(l=>{if(!SCRIPT.includes(l.font))return;l.caps=0;l.track=0;if(['outline','routline','hollow'].includes(layersOf(l).edge)){l.stroke=null;l.fx=fxs(l).filter(f=>f!=='hollow').join(' ')||null}if(fxs(l).includes('wave'))l.fx=fxs(l).filter(f=>f!=='wave').join(' ')||null});
@@ -759,20 +787,25 @@ function renderTune(r){
     const ey=el.querySelector('.eye');if(ey)ey.onclick=async()=>{try{const x=await new EyeDropper().open();on(x.sRGBHex);draw()}catch(e){}};
     if(own&&weak(own)){const n=document.createElement('span');n.className='swl weakNote';n.textContent='Your color is hard to read here.';el.appendChild(n)}};
   const D=(spans[0]&&spans[0]._spec)||T,DS=spans[1]&&spans[1]._spec,C=k=>col(k,sc),foot=sc.bg||[];
-  const textVs=sp=>sp?(sp.box?[C(sp.box)]:sp.stroke?[C(sp.stroke)]:has(sp,'marker')?[C(sp.hl||sp.fxc||'accent')]:foot):foot;
+  const textVs=sp=>sp?(sp.box?[C(sp.box)]:sp.stroke?[C(sp.stroke)]:has(sp,'marker')?[C(sp.hl||sp.fxc||'accent')]:haloOf(sp)?[C('ink')]:foot):foot;
   sw($('cText'),D.color,c=>{st.tune.color=c;if(st.pair){st.pair=null;renderLooksSoon()}},textVs(D));
   const slots=colorSlots(D);
   {const {sl,kind}=pairSlot(D),subOn2=!!r.sub&&st.mode==='two';
-   const P=(sl||subOn2)?colorPairs(hsv(C('accent')).h,kind,foot):[];
+   const P=(sl||subOn2)?colorPairs(hsv(C('accent')).h,kind,foot,!sl&&haloOf(DS)):[];
    const cur2=sl?st.tune[sl[0]]:st.tune.subColor;
-   $('pairs').innerHTML=P.map((x,i)=>`<button class="pair" data-i="${i}" aria-pressed="${st.pair===x.name&&st.tune.color===x.t&&cur2===x.f}" title="${x.name}: ${x.t} with ${x.f}"><span class="dd" aria-hidden="true"><i style="background:${x.t}"></i><i style="background:${x.f}"></i></span>${x.name}</button>`).join('');
+   $('pairs').innerHTML=P.map((x,i)=>`<button class="pair" data-i="${i}" aria-pressed="${st.pair===x.name&&st.tune.color===x.t&&cur2===x.f}" title="${x.name}: ${x.t} with ${x.f}">${pairChip(x,kind,D,foot)}${x.name}</button>`).join('');
    $('pairs').querySelectorAll('.pair').forEach(b=>b.onclick=()=>{const x=P[+b.dataset.i];
      if(b.getAttribute('aria-pressed')==='true'){st.pair=null;delete st.tune.color;delete st.tune.subColor;if(sl)delete st.tune[sl[0]]}
      else{st.pair=x.name;st.tune.color=x.t;if(sl)st.tune[sl[0]]=x.f;else st.tune.subColor=x.f}
      draw();renderLooksSoon()});
    const what=!sl?'subtext':kind==='box'?(D.box&&D.round?'pill':'box'):kind==='hl'?'highlighter':kind==='glow'?'glow':sl[1].toLowerCase().replace(' color','');
-   $('pairNote').textContent=P.length?`Colors that stand out from your ${frames.length?'video':'footage'} instead of matching it. First color is the title, second is the ${what}. Picking one shows it on every look; tap it again to turn it off.`:(sl||subOn2)?'No pair is easy enough to read on this footage, so none are shown. Try a look with a box or outline.':'This look has no second color to pair with.';
-   $('pairs').classList.toggle('hidden',!P.length)}
+   const nHand=P.filter(x=>x.hand).length;
+   $('pairNote').textContent=P.length?`Title color first, then the ${what} on this look. ${P.length-nHand} pairs are built to stand out from your ${frames.length?'video':'footage'}${nHand?', '+nHand+' are classic poster pairs':''}. A pair shows on every look; tap it again to turn it off.`:(sl||subOn2)?'This footage has bright and dark parts behind the text, so no color is easy to read on its own. A soft dark halo fixes that.':'This look has no second color to pair with.';
+   $('pairs').classList.toggle('hidden',!P.length);
+   /* Never a dead end: when colors can't work on the footage alone, offer the halo. */
+   const needHalo=(!P.length&&(sl||subOn2))||(textVs(D)===foot&&foot.length&&ROLES.concat(vids.map(h=>[h])).every(([k])=>Math.min(...foot.map(b=>ratio(col(k,sc)||k,b)))<TUNING.minContrast));
+   $('haloBtn').classList.toggle('hidden',!(needHalo||st.tune.halo)||!!D.box||!!D.stroke);
+   $('haloBtn').textContent=st.tune.halo?'Remove the dark halo':'Add a soft dark halo';$('haloBtn').setAttribute('aria-pressed',!!st.tune.halo)}
   GROUPS.forEach(([g])=>{const box=$('trts').querySelector(`.lctl[data-g="${g}"]`),cl=box.querySelector('.cl'),[key,lab]=STRENGTH[g],name=L[g]&&lab(L[g]),mine=slots.filter(x=>x[3]===g);
     box.classList.toggle('hidden',!L[g]||(!name&&!mine.length));if(!L[g])return;
     const sig=mine.map(x=>x[0]).join();if(cl.dataset.sig!==sig){cl.innerHTML=mine.map(([k,n])=>`<span class="lbl">${n}</span><div class="sw" data-k="${k}"></div>`).join('');cl.dataset.sig=sig}
@@ -782,7 +815,7 @@ function renderTune(r){
   const subOn=!!r.sub&&st.mode==='two';$('cSubL').classList.toggle('hidden',!subOn);$('cSub').classList.toggle('hidden',!subOn);
   if(subOn)sw($('cSub'),r.sub.color,c=>st.tune.subColor=c,textVs(DS));
   $('fxWarn').textContent=SCRIPT.includes(T.font)?'Locked for script fonts: All caps, Spaced out, Outline, Reverse outline, Hollow and Wave. They make joined letters hard to read.':'';
-  $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color. Crossed-out swatches would be hard to read here.';
+  $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color. A line through a swatch means that color would be hard to read on the footage behind the title'+(haloOf(D)||D.box||D.stroke?'.':'; a soft dark halo, a box or an outline fixes that.');
   $('size').value=st.tune.size||100;$('sizeV').textContent=(st.tune.size||100)+'%';$('caps').checked=!!T.caps;
   {const scr=SCRIPT.includes(T.font),why='Locked for script fonts: their letters join up, so all caps and spacing read badly.';
    ['caps','spaced'].forEach(id=>{const i=$(id);i.disabled=scr;i.parentElement.classList.toggle('locked',scr);i.parentElement.title=scr?why:''});
@@ -895,6 +928,7 @@ $('moreBtn').onclick=()=>{st.more=!st.more;renderLooks();save()};
 $('size').oninput=e=>{st.tune.size=+e.target.value;draw()};
 $('caps').onchange=e=>{st.tune.caps=e.target.checked;draw()};
 document.querySelectorAll('#place button').forEach(b=>b.onclick=()=>{st.y=TOPS[b.dataset.p];st.x=540;st.moved=true;draw()});
+$('haloBtn').onclick=()=>{if(st.tune.halo)delete st.tune.halo;else st.tune.halo=true;draw()};
 document.querySelectorAll('#subPos button').forEach(b=>b.onclick=()=>{st.tune.subPos=b.dataset.s;draw()});
 document.querySelectorAll('#align button').forEach(b=>b.onclick=()=>{st.align=b.dataset.a;st.moved=true;draw()});
 document.querySelectorAll('#kindPick button').forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;draw();renderLooks()});
