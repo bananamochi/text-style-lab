@@ -175,3 +175,11 @@ Picking a pair shows it on every look card and carries it to the next look you p
 ## Update: readability measured on the video
 
 The contrast check used to estimate readability from a few footage colors, and gave a soft halo full credit, as if it were a solid outline. Thin letters with a faint halo on a light, busy wall could pass while being hard to read. Now, once a video is loaded, the app draws the finished text (box, outline, shadow or glow included) on five frames from the video, and compares each letter's color with the pixels just outside its edges. The check passes when 80% of the letter edges reach 3:1 on every frame. Before a video is loaded, the old estimate is used.
+
+## Six distinct looks per category
+
+Each category recommends 6 looks, and no two are the same kind of treatment. The kinds are box or label, highlighter, outline, heavy caps, serif, typewriter, handwritten, and soft or fun (see `KIND` and `SIX` in `looks/library.js`). The app orders those six for the creator's video. The rest of the category's list is its library, behind "More from the library".
+
+A look that is a near-copy of one of the six is sidelined: it stays in the shared library but leaves that category (see `SIMILAR`). The newer handwritten look replaces the older handwritten note everywhere.
+
+Any look can put its subtext above or below the title (Customize, Subtext). A look can set its own line gap (`gap`, in px; negative pulls the lines together).

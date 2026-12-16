@@ -248,6 +248,8 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <span class="lbl">Title font</span>
             <div class="fdd" id="fonts"></div>
             <div class="prow" style="justify-content:flex-start;margin-top:12px;gap:18px"><label class="toggle"><input type="checkbox" id="caps"> All caps</label><label class="toggle"><input type="checkbox" id="spaced"> Spaced out</label></div>
+            <span class="lbl">Subtext</span>
+            <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div>
             <details class="morefx" id="moreFx"><summary>More: effects and placement</summary>
               <span class="lbl">Size</span>
               <div class="range"><input type="range" id="size" min="80" max="130" value="100" aria-label="Size"><span id="sizeV">100%</span></div>
@@ -356,7 +358,7 @@ const place=r=>r.place||(window.PLACE||{})[st.cat]||'middle';
    Signals: what sits behind the text where the look goes (light, dark, busy), the calmest part of the frame,
    colors taken from the video, words in the concept, and variety (no two picks too alike). */
 function ranked(pool){
-  pool=pool||[...firstSix(),...rest()];
+  pool=pool||firstSix();
   const six=new Set(firstSix().map(x=>x.id));
   const calm=frames.length?Object.entries(TOPS).map(([k,y])=>[k,(behind(75,1005,y,y+300)||{busy:1}).busy]).sort((a,b)=>a[1]-b[1])[0][0]:null;
   const S=pool.map(x=>{
@@ -540,6 +542,7 @@ function tuned(r){
    if(T.kWave&&Lx.mo)t.wvk=T.kWave/100}
   if(T.caps!=null)o.title.caps=T.caps?1:0;
   if(T.spaced!=null)o.title.track=T.spaced?Math.max(o.title.track||0,.12):0;
+  if(T.subPos)o.subFirst=T.subPos==='above'?1:0;
   if(T.subFont){o.sub.font=T.subFont[0];o.sub.w=T.subFont[1];o.sub.i=T.subFont[2]}
   /* Locked pairings: script letters join up, so no all caps, no spacing and no outline. */
   [o.title,o.sub].forEach(l=>{if(!SCRIPT.includes(l.font))return;l.caps=0;l.track=0;if(['outline','routline','hollow'].includes(layersOf(l).edge)){l.stroke=null;l.fx=fxs(l).filter(f=>f!=='hollow').join(' ')||null}});
@@ -559,7 +562,7 @@ function build(el,r,sc){
   let host=el,s2=sc;
   if(r.panel){const pc=col(r.panel.color,sc);host=document.createElement('div');host.className='panel';host.style.cssText=`display:flex;flex-direction:column;align-items:center;background:${pc};padding:${r.panel.py||36}px ${r.panel.px||56}px;border-radius:${r.panel.r??32}px`;el.appendChild(host);s2=Object.assign({},sc,{bg:[pc]})}
   const a=lineEl(T,s2);a._set(W[0]);a._spec=T;a._role='Title';a._text=W[0];host.appendChild(a);const out=[a];
-  if(st.mode==='two'&&W[1]){const b=lineEl(S,s2);b._set(W[1]);b._spec=S;b._role='Subtext';b._text=W[1];const gap=(T.box||S.box)?'18px':T.stroke?Math.round(T.px*(T.strokeW||.08)*2+10)+'px':'6px';
+  if(st.mode==='two'&&W[1]){const b=lineEl(S,s2);b._set(W[1]);b._spec=S;b._role='Subtext';b._text=W[1];const gap=r.gap!=null?r.gap+'px':(T.box||S.box)?'18px':T.stroke?Math.round(T.px*(T.strokeW||.08)*2+10)+'px':'6px';
     if(r.subFirst){host.insertBefore(b,a);a.style.marginTop=gap}else{b.style.marginTop=gap;host.appendChild(b)}out.push(b)}
   return out;
 }
@@ -597,13 +600,14 @@ function renderLooks(){
   $('dirs').innerHTML=[['all','All styles'],...used].map(([k,n])=>`<button data-d="${k}" aria-pressed="${k===st.dir}">${n}</button>`).join('');
   $('dirs').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.dir=b.dataset.d;renderLooks();save()});
   const filt=st.dir!=='all';
-  const R=ranked(filt?[...firstSix(),...rest()].filter(r=>famsOf(r).has(st.dir)):null),six=filt?R:R.slice(0,6),more=filt?[]:R.slice(6);
+  /* The category's 6 distinct treatments, ordered for this video; the rest of its list is its library. */
+  const R=ranked(filt?[...firstSix(),...rest()].filter(r=>famsOf(r).has(st.dir)):null),six=R,more=filt?[]:ranked(rest());
   $('looks').innerHTML='';$('moreLooks').innerHTML='';
   six.forEach((x,i)=>$('looks').appendChild(card(x.r,i,x.why)));
   more.forEach((x,i)=>$('moreLooks').appendChild(card(x.r,i,x.why)));
   $('moreLooks').classList.toggle('hidden',!st.more||filt);$('moreBtn').classList.toggle('hidden',filt||!more.length);
   $('useSig').classList.toggle('hidden',!sig[st.cat]);
-  $('moreBtn').textContent=st.more?'Show fewer looks':`Show more looks (${more.length})`;
+  $('moreBtn').textContent=st.more?'Hide the library':`More from the library (${more.length})`;
   $('looksSub').textContent=`Best fit first, ${frames.length?'for your video':'for the sample footage'}. Pick one, then type your words in Customize.`;
   showWhy();
   requestAnimationFrame(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fit()));
@@ -785,6 +789,7 @@ function renderTune(r){
    $('trts').querySelectorAll('.trt').forEach(b=>{const lk=scr&&b.dataset.g==='edge'&&['outline','routline','hollow'].includes(b.dataset.k);b.disabled=lk;b.classList.toggle('locked',lk);b.title=lk?'Locked for script fonts: an outline fills in their thin joins.':''})}
   document.querySelectorAll('#place button').forEach(b=>b.setAttribute('aria-pressed',TOPS[b.dataset.p]===Math.round(st.y)));
   document.querySelectorAll('#align button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.align));
+  {const sf=tuned(curRec()).subFirst?'above':'below';document.querySelectorAll('#subPos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sf))}
   document.querySelectorAll('#kindPick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.kind));
   document.querySelectorAll('#samplePick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.sample));
   document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
@@ -890,6 +895,7 @@ $('moreBtn').onclick=()=>{st.more=!st.more;renderLooks();save()};
 $('size').oninput=e=>{st.tune.size=+e.target.value;draw()};
 $('caps').onchange=e=>{st.tune.caps=e.target.checked;draw()};
 document.querySelectorAll('#place button').forEach(b=>b.onclick=()=>{st.y=TOPS[b.dataset.p];st.x=540;st.moved=true;draw()});
+document.querySelectorAll('#subPos button').forEach(b=>b.onclick=()=>{st.tune.subPos=b.dataset.s;draw()});
 document.querySelectorAll('#align button').forEach(b=>b.onclick=()=>{st.align=b.dataset.a;st.moved=true;draw()});
 document.querySelectorAll('#kindPick button').forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;draw();renderLooks()});
 document.querySelectorAll('#samplePick button').forEach(b=>b.onclick=()=>{st.sample=b.dataset.k;draw();renderLooks()});

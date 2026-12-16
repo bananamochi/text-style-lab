@@ -95,7 +95,35 @@
     /* Fun */
     { id: 'wave', name: 'Wave', direction: 'Playful', alias: 'Wave', words: ['good mood', 'small joys of today'],
       title: { font: 'Lilita One', w: 400, px: 120, color: 'white', stroke: 'ink', strokeW: .06, fx: 'wave' },
-      sub: SUB() }
+      sub: SUB() },
+    /* Approved from the review board: no-background and rounded-panel looks built on the type research. */
+    { id: 'recipe-card', name: 'Handwritten', direction: 'Note', alias: 'Soft', place: 'middle', words: ['Red lentil soup', 'weeknight dinners'],
+      title: { font: 'Caveat', w: 600, px: 150, color: 'white', shadow: true },
+      sub: { font: 'Montserrat', w: 600, px: 58, caps: 1, track: .06, color: 'white', shadow: true } },
+    { id: 'butter-panel', name: 'Butter panel', direction: 'Recipe', alias: 'Card', place: 'middle', subFirst: 1, panel: { color: '#ffed95', px: 60, py: 34, r: 40 }, words: ['PEACH GALETTE', 'how to make'],
+      title: { font: 'Anton', w: 400, px: 104, caps: 1, track: .005, color: '#151310' },
+      sub: { font: 'Caveat', w: 500, px: 100, color: '#493e32' } },
+    { id: 'menu-plaque', name: 'Menu serif', direction: 'Editorial', alias: 'Elegant', place: 'middle', words: ['Five-minute', 'dinner sides'],
+      title: { font: 'Playfair Display', w: 700, px: 120, track: -.015, color: 'white', shadow: true },
+      sub: { font: 'Montserrat', w: 500, px: 58, caps: 1, track: .12, color: 'white', shadow: true } },
+    { id: 'slab-badge', name: 'Warm slab', direction: 'Recipe', alias: 'Bold', place: 'middle', subFirst: 1, words: ['GINGER SOUP', '5 recipes for'],
+      title: { font: 'Roboto Slab', w: 900, px: 118, caps: 1, track: -.02, color: '#f2c9a5', shadow: true },
+      sub: { font: 'Nunito', w: 800, px: 80, color: 'white', shadow: true } },
+    { id: 'mono-step', name: 'Step label', direction: 'DIY', alias: 'Guide', place: 'top', subFirst: 1, words: ['Prime the wall', 'STEP 01'],
+      title: { font: 'League Spartan', w: 800, px: 150, track: -.01, color: 'white', shadow: true },
+      sub: { font: 'Roboto Mono', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
+    { id: 'serif-mono', name: 'Serif + mono', direction: 'Tech', alias: 'Editorial', place: 'middle', subFirst: 1, words: ['Prompt better', 'TECH TIP 04'],
+      title: { font: 'Instrument Serif', w: 400, i: 1, px: 180, track: -.01, color: 'white', shadow: true },
+      sub: { font: 'Roboto Mono', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
+    { id: 'playful-pet', name: 'Playful pet', direction: 'Pets', alias: 'Playful', place: 'top', words: ['Meet Biscuit', 'day one at home'],
+      title: { font: 'Margarine', w: 400, px: 170, color: '#ffd166', shadow: true },
+      sub: { font: 'Nunito', w: 800, px: 74, color: 'white', shadow: true } },
+    { id: 'date-script', name: 'Script + serif caps', direction: 'Relationships', alias: 'Romantic', place: 'middle', words: ['Date night', 'IDEAS FOR FALL'],
+      title: { font: 'Parisienne', w: 400, px: 180, color: 'white', shadow: true },
+      sub: { font: 'Playfair Display', w: 600, px: 70, caps: 1, track: .1, color: '#f4d6d0', shadow: true } },
+    { id: 'sport-italic', name: 'Sport italic', direction: 'Fitness', alias: 'Sporty', place: 'top', words: ['LEG DAY', '5 moves, no gym'],
+      title: { font: 'Barlow Condensed', w: 800, i: 1, px: 210, caps: 1, track: .02, color: 'white', shadow: true },
+      sub: { font: 'Barlow Condensed', w: 600, px: 80, caps: 1, track: .08, color: '#ffd166', shadow: true } }
   ];
 
   /* Looks that only fit one niche. */
@@ -180,6 +208,53 @@
       ['soft-lowercase', '3 things that made today', '#2 was a nap'], ['typewriter', 'dear diary,', 'today was a good one']]
   };
 
+  /* Where the approved board looks sit in each category (position in the list, then sample words). */
+  const ADDED = {'food': [[1, 'recipe-card', 'Red lentil soup', 'weeknight dinners'], [2, 'butter-panel', 'PEACH GALETTE', 'how to make'], [7, 'menu-plaque', 'Five-minute', 'dinner sides'], [8, 'slab-badge', 'GINGER SOUP', '5 recipes for']], 'diy': [[1, 'mono-step', 'Prime the wall', 'STEP 01'], [7, 'slab-badge', 'BIRDHOUSE', 'build a']], 'education': [[2, 'mono-step', 'Fold the corners', 'STEP 02']], 'tech': [[1, 'serif-mono', 'Prompt better', 'TECH TIP 04']], 'work': [[2, 'serif-mono', 'Inbox zero', 'MONDAY 9:00']], 'pets': [[1, 'playful-pet', 'Meet Biscuit', 'day one at home']], 'relationships': [[1, 'date-script', 'Date night', 'IDEAS FOR FALL']], 'beauty': [[6, 'date-script', 'Soft glam', 'FOR DATE NIGHT']], 'fitness': [[1, 'sport-italic', 'HILL SPRINTS', '6 rounds, 30 sec']], 'outdoor': [[6, 'sport-italic', 'TRAIL RUN', '10 km, 400 m up']], 'home': [[2, 'menu-plaque', 'Slow mornings', 'at home'], [7, 'butter-panel', 'SHELF STYLING', 'how to do']], 'books': [[2, 'menu-plaque', 'Book club', 'the march pick']], 'gardening': [[2, 'recipe-card', 'Basil, three ways', 'from one plant']], 'daily': [[6, 'playful-pet', 'Snack break', 'the good kind']]};
+  for (const c in ADDED) ADDED[c].forEach(([i, id, t, sw]) => CATLOOKS[c].splice(i, 0, [id, t, sw]));
+
+
+  /* Each category shows 6 distinct treatments: at most one of each kind (box, highlighter, outline, heavy caps,
+     serif, typewriter, handwritten, soft or fun). The rest of its list is its library. Looks that are near-copies of one
+     of the six are sidelined for now (kept in LIB, out of the category). */
+  const KIND = {
+    box: ['label-card', 'bold-label', 'pill-tag', 'poster-tag', 'sticky-note', 'butter-panel'], marker: ['highlighter'],
+    outline: ['bold-outline', 'comic-outline', 'reverse-outline', 'hollow', 'sticker', 'double-outline', 'wave'],
+    caps: ['big-number', 'strong-caps', 'long-shadow', 'slab-badge', 'sport-italic', 'mono-step'],
+    serif: ['editorial-serif', 'menu-plaque', 'magazine', 'serif-mono'], typed: ['typewriter'],
+    hand: ['script-signature', 'handwritten-note', 'recipe-card', 'date-script'],
+    soft: ['soft-lowercase', 'playful-pet', 'retro-shadow', 'glow'] };
+  const SIX = {
+    food: ['menu-plaque', 'recipe-card', 'butter-panel', 'bold-outline', 'slab-badge', 'retro-shadow'],
+    beauty: ['magazine', 'date-script', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
+    fitness: ['sport-italic', 'bold-outline', 'editorial-serif', 'glow', 'pill-tag', 'highlighter'],
+    pets: ['playful-pet', 'recipe-card', 'comic-outline', 'strong-caps', 'sticky-note', 'highlighter'],
+    home: ['menu-plaque', 'label-card', 'big-number', 'recipe-card', 'retro-shadow', 'highlighter'],
+    books: ['editorial-serif', 'typewriter', 'big-number', 'bold-label', 'highlighter', 'retro-shadow'],
+    gardening: ['recipe-card', 'big-number', 'editorial-serif', 'label-card', 'reverse-outline', 'retro-shadow'],
+    diy: ['mono-step', 'label-card', 'comic-outline', 'editorial-serif', 'highlighter', 'retro-shadow'],
+    outdoor: ['editorial-serif', 'sport-italic', 'script-signature', 'wave', 'glow', 'poster-tag'],
+    tech: ['serif-mono', 'big-number', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
+    education: ['mono-step', 'label-card', 'comic-outline', 'recipe-card', 'highlighter', 'editorial-serif'],
+    work: ['serif-mono', 'big-number', 'soft-lowercase', 'label-card', 'highlighter', 'comic-outline'],
+    money: ['big-number', 'label-card', 'editorial-serif', 'double-outline', 'glow', 'highlighter'],
+    relationships: ['date-script', 'editorial-serif', 'big-number', 'soft-lowercase', 'sticker', 'pill-tag'],
+    daily: ['big-number', 'recipe-card', 'editorial-serif', 'label-card', 'hollow', 'soft-lowercase'] };
+  const SIMILAR = [['handwritten-note', 'recipe-card'], ['script-signature', 'date-script'], ['editorial-serif', 'menu-plaque']];
+  CATLOOKS.money.push(['highlighter', 'budget win', 'under by $80']); CATLOOKS.fitness.push(['highlighter', 'rest day', 'stretch and walk']);
+  CATLOOKS.pets.push(['highlighter', 'good boy', 'first time off leash']); CATLOOKS.diy.push(['retro-shadow', 'weekend build', 'a bench for $40']);
+  CATLOOKS.tech.push(['highlighter', 'setup in 3 steps', 'no extra apps needed']);
+  const SIDELINED = {};
+  for (const c in CATLOOKS) {
+    /* The handwritten look replaces the older handwritten note, keeping the category's words. */
+    let L = CATLOOKS[c].map(e => e[0] === 'handwritten-note' && !CATLOOKS[c].some(x => x[0] === 'recipe-card') ? ['recipe-card', e[1], e[2]] : e);
+    const six = (SIX[c] || L.slice(0, 6).map(e => e[0])).map(id => { const e = L.find(x => x[0] === id); if (!e) throw new Error(c + ' has no ' + id); return e });
+    const near = id => SIMILAR.some(([a, b]) => (a === id && SIX[c].includes(b)) || (b === id && SIX[c].includes(a)));
+    const rest = L.filter(e => !six.includes(e));
+    SIDELINED[c] = rest.filter(e => near(e[0])).map(e => e[0]);
+    CATLOOKS[c] = six.concat(rest.filter(e => !near(e[0])));
+  }
+  for (const c in SIX) { const k = SIX[c].map(id => Object.keys(KIND).find(x => KIND[x].includes(id))); if (new Set(k).size !== 6) throw new Error(c + ' repeats a kind') }
+
   /* Where text sits by default in each category: away from where the subject usually is
      (faces sit high in beauty videos, so text goes low; most other subjects sit in the middle or below). */
   const PLACE = { food: 'top', beauty: 'bottom', fitness: 'top', pets: 'top', home: 'middle', books: 'top', gardening: 'top', diy: 'top',
@@ -193,69 +268,33 @@
      panel: a solid panel behind both lines. subFirst: the subtext sits above the title. */
   const PINK = '#f4d6d0';
   const CANDIDATES = [
-    { id: 'caps-script', name: 'Caps + script', direction: 'Destination', alias: 'Postcard', place: 'middle', words: ['WEEKEND IN', 'Porto'],
+    { id: 'caps-script', name: 'Caps + script', direction: 'Destination', alias: 'Postcard', place: 'middle', gap: -30, words: ['WEEKEND IN', 'Porto'],
       title: { font: 'Bebas Neue', w: 400, px: 150, caps: 1, track: .035, color: 'white' },
       sub: { font: 'Caveat', w: 500, px: 126, color: PINK } },
-    { id: 'script-lead', name: 'Script lead-in', direction: 'Destination', alias: 'Postcard', place: 'middle', subFirst: 1, words: ['SANTORINI', 'golden hour in'],
-      title: { font: 'Bebas Neue', w: 400, px: 160, caps: 1, track: .03, color: 'white' },
-      sub: { font: 'Caveat', w: 500, px: 104, lower: 1, color: PINK } },
-    { id: 'city-guide', name: 'City guide', direction: 'Guide', alias: 'Guide', place: 'middle', words: ['WHERE TO EAT IN', 'Mexico City'],
-      title: { font: 'Oswald', w: 600, px: 118, caps: 1, track: .025, color: 'white' },
-      sub: { font: 'Caveat', w: 600, px: 128, color: PINK } },
-    { id: 'color-strip', name: 'Color strip', direction: 'Challenge', alias: 'Strip', place: 'top', words: ['LEG DAY', 'WITH A FRIEND'],
-      title: { font: 'Montserrat', w: 900, px: 118, caps: 1, track: -.025, color: 'white', shadow: true },
-      sub: { font: 'Montserrat', w: 800, px: 76, caps: 1, color: 'white', box: '#c43132', pad: .9 } },
     { id: 'big-result', name: 'Big result', direction: 'Count', alias: 'Bold', place: 'top', subFirst: 1, words: ['STRETCH', 'after every run'],
       title: { font: 'Bebas Neue', w: 400, px: 210, caps: 1, color: '#df4942' },
       sub: { font: 'Barlow Condensed', w: 700, px: 78, caps: 1, track: .025, color: 'white' } },
     { id: 'punchline-strip', name: 'Punchline', direction: 'Challenge', alias: 'Bold', place: 'middle', subFirst: 1, words: ['15 MIN ABS', 'for busy days'],
       title: { font: 'Montserrat', w: 900, px: 112, caps: 1, track: -.025, color: 'white', shadow: true },
-      sub: { font: 'Barlow Condensed', w: 600, px: 72, caps: 1, track: .02, color: 'white', shadow: true } },
-    { id: 'recipe-card', name: 'Handwritten recipe', direction: 'Recipe', alias: 'Soft', place: 'middle', words: ['Red lentil soup', 'weeknight dinners'],
-      title: { font: 'Caveat', w: 600, px: 150, color: 'white', shadow: true },
-      sub: { font: 'Montserrat', w: 600, px: 58, caps: 1, track: .06, color: 'white', shadow: true } },
-    { id: 'butter-panel', name: 'Butter panel', direction: 'Recipe', alias: 'Card', place: 'middle', subFirst: 1, panel: { color: '#ffed95', px: 60, py: 34, r: 40 }, words: ['PEACH GALETTE', 'how to make'],
-      title: { font: 'Anton', w: 400, px: 104, caps: 1, track: .005, color: '#151310' },
-      sub: { font: 'Caveat', w: 500, px: 100, color: '#493e32' } },
-    { id: 'menu-plaque', name: 'Menu serif', direction: 'Editorial', alias: 'Elegant', place: 'middle', words: ['Five-minute', 'dinner sides'],
-      title: { font: 'Playfair Display', w: 700, px: 120, track: -.015, color: 'white', shadow: true },
-      sub: { font: 'Montserrat', w: 500, px: 58, caps: 1, track: .12, color: 'white', shadow: true } },
-    { id: 'slab-badge', name: 'Warm slab', direction: 'Recipe', alias: 'Bold', place: 'middle', subFirst: 1, words: ['GINGER SOUP', '5 recipes for'],
-      title: { font: 'Roboto Slab', w: 900, px: 118, caps: 1, track: -.02, color: '#f2c9a5', shadow: true },
-      sub: { font: 'Nunito', w: 800, px: 80, color: 'white', shadow: true } }
+      sub: { font: 'Barlow Condensed', w: 600, px: 72, caps: 1, track: .02, color: 'white', shadow: true } }
   ];
   window.CANDIDATES = CANDIDATES;
   /* Second batch: new fonts (League Spartan, Syne, Instrument Serif, Margarine, Roboto Mono, Parisienne, Fraunces).
      No backgrounds. Subtext capitals at least 50 px tall and titles about twice the subtext, per the type research. */
   const CANDIDATES2 = [
-    { id: 'spartan-hook', name: 'Geometric hook', direction: 'Money', alias: 'Bold', place: 'top', words: ['3 MONEY HABITS', 'that actually stuck'],
+    { id: 'spartan-hook', name: 'Geometric hook', direction: 'Money', alias: 'Bold', place: 'top', gap: -20, words: ['3 MONEY HABITS', 'that actually stuck'],
       title: { font: 'League Spartan', w: 800, px: 150, caps: 1, track: .03, color: 'white', shadow: true },
       sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
-    { id: 'mono-step', name: 'Step label', direction: 'DIY', alias: 'Guide', place: 'top', subFirst: 1, words: ['Prime the wall', 'STEP 01'],
-      title: { font: 'League Spartan', w: 800, px: 150, track: -.01, color: 'white', shadow: true },
-      sub: { font: 'Roboto Mono', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
     { id: 'syne-wide', name: 'Wide statement', direction: 'Daily', alias: 'Trendy', place: 'middle', words: ['New desk', 'a slow Sunday reset'],
       title: { font: 'Syne', w: 700, px: 150, track: -.01, color: 'white', shadow: true },
       sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
-    { id: 'serif-mono', name: 'Serif + mono', direction: 'Tech', alias: 'Editorial', place: 'middle', subFirst: 1, words: ['Prompt better', 'TECH TIP 04'],
-      title: { font: 'Instrument Serif', w: 400, i: 1, px: 180, track: -.01, color: 'white', shadow: true },
-      sub: { font: 'Roboto Mono', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
-    { id: 'playful-pet', name: 'Playful pet', direction: 'Pets', alias: 'Playful', place: 'top', words: ['Meet Biscuit', 'day one at home'],
-      title: { font: 'Margarine', w: 400, px: 170, color: '#ffd166', shadow: true },
-      sub: { font: 'Nunito', w: 800, px: 74, color: 'white', shadow: true } },
-    { id: 'date-script', name: 'Script + serif caps', direction: 'Relationships', alias: 'Romantic', place: 'middle', words: ['Date night', 'IDEAS FOR FALL'],
-      title: { font: 'Parisienne', w: 400, px: 180, color: 'white', shadow: true },
-      sub: { font: 'Playfair Display', w: 600, px: 70, caps: 1, track: .1, color: '#f4d6d0', shadow: true } },
     { id: 'cozy-serif', name: 'Cozy serif', direction: 'Food', alias: 'Cozy', place: 'top', words: ['Sunday soup', 'one pot, 30 minutes'],
       title: { font: 'Fraunces', w: 800, px: 160, track: -.01, color: '#ffe3b3', shadow: true },
-      sub: { font: 'Nunito', w: 800, px: 74, color: 'white', shadow: true } },
-    { id: 'sport-italic', name: 'Sport italic', direction: 'Fitness', alias: 'Sporty', place: 'top', words: ['LEG DAY', '5 moves, no gym'],
-      title: { font: 'Barlow Condensed', w: 800, i: 1, px: 210, caps: 1, track: .02, color: 'white', shadow: true },
-      sub: { font: 'Barlow Condensed', w: 600, px: 80, caps: 1, track: .08, color: '#ffd166', shadow: true } }
+      sub: { font: 'Nunito', w: 800, px: 74, color: 'white', shadow: true } }
   ];
   window.CANDIDATES2 = CANDIDATES2;
 
-  window.LIB = LIB; window.SPECIALS = SPECIALS; window.CATLOOKS = CATLOOKS;
+  window.LIB = LIB; window.SPECIALS = SPECIALS; window.CATLOOKS = CATLOOKS; window.SIDELINED = SIDELINED; window.KIND = KIND;
   window.LOOKS = {}; window.MORE = {}; window.EXTRA = {}; window.BENCH = {}; window.PLACE = Object.assign(window.PLACE || {}, PLACE);
   for (const c in CATLOOKS) {
     const list = CATLOOKS[c].map(([id, t, s]) => { if (!byId[id]) throw new Error('No look ' + id); return Object.assign(clone(byId[id]), { words: [t, s], shared: 1 }) });
