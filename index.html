@@ -558,8 +558,9 @@ function simplePresets(r,sc){const base=curRec(),B=adapt(base,'title',sc.kind),C
   const out=[{name:'Original',orig:1,simple:1,dots:[B.box?C(B.box):C(B.color),ac].filter(Boolean)}];
   const sets=B.box?[['White',ink,'#ffffff'],['Cream',ink,'#f6efe3'],['Butter',ink,BUTTER],[cc[0],ink,pastel]]
     :sc.kind==='light'?[['Ink + gold',ink,'#8a5e00'],['Ink',ink,A&&A.hl?BUTTER:ink],[cc[0],ink,A&&A.hl?pastel:deep]]
-    :[['White + yellow','#ffffff',BUTTER],['White','#ffffff','#ffffff'],['Cream','#f6efe3',A&&A.hl?'#f6efe3':'#f2c14e'],[cc[0],'#ffffff',pastel]];
-  sets.forEach(([n,t,a])=>out.push({name:n,simple:1,t,a,box:!!B.box,s:B.box?null:sc.kind==='light'?ink:n==='Cream'?'#f6efe3':'#ffffff',dots:B.box?[a,t]:[t,a]}));
+    :[['White + yellow','#ffffff',BUTTER],['White','#ffffff','#ffffff'],['Cream','#f6efe3','#f2c14e'],[cc[0],'#ffffff',A&&A.hl?fromHsv(h,.62,.98):pastel]];
+  /* A white highlight next to white letters blurs together: no plain White preset on a highlight. */
+  sets.filter(([n])=>!(A&&A.hl&&n==='White')).forEach(([n,t,a])=>out.push({name:n,simple:1,t,a,box:!!B.box,s:B.box?null:sc.kind==='light'?ink:n==='Cream'?'#f6efe3':'#ffffff',dots:B.box?[a,t]:[t,a]}));
   return out}
 const SERIFS=['Playfair Display','Instrument Serif','EB Garamond','Aboreto','Special Elite','Roboto Slab','Fraunces','DM Serif Display','Courier Prime'];
 function lookKind(r){const t=r.title,L=layersOf(t);if(L.bg==='marker')return'marker';if(L.bg||r.panel)return'box';if(L.edge&&L.edge!=='hollow')return'outline';
