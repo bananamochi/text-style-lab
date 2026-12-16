@@ -15,10 +15,6 @@
 
   const LIB = [
     /* Boxes & labels */
-    { id: 'label-card', name: 'Label card', direction: 'Card', alias: 'Typewriter', align: 'left', words: ["you'll need:", 'three things, one hour'],
-      title: { font: 'Courier Prime', w: 700, px: 88, color: 'ink', box: 'white' },
-      sub: { font: 'Inter', w: 400, px: 56, color: 'ink', box: 'white' },
-      light: { title: { color: 'white', box: 'ink' }, sub: { color: 'white', box: 'ink' } } },
     { id: 'bold-label', name: 'Bold label', direction: 'Opinion', alias: 'Strong', words: ['HOT TAKE:', 'it was worth it'],
       title: { font: 'Montserrat', w: 800, px: 92, caps: 1, track: .04, color: 'ink', box: 'tint' },
       sub: { font: 'EB Garamond', w: 500, i: 1, px: 80, color: 'white', shadow: true },
@@ -63,9 +59,6 @@
     { id: 'editorial-serif', name: 'Editorial serif', direction: 'Editorial', alias: 'Elegant', words: ['5-minute snack plate', 'no stove needed'],
       title: { font: 'Playfair Display', w: 600, i: 1, px: 96, color: 'white', shadow: true },
       sub: CAPSUB({ px: 54 }), light: { title: { color: 'ink', shadow: false }, sub: { color: 'deep', shadow: false } } },
-    { id: 'magazine', name: 'Magazine', direction: 'Editorial', alias: 'Elegant', words: ['GET READY', 'with me'],
-      title: { font: 'Aboreto', w: 400, px: 120, caps: 1, track: .12, bold: .045, color: 'white', shadow: true },
-      sub: { font: 'Inter', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
     { id: 'typewriter', name: 'Typewriter', direction: 'Story', alias: 'Typewriter', words: ['chapter 12. I gasped.', 'no spoilers, I promise'],
       title: { font: 'Special Elite', w: 400, px: 114, color: 'white', shadow: true },
       sub: { font: 'Inter', w: 500, px: 70, color: 'white', shadow: true } },
@@ -211,32 +204,32 @@
      serif, typewriter, handwritten, soft or fun). The rest of its list is its library. Looks that are near-copies of one
      of the six are sidelined for now (kept in LIB, out of the category). */
   const KIND = {
-    box: ['label-card', 'bold-label', 'pill-tag', 'sticky-note', 'butter-panel'], marker: ['highlighter'],
+    box: ['bold-label', 'pill-tag', 'sticky-note', 'butter-panel'], marker: ['highlighter'],
     outline: ['bold-outline', 'comic-outline', 'reverse-outline', 'hollow', 'sticker', 'double-outline', 'wave'],
     caps: ['big-number', 'strong-caps', 'long-shadow', 'slab-badge', 'sport-italic', 'mono-step'],
-    serif: ['editorial-serif', 'menu-plaque', 'magazine', 'serif-mono'], typed: ['typewriter'],
+    serif: ['editorial-serif', 'menu-plaque', 'serif-mono'], typed: ['typewriter'],
     hand: ['script-signature', 'handwritten-note', 'recipe-card', 'date-script'],
     soft: ['soft-lowercase', 'playful-pet', 'retro-shadow'] };
   const SIX = {
     food: ['menu-plaque', 'recipe-card', 'butter-panel', 'sticker', 'slab-badge', 'retro-shadow'],
-    beauty: ['magazine', 'date-script', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
+    beauty: ['editorial-serif', 'date-script', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
     fitness: ['sport-italic', 'bold-outline', 'editorial-serif', 'recipe-card', 'pill-tag', 'highlighter'],
     pets: ['playful-pet', 'recipe-card', 'comic-outline', 'strong-caps', 'sticky-note', 'highlighter'],
-    home: ['menu-plaque', 'label-card', 'big-number', 'recipe-card', 'retro-shadow', 'highlighter'],
+    home: ['menu-plaque', 'pill-tag', 'big-number', 'recipe-card', 'retro-shadow', 'highlighter'],
     books: ['editorial-serif', 'typewriter', 'big-number', 'bold-label', 'highlighter', 'retro-shadow'],
-    gardening: ['recipe-card', 'big-number', 'editorial-serif', 'label-card', 'sticker', 'retro-shadow'],
-    diy: ['mono-step', 'label-card', 'comic-outline', 'editorial-serif', 'highlighter', 'retro-shadow'],
+    gardening: ['recipe-card', 'big-number', 'editorial-serif', 'pill-tag', 'sticker', 'retro-shadow'],
+    diy: ['mono-step', 'bold-label', 'comic-outline', 'editorial-serif', 'highlighter', 'retro-shadow'],
     outdoor: ['editorial-serif', 'sport-italic', 'date-script', 'wave', 'retro-shadow', 'bold-label'],
     tech: ['serif-mono', 'big-number', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
-    education: ['mono-step', 'label-card', 'comic-outline', 'recipe-card', 'highlighter', 'editorial-serif'],
-    work: ['serif-mono', 'big-number', 'soft-lowercase', 'label-card', 'highlighter', 'comic-outline'],
-    money: ['big-number', 'label-card', 'editorial-serif', 'double-outline', 'retro-shadow', 'highlighter'],
+    education: ['mono-step', 'bold-label', 'comic-outline', 'recipe-card', 'highlighter', 'editorial-serif'],
+    work: ['serif-mono', 'big-number', 'soft-lowercase', 'pill-tag', 'highlighter', 'comic-outline'],
+    money: ['big-number', 'bold-label', 'editorial-serif', 'double-outline', 'retro-shadow', 'highlighter'],
     relationships: ['date-script', 'editorial-serif', 'big-number', 'soft-lowercase', 'sticker', 'pill-tag'],
-    daily: ['big-number', 'recipe-card', 'editorial-serif', 'label-card', 'hollow', 'soft-lowercase'] };
+    daily: ['big-number', 'recipe-card', 'editorial-serif', 'pill-tag', 'hollow', 'soft-lowercase'] };
   const SIMILAR = [['handwritten-note', 'recipe-card'], ['script-signature', 'date-script'], ['editorial-serif', 'menu-plaque']];
   CATLOOKS.money.push(['highlighter', 'budget win', 'under by $80']); CATLOOKS.fitness.push(['highlighter', 'rest day', 'stretch and walk'], ['recipe-card', 'stretch with me', '10 minutes, after the run']);
-  /* Retired: Neon glow (its font was hard to read on video) and Poster tag. */
-  for (const c in CATLOOKS) CATLOOKS[c] = CATLOOKS[c].filter(e => !['glow', 'poster-tag'].includes(e[0]));
+  /* Retired: Neon glow (its font was hard to read on video), Poster tag, Label card and Magazine. */
+  for (const c in CATLOOKS) CATLOOKS[c] = CATLOOKS[c].filter(e => !['glow', 'poster-tag', 'label-card', 'magazine'].includes(e[0]));
   /* The wave is playful: only for upbeat, casual categories. */
   ['food', 'beauty', 'gardening', 'education', 'relationships'].forEach(c => { CATLOOKS[c] = CATLOOKS[c].filter(e => e[0] !== 'wave') });
   CATLOOKS.pets.push(['highlighter', 'good boy', 'first time off leash']); CATLOOKS.diy.push(['retro-shadow', 'weekend build', 'a bench for $40']);

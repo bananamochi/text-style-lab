@@ -3,7 +3,7 @@
 > **Update: shared library.** The per-category files are replaced by one shared library, `looks/library.js`. Grouping all 185 looks by how they're built (font type, background, edge, shadow, motion, capitals, subtext style) showed only 48 distinct designs, with the biggest groups repeated across 5 to 11 categories. They are now **24 shared looks**, each the strongest approved version of its group with the box-round rules applied, plus **5 specials** that fit one niche (Menu board, Glam glow, Dark academia, Too scary, Loading).
 >
 > - Each category uses 9 to 12 shared looks, and gives each its own sample words, so it still feels like its own. The first 6 are its recommended set; the app still ranks them for the creator's video.
-> - Boxes are a design choice: 6 of the 24 use a box or tag (Label card, Bold label, Pill tag, Sticky note) or a highlighter band. On busy footage, looks without a box get an outline and soft shadow; handwritten, hollow and thin italic lines get a small box.
+> - Boxes are a design choice: 6 of the 24 use a box or tag (Bold label, Pill tag, Sticky note) or a highlighter band. On busy footage, looks without a box get an outline and soft shadow; handwritten, hollow and thin italic lines get a small box.
 > - A font swap is not a new look: other fonts for a design are offered in the app's Font tab.
 > - The sections below describe how the original sets were made; the old files are in the repository history.
 
@@ -239,5 +239,6 @@ subtext font picker for a note: pick Same font or Highlight for the accent to ch
 
 ### Retired
 
-Neon glow (its display font was hard to read on video) and Poster tag. Outdoor's library takes Retro shadow
-and Bold label in their places.
+Neon glow (its display font was hard to read on video), Poster tag, Label card and Magazine. Their places in
+the library go to looks of the same kind: Outdoor takes Retro shadow and Bold label; Beauty takes Editorial
+serif; Home, Gardening, Work and Daily take Pill tag; DIY, Education and Money take Bold label.
