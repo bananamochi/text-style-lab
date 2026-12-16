@@ -169,3 +169,5 @@ Fixes made while drafting:
 ## Update: color pairs
 
 Colors taken only from the video can make the text blend in. Customize now offers **Color pairs**: two colors that work together and stand out from the footage. They are built on the color wheel from the video's main color: **Opposite** (a tint of the video's color with its opposite), **Pop** (the bright opposite with ink), **Split**, **Triad**, and a neutral **Classic** (cream with ink). The first color goes to the title. The second goes to the look's box, highlighter, outline, shadow or glow, or to the subtext if the look has none. Pairs are checked before they're offered: 4.5:1 against a box or highlighter, 3:1 against an outline or shadow, and 3:1 against the footage unless a box, outline or dark halo wraps the letters. On light footage the roles flip to dark text.
+
+Picking a pair shows it on every look card and carries it to the next look you pick, re-checked for that look's own box, outline or shadow. Looks where no version of the pair is readable keep their own colors. Tap the pair again, pick your own title color, or Reset look to turn it off.

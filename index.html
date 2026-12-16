@@ -332,7 +332,7 @@ const capOf=f=>(window.CAPS[f]||.7);
 const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
 /* ---------- state ---------- */
-let st={stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false,ui:false};
+let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false,ui:false};
 try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);st.stage=st.stage===3?1:0;st.mode='two';st.concept='';if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={}}catch(e){}
 const save=()=>{try{localStorage.setItem('tsl-app',JSON.stringify(st))}catch(e){}};
 let sig={};try{sig=JSON.parse(localStorage.getItem('tsl-signature')||'{}')}catch(e){}
@@ -427,6 +427,18 @@ function colorPairs(h,slot,foot){
   }
   return out;
 }
+/* Which pair applies to a title spec on given footage: returns {name,t,f,key} or null. key is where the second color goes. */
+function pairSlot(D){const sl=colorSlots(D)[0];return{sl,kind:!sl?null:sl[2]==='box'?'box':sl[2]==='hl'?'hl':sl[2]==='stroke'||sl[2]==='fxc'||(has(D,'glow')&&D.shc==='ink')?'wrap':has(D,'glow')?'glow':'shadow'}}
+function pairFor(name,D,sc,subOn){const {sl,kind}=pairSlot(D);if(!sl&&!subOn)return null;
+  const x=colorPairs(hsv(col('accent',sc)).h,kind,sc.bg||[]).find(p=>p.name===name);return x?Object.assign({key:sl?sl[0]:'subColor',field:sl?sl[2]:null},x):null}
+/* A look with the chosen pair applied, for the look cards. */
+function withPair(r,sc){
+  if(!st.pair)return r;const o=clone(r),T=adapt(r,'title',sc.kind),x=pairFor(st.pair,T,sc,!!r.sub&&st.mode==='two');if(!x)return r;
+  o.title=Object.assign(clone(T),{color:x.t});o.light=Object.assign({},o.light,{title:{}});o.busy=Object.assign({},o.busy,{title:{}});
+  if(x.field)o.title[x.field]=x.f;else{o.sub=Object.assign(clone(adapt(r,'sub',sc.kind)),{color:x.f});o.light.sub={};o.busy.sub={}}
+  return o}
+function applyPairToTune(r){if(!st.pair||!scNow)return;const T=st.tune;if(T.color||T.cBg||T.cEdge||T.cSh||T.cDbl||T.subColor)return;
+  const D=adapt(tuned(r),'title',scNow.kind),x=pairFor(st.pair,D,scNow,!!r.sub&&st.mode==='two');if(!x)return;T.color=x.t;T[x.key]=x.f}
 function videoColors(fr){
   const Bk={};
   for(const d of fr)for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b);if(mx<40)continue;const key=(r>>5)+','+(g>>5)+','+(b>>5);const o=Bk[key]||(Bk[key]={n:0,r:0,g:0,b:0});o.n++;o.r+=r;o.g+=g;o.b+=b}
@@ -548,7 +560,7 @@ function card(r,i,why){
   const bgd=document.createElement('div');bgd.style.cssText='position:absolute;inset:0;'+bgCss();L.appendChild(bgd);
   const tb=document.createElement('div');tb.className='tb'+(r.align==='left'?' left':'');tb.style.left='75px';tb.style.right='75px';tb.style.top=y+'px';if(r.rotate)tb.style.transform=`rotate(${r.rotate}deg)`;
   L.appendChild(tb);m.appendChild(L);b.appendChild(m);
-  const spans=build(tb,r,sc);
+  const spans=build(tb,withPair(r,sc),sc);
   const meta=document.createElement('div');meta.className='meta';
   meta.innerHTML=`<b></b>`;
   meta.querySelector('b').textContent=r.name;b._why=why||'';
@@ -587,7 +599,7 @@ function stash(){st.tunes=st.tunes||{};const key=st.cat+'/'+st.look;if(Object.ke
 function restore(r){const k=(st.tunes||{})[st.cat+'/'+r.id];st.look=r.id;st.moved=false;
   if(k){st.tune=clone(k.tune);st.x=k.x;st.y=k.y;st.align=k.align;st.moved=true}else{st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center'}}
 function pick(r){
-  if(r.id!==st.look){stash();restore(r);renderLooksSoon()}
+  if(r.id!==st.look){stash();restore(r);applyPairToTune(r);renderLooksSoon()}
   document.querySelectorAll('.lk').forEach(b=>b.setAttribute('aria-pressed',b.querySelector('b').textContent===r.name));
   draw();showWhy();
 }
@@ -685,16 +697,18 @@ function renderTune(r){
     if(own&&weak(own)){const n=document.createElement('span');n.className='swl weakNote';n.textContent='Your color is hard to read here.';el.appendChild(n)}};
   const D=(spans[0]&&spans[0]._spec)||T,DS=spans[1]&&spans[1]._spec,C=k=>col(k,sc),foot=sc.bg||[];
   const textVs=sp=>sp?(sp.box?[C(sp.box)]:sp.stroke?[C(sp.stroke)]:has(sp,'marker')?[C(sp.hl||sp.fxc||'accent')]:foot):foot;
-  sw($('cText'),D.color,c=>st.tune.color=c,textVs(D));
+  sw($('cText'),D.color,c=>{st.tune.color=c;if(st.pair){st.pair=null;renderLooksSoon()}},textVs(D));
   const slots=colorSlots(D);
-  {const sl=slots[0],kind=!sl?null:sl[2]==='box'?'box':sl[2]==='hl'?'hl':sl[2]==='stroke'||sl[2]==='fxc'||(has(D,'glow')&&D.shc==='ink')?'wrap':has(D,'glow')?'glow':'shadow';
-   const subOn2=!!r.sub&&st.mode==='two',base=hsv(C('accent')).h;
-   const P=(sl||subOn2)?colorPairs(base,kind,foot):[];
+  {const {sl,kind}=pairSlot(D),subOn2=!!r.sub&&st.mode==='two';
+   const P=(sl||subOn2)?colorPairs(hsv(C('accent')).h,kind,foot):[];
    const cur2=sl?st.tune[sl[0]]:st.tune.subColor;
-   $('pairs').innerHTML=P.map((x,i)=>`<button class="pair" data-i="${i}" aria-pressed="${st.tune.color===x.t&&cur2===x.f}" title="${x.name}: ${x.t} with ${x.f}"><span class="dd" aria-hidden="true"><i style="background:${x.t}"></i><i style="background:${x.f}"></i></span>${x.name}</button>`).join('');
-   $('pairs').querySelectorAll('.pair').forEach(b=>b.onclick=()=>{const x=P[+b.dataset.i];st.tune.color=x.t;if(sl)st.tune[sl[0]]=x.f;else st.tune.subColor=x.f;draw()});
+   $('pairs').innerHTML=P.map((x,i)=>`<button class="pair" data-i="${i}" aria-pressed="${st.pair===x.name&&st.tune.color===x.t&&cur2===x.f}" title="${x.name}: ${x.t} with ${x.f}"><span class="dd" aria-hidden="true"><i style="background:${x.t}"></i><i style="background:${x.f}"></i></span>${x.name}</button>`).join('');
+   $('pairs').querySelectorAll('.pair').forEach(b=>b.onclick=()=>{const x=P[+b.dataset.i];
+     if(b.getAttribute('aria-pressed')==='true'){st.pair=null;delete st.tune.color;delete st.tune.subColor;if(sl)delete st.tune[sl[0]]}
+     else{st.pair=x.name;st.tune.color=x.t;if(sl)st.tune[sl[0]]=x.f;else st.tune.subColor=x.f}
+     draw();renderLooksSoon()});
    const what=!sl?'subtext':kind==='box'?(D.box&&D.round?'pill':'box'):kind==='hl'?'highlighter':kind==='glow'?'glow':sl[1].toLowerCase().replace(' color','');
-   $('pairNote').textContent=P.length?`Colors that stand out from your ${frames.length?'video':'footage'} instead of matching it. First color is the title, second is the ${what}.`:(sl||subOn2)?'No pair is easy enough to read on this footage, so none are shown. Try a look with a box or outline.':'This look has no second color to pair with.';
+   $('pairNote').textContent=P.length?`Colors that stand out from your ${frames.length?'video':'footage'} instead of matching it. First color is the title, second is the ${what}. Picking one shows it on every look; tap it again to turn it off.`:(sl||subOn2)?'No pair is easy enough to read on this footage, so none are shown. Try a look with a box or outline.':'This look has no second color to pair with.';
    $('pairs').classList.toggle('hidden',!P.length)}
   GROUPS.forEach(([g])=>{const box=$('trts').querySelector(`.lctl[data-g="${g}"]`),cl=box.querySelector('.cl'),[key,lab]=STRENGTH[g],name=L[g]&&lab(L[g]),mine=slots.filter(x=>x[3]===g);
     box.classList.toggle('hidden',!L[g]||(!name&&!mine.length));if(!L[g])return;
@@ -816,7 +830,7 @@ document.querySelectorAll('#kindPick button').forEach(b=>b.onclick=()=>{st.kind=
 document.querySelectorAll('#samplePick button').forEach(b=>b.onclick=()=>{st.sample=b.dataset.k;draw();renderLooks()});
 $('szOn').onchange=e=>{st.sz=e.target.checked;draw()};
 $('uiOn').onchange=e=>{st.ui=e.target.checked;draw()};
-$('reset').onclick=()=>{const r=curRec();st.tune={};st.moved=false;if(st.tunes)delete st.tunes[st.cat+'/'+r.id];st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw();renderLooks()};
+$('reset').onclick=()=>{const r=curRec();st.tune={};st.pair=null;st.moved=false;if(st.tunes)delete st.tunes[st.cat+'/'+r.id];st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw();renderLooks()};
 function saveSig(){const r=tuned(curRec());r.id='signature';r.name='My signature look';r.alias=r.alias||'Signature';r.place=Object.keys(TOPS).find(k=>TOPS[k]===Math.round(st.y))||place(r);delete r.isNew;sig[st.cat]=r;try{localStorage.setItem('tsl-signature',JSON.stringify(sig))}catch(e){}st.look='signature';st.tune={};$('sigNote').textContent='Saved on this computer. Use it again from Pick a look, with Use my signature look.';renderLooks();draw()}
 $('saveSig').onclick=()=>{
   if(!sig[st.cat]||st.look==='signature'){saveSig();return}
