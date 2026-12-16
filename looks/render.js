@@ -4,7 +4,7 @@ window.TSL = (() => {
   const FIXED = { white: '#ffffff', ink: '#1d1915', cream: '#f6efe3' };
   const LIGHT = ['white', 'cream', 'tint'];
   /* Handwritten and script fonts: outlines fill in their thin joins. */
-  const SCRIPT = ['Caveat', 'Great Vibes', 'Yellowtail', 'Petit Formal Script', 'Aguafina Script', 'Kalam', 'Permanent Marker', 'Dr Sugiyama', 'Engagement', 'Parisienne'];
+  const SCRIPT = ['Caveat', 'Great Vibes', 'Yellowtail', 'Petit Formal Script', 'Aguafina Script', 'Kalam', 'Permanent Marker', 'Dr Sugiyama', 'Engagement', 'Parisienne', 'Caveat Brush'];
   /* Heavy display fonts can take an outline. Thinner or elegant letters (serifs, italics, light weights) look
      cheap with one, so on busy footage they get a soft dark halo instead. */
   const HEAVY = ['Anton', 'Bangers', 'Bebas Neue', 'Bungee', 'Chela One', 'Climate Crisis', 'Danfo', 'Lilita One', 'Shrikhand', 'Knewave', 'Abril Fatface', 'Creepster', 'Fruktur', 'Doto'];
@@ -32,7 +32,9 @@ window.TSL = (() => {
     if (base.box || base.stroke || kind === 'dark') return base;
     const lc = isLight(base.color);
     if (kind === 'light') {
-      const o = { shadow: false }; if (lc) o.color = line === 'title' ? 'deep' : 'ink';
+      const o = { shadow: false }; if (lc) o.color = line === 'title' && !base.acc ? 'deep' : 'ink';
+      /* An accent word keeps standing out on light footage: dark text, with the accent in the video's deep color. */
+      if (base.acc && !base.acc.hl && isLight(base.acc.color || base.color)) o.acc = Object.assign({}, base.acc, { color: 'deep' });
       if (has(base, 'glow') || has(base, 'hard') || has(base, 'long')) { o.fx = swapFx(base, 'glow', 'hard'); o.shc = 'accent'; o.color = 'ink' }
       if (has(base, 'marker')) { o.color = 'ink'; o.hl = 'tint' }
       return Object.assign({}, base, o);
@@ -78,9 +80,31 @@ window.TSL = (() => {
     const halo = F.includes('glow') && spec.shc === 'ink';
     const fg = col(spec.color, s), behind = spec.box ? [col(spec.box, s)] : spec.stroke ? [col(spec.stroke, s)] : F.includes('marker') ? [mc] : halo ? [hc] : s.bg;
     el._cr = Math.min(...behind.map(b => ratio(fg, b))); el._font = spec.font; el._own = !!(spec.box || spec.stroke || F.includes('marker') || halo);
+    /* acc: one word or phrase of the title in its own color, font or highlight, e.g.
+       { text: 'skincare', font: 'Yellowtail', color: '#ffd84d', scale: 1.15 } or { text: 'smart', color: 'ink', hl: '#ffd84d' }. */
+    const A = spec.acc;
+    if (A) { const ac = col(A.color || spec.color, s); el._cr = Math.min(el._cr, ...(A.hl ? [col(A.hl, s)] : behind).map(b => ratio(ac, b))) }
+    const accEl = txt => {
+      const a = document.createElement('span'); a.className = 'acc'; a.textContent = txt; a._font = A.font || spec.font;
+      if (A.font) a.style.fontFamily = `"${A.font}"`; if (A.w) a.style.fontWeight = A.w; if (A.i != null) a.style.fontStyle = A.i ? 'italic' : 'normal';
+      a.style.fontSize = (A.scale || 1) + 'em'; a.style.color = col(A.color || spec.color, s);
+      if (SCRIPT.includes(A.font)) {
+        a.style.textTransform = 'none'; a.style.letterSpacing = '0';
+        /* An outline fills in script joins: a script accent in an outlined title gets the dark halo instead. */
+        if (spec.stroke) { a.style.webkitTextStroke = '0'; a.style.textShadow = `0 0 ${o(.05)}px #1d1915,0 0 ${o(.16)}px #1d1915` }
+      }
+      if (A.hl) { a.style.background = `linear-gradient(transparent 0 12%,${col(A.hl, s)} 12% 96%,transparent 96%)`; a.style.padding = `0 ${o(.1)}px`; a.style.textShadow = 'none'; a.style.webkitTextStroke = '0'; a.style.borderRadius = o(.08) + 'px' }
+      return a;
+    };
     el._set = t => {
       el.textContent = '';
-      if (!F.includes('wave')) { el.textContent = t; return }
+      /* Titles can run over several lines: a line break in the words starts a new line. */
+      if (t.includes('\n')) { el.style.whiteSpace = 'pre'; el.style.lineHeight = spec.lh || 1.04 }
+      if (!F.includes('wave')) {
+        const at = A && A.text ? t.toLowerCase().indexOf(A.text.toLowerCase()) : -1;
+        if (at < 0) { el.textContent = t; return }
+        el.append(t.slice(0, at), accEl(t.slice(at, at + A.text.length)), t.slice(at + A.text.length)); return;
+      }
       if (spec.box) { el.style.paddingTop = Math.round(px * .16) + 'px'; el.style.paddingBottom = Math.round(px * .2) + 'px' }
       [...t].forEach((ch, i) => { const l = document.createElement('span'); l.className = 'ch'; l.textContent = ch === ' ' ? ' ' : ch; l.style.transform = `translateY(${(Math.sin(i * 1.1) * px * .17 * (spec.wvk || 1)).toFixed(1)}px)`; el.appendChild(l) });
     };

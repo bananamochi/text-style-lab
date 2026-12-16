@@ -305,8 +305,81 @@
   ];
   window.CANDIDATES2 = CANDIDATES2;
 
+  /* Simplified set, from a study of about 125 creator title screenshots across 12+ categories:
+     ~90% put text straight on the video (a soft shadow, no box), white plus one accent color (butter yellow most of all),
+     one word in a script or a different color, and a short lead-in above one big word. 7 styles; each category
+     recommends 4. Shown on the review board next to today's 6, and only built into the app once approved.
+     acc: the accent word or phrase (its text is set per category below). A line break in the title starts a new line. */
+  const BUTTER = '#ffd84d';
+  const STYLES = [
+    { id: 's-serif-script', name: 'Serif + script word', direction: 'Statement', alias: 'Elegant', words: ['Postcards\nfrom Japan', 'day 2, Kamakura'],
+      title: { font: 'Instrument Serif', w: 400, px: 170, color: 'white', shadow: true, lh: .98, acc: { text: 'Japan', font: 'Yellowtail', w: 400, i: 0, color: BUTTER, scale: 1.1 } },
+      sub: { font: 'Inter', w: 500, px: 70, caps: 1, track: .12, color: 'white', shadow: true } },
+    { id: 's-lead-big', name: 'Lead-in + big word', direction: 'Reveal', alias: 'Big word', subFirst: 1, gap: -4, words: ['Porto', 'hidden gem in'],
+      title: { font: 'DM Serif Display', w: 400, px: 250, track: -.01, color: 'white', shadow: true },
+      sub: { font: 'Inter', w: 600, px: 76, color: 'white', shadow: true } },
+    { id: 's-rounded', name: 'Heavy rounded', direction: 'List', alias: 'Bold', words: ['5 best budget\ntravel tips', 'save this for later'],
+      title: { font: 'Poppins', w: 800, px: 130, track: -.015, color: 'white', shadow: true, lh: 1.02, acc: { text: 'travel tips', color: BUTTER } },
+      sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
+    { id: 's-condensed', name: 'Condensed caps', direction: 'Workout', alias: 'Sporty', words: ['FULL BODY\n30 MINUTES', 'no equipment'],
+      title: { font: 'Anton', w: 400, px: 190, caps: 1, track: .01, color: 'white', shadow: true, lh: 1, acc: { text: 'FULL BODY', color: BUTTER } },
+      sub: { font: 'Barlow Condensed', w: 600, px: 80, caps: 1, track: .06, color: 'white', shadow: true } },
+    { id: 's-marker', name: 'Marker handwriting', direction: 'Notes', alias: 'Handwritten', words: ['how to\nlearn faster', 'the best free resources'],
+      title: { font: 'Caveat Brush', w: 400, px: 170, color: 'white', shadow: true, lh: .98, acc: { text: 'learn faster', color: BUTTER } },
+      sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
+    { id: 's-caption', name: 'Caption box', direction: 'Talking', alias: 'Caption', words: ['All of psychology\nin 1 minute', 'part 1'],
+      title: { font: 'Inter', w: 700, px: 92, track: -.01, color: 'ink', box: 'white', lh: 1.12 },
+      sub: { font: 'Inter', w: 600, px: 70, color: 'ink', box: 'white' } },
+    { id: 's-highlight', name: 'Highlight one word', direction: 'Tip', alias: 'Highlight', words: ["5 signs you're\nsmart with money", 'number 3 surprised me'],
+      title: { font: 'Montserrat', w: 800, px: 118, track: -.01, color: 'white', shadow: true, lh: 1.08, acc: { text: 'smart', color: 'ink', hl: BUTTER } },
+      sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } }
+  ];
+  /* Each category: its 4 styles in order, with sample words [style, title, subtext, accent word]. */
+  const SIMPLE_CATS = {
+    food: [['s-serif-script', 'Sunday\nsoup', 'one pot, 30 minutes', 'soup'], ['s-marker', 'jasmine\nlatte', 'at home, 5 minutes', 'latte'],
+      ['s-rounded', 'salmon\nrice bowl', 'my weeknight dinner', 'rice bowl'], ['s-lead-big', 'Noodles', 'the 10-minute']],
+    beauty: [['s-serif-script', 'MUST HAVE\nskincare', 'for dry skin', 'skincare'], ['s-rounded', 'steal my\n3 hooks', 'beauty creator edition', '3 hooks'],
+      ['s-lead-big', 'Makeup', 'my everyday'], ['s-caption', 'Get ready\nwith me', 'soft glam, 10 min']],
+    fitness: [['s-condensed', 'FULL BODY\n30 MINUTES', 'no equipment', 'FULL BODY'], ['s-lead-big', 'Mobility', '5 moves for'],
+      ['s-rounded', 'full body mobility\nin 10 minutes', 'follow along', 'in 10 minutes'], ['s-caption', 'Leg day\nfor beginners', 'save this one']],
+    pets: [['s-serif-script', 'Life with\nHer', 'a rescue story', 'Her'], ['s-rounded', 'cat products that\ncaught my eye', 'under $20 each', 'caught my eye'],
+      ['s-marker', 'hi, my name\nis Bentley', 'day one at home', 'Bentley'], ['s-lead-big', 'Biscuit', 'meet']],
+    home: [['s-rounded', 'my current\nobsession', 'the checkered rug', 'obsession'], ['s-serif-script', 'Home\ndiaries', 'the office reno, part 3', 'diaries'],
+      ['s-lead-big', 'Kitchen', 'a tour of my'], ['s-marker', 'cozy corner\nunder $100', 'rug, lamp, throw', 'under $100']],
+    books: [['s-serif-script', 'Currently\nreading', 'page 112 of 380', 'reading'], ['s-lead-big', 'Thrillers', 'my top 5'],
+      ['s-caption', 'Unpopular opinion:\nthe sequel was better', 'hear me out'], ['s-marker', 'five stars\nwould reread', 'no spoilers', 'five stars']],
+    gardening: [['s-serif-script', 'Garden\nwisdom', 'what 10 years taught me', 'wisdom'], ['s-rounded', '5 plant tips\nyou need to know', 'for beginners', '5 plant tips'],
+      ['s-marker', 'first\nharvest', 'from 2 seeds', 'harvest'], ['s-lead-big', 'Tomatoes', 'week 6 of']],
+    diy: [['s-marker', 'DIY for actual\nbeginners', 'no experience needed', 'beginners'], ['s-rounded', 'homemade gifts\npeople actually want', 'part 2', 'actually want'],
+      ['s-serif-script', 'Restock my\nbookmarks', 'print with me', 'bookmarks'], ['s-condensed', 'HOW TO MAKE\nA MINI ZINE', 'in 10 minutes', 'A MINI ZINE']],
+    outdoor: [['s-serif-script', 'Postcards\nfrom Japan', 'day 2, Kamakura', 'Japan'], ['s-lead-big', 'Porto', 'hidden gem in'],
+      ['s-rounded', '5 best budget\ntravel tips', 'save this for later', 'travel tips'], ['s-marker', 'my trip\nphotos, mapped', 'memories, mapped', 'photos, mapped']],
+    tech: [['s-rounded', 'FIVE favorite\npieces of tech', 'in 2026', 'FIVE'], ['s-serif-script', 'My everyday\ntech essentials', 'carefully chosen', 'essentials'],
+      ['s-lead-big', 'Hardware', 'decoding'], ['s-caption', 'What if tech felt\nwhimsical again?', 'a new wave of creators']],
+    education: [['s-marker', 'how to\nlearn faster', 'the best free resources', 'learn faster'], ['s-highlight', 'how to *not*\nfall behind', 'back to school edition', '*not*'],
+      ['s-condensed', 'HOW TO GET\nSMARTER', 'and think critically', 'SMARTER'], ['s-caption', 'All of psychology\nin 1 minute', 'part 1']],
+    work: [['s-rounded', 'my day\nin the life', 'as a 25 year old', 'in the life'], ['s-serif-script', 'Day in\nmy life', 'office job edition', 'my life'],
+      ['s-caption', 'How I plan\nmy week', '15 min every Sunday'], ['s-highlight', '5 habits that\nchanged my job', 'small, but they add up', 'changed']],
+    money: [['s-highlight', "5 signs you're\nsmart with money", 'number 3 surprised me', 'smart'], ['s-rounded', '5 money rules\nby 30', 'the simple version', 'by 30'],
+      ['s-lead-big', '25 vs 35', 'retirement account'], ['s-serif-script', '5 funds for\nmonthly income', 'beginner friendly', 'monthly']],
+    relationships: [['s-serif-script', 'Date night\nideas', 'for fall', 'ideas'], ['s-caption', 'Guy friendships\nbe like:', 'part 2'],
+      ['s-rounded', 'how we\nmet', 'a group chat accident', 'met'], ['s-marker', 'bestie\ntest', 'who knows me better?', 'test']],
+    daily: [['s-serif-script', 'a slow\nmorning', 'no plans till noon', 'morning'], ['s-rounded', 'late night\nstudy vlog', 'with snacks', 'study vlog'],
+      ['s-marker', 'a day\nin Kyoto', 'slow travel', 'Kyoto'], ['s-caption', '3 things that\nmade today', '#2 was a nap']]
+  };
+  window.STYLES = STYLES; window.SIMPLE = {};
+  const styleBy = Object.fromEntries(STYLES.map(r => [r.id, r]));
+  for (const c in SIMPLE_CATS) window.SIMPLE[c] = SIMPLE_CATS[c].map(([id, t, sw, a]) => {
+    const r = clone(styleBy[id]); r.words = [t, sw]; r.shared = 1;
+    /* Multi-line titles are too tall for the low spot; beauty titles in the study sat mid-frame. */
+    if (c === 'beauty') r.place = 'middle';
+    if (r.title.acc) { if (a) r.title.acc.text = a; else delete r.title.acc }
+    if (a && !t.toLowerCase().includes(a.toLowerCase())) throw new Error(c + ': accent "' + a + '" is not in the title');
+    return r;
+  });
+
   const byIdAll = Object.fromEntries(LIB.map(r => [r.id, r])); checkFonts();
-  [...Object.values(SPECIALS).flat(), ...CANDIDATES, ...CANDIDATES2].forEach(r => { if (!r.sub) return; const need = Math.ceil(SUB_CAP / ((window.CAPS || {})[r.sub.font] || .7)); if (r.sub.px < need) r.sub.px = need });
+  [...Object.values(SPECIALS).flat(), ...CANDIDATES, ...CANDIDATES2, ...STYLES, ...Object.values(window.SIMPLE).flat()].forEach(r => { if (!r.sub) return; const need = Math.ceil(SUB_CAP / ((window.CAPS || {})[r.sub.font] || .7)); if (r.sub.px < need) r.sub.px = need });
   window.LIB = LIB; window.SPECIALS = SPECIALS; window.CATLOOKS = CATLOOKS; window.SIDELINED = SIDELINED; window.KIND = KIND;
   window.LOOKS = {}; window.MORE = {}; window.EXTRA = {}; window.BENCH = {}; window.PLACE = Object.assign(window.PLACE || {}, PLACE);
   for (const c in CATLOOKS) {

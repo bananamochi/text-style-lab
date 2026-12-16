@@ -74,6 +74,13 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
   <div id="boxrows"></div>
   <h2>All looks</h2>
   </div>
+  <div id="simpleWrap" hidden>
+  <h2>Proposed: 4 simplified looks</h2>
+  <p class="lead">From the creator screenshot study: text straight on the video with a soft shadow, white plus one accent color, one word in a script or color, and a short lead-in above a big word. These would replace the 6 below as this category's recommended looks; the 6 move to the library, nothing is deleted.</p>
+  <div class="colh"><div></div><div>Light footage</div><div>Dark footage</div><div>Busy footage</div><div>Title only</div><div>Your call</div></div>
+  <div id="simple"></div>
+  <h2 id="nowH">Today's 6, for comparison</h2>
+  </div>
   <div class="colh"><div></div><div>Light footage</div><div>Dark footage</div><div>Busy footage</div><div>Title only</div><div>Your call</div></div>
   <div id="rows"></div>
   <div id="moreWrap">
@@ -100,11 +107,12 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 <script>
 const $=id=>document.getElementById(id);
 let NAMESX={};const NAMES=new Proxy({},{get:(o,k)=>NAMESX[k]||(window.CATNAMES||{})[k]});
-const CATS=['fonts','new','library',...Object.keys(window.LOOKS)];
+const CATS=['styles','fonts','new','library',...Object.keys(window.LOOKS)];
 /* The shared library view: every shared look once, with its default words, then the one-niche specials. */
 window.LOOKS.library=window.LIB.map(r=>Object.assign({},r,{shared:1}));window.LOOKS.new=window.CANDIDATES;window.MORE.new=[];window.LOOKS.fonts=window.CANDIDATES2;window.MORE.fonts=[];window.MORE.library=Object.values(window.SPECIALS).flat();
-NAMESX={fonts:'New fonts',new:'New candidates',library:'Shared library'};
-const usedIn=id=>Object.keys(window.CATLOOKS).filter(c=>window.CATLOOKS[c].some(x=>x[0]===id));
+window.LOOKS.styles=window.STYLES;window.MORE.styles=[];
+NAMESX={styles:'Simplified: the 7 styles',fonts:'New fonts',new:'New candidates',library:'Shared library'};
+const usedIn=id=>{id=id.replace(/^new:/,'');return id.startsWith('s-')?Object.keys(window.SIMPLE).filter(c=>window.SIMPLE[c].some(x=>x.id===id)):Object.keys(window.CATLOOKS).filter(c=>window.CATLOOKS[c].some(x=>x[0]===id))};
 let CAT=new URLSearchParams(location.search).get('cat');if(!CATS.includes(CAT))CAT=CATS[0];
 const TOPS={top:330,middle:640,bottom:860};
 const listOf=(o,c)=>(o||{})[c]||[];
@@ -112,14 +120,14 @@ const listOf=(o,c)=>(o||{})[c]||[];
 $('catPick').innerHTML=CATS.map(c=>`<option value="${c}">${NAMES[c]||c} (${listOf(LOOKS,c).length+listOf(window.MORE,c).length+listOf(window.EXTRA,c).length})</option>`).join('');
 $('catPick').onchange=e=>build(e.target.value);
 /* load every font every category uses */
-const fams={},need=[];CATS.forEach(c=>[...listOf(LOOKS,c),...listOf(window.MORE,c),...listOf(window.EXTRA,c),...listOf(window.BENCH,c)].forEach(r=>[r.title,r.sub].forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w);need.push(`${f.i?'italic ':''}${f.w} 100px "${f.font}"`)})));
+const fams={},need=[];CATS.forEach(c=>[...listOf(LOOKS,c),...listOf(window.MORE,c),...listOf(window.EXTRA,c),...listOf(window.BENCH,c),...listOf(window.SIMPLE,c)].forEach(r=>[r.title,r.sub,r.title.acc&&r.title.acc.font?Object.assign({w:400},r.title.acc):null].filter(Boolean).forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w);need.push(`${f.i?'italic ':''}${f.w} 100px "${f.font}"`)})));
 const q=Object.entries(fams).map(([f,set])=>'family='+f.replace(/ /g,'+')+':ital,wght@'+[...set].sort().join(';')).join('&');
 const ln=document.createElement('link');ln.rel='stylesheet';ln.href='https://fonts.googleapis.com/css2?'+q+'&family=Inter:wght@400;600&display=swap';
 const fontsReady=new Promise(res=>{ln.onload=()=>Promise.all([...new Set(need)].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>document.fonts.ready).then(res);ln.onerror=res});
 document.head.appendChild(ln);
 
 const {adapt,lineEl,col}=TSL;
-let looks,more,extra,bench,place,fb,KEY;
+let looks,more,extra,bench,place,fb,KEY,simple=[];
 function tile(r,kind,titleOnly){
   const s=(SCENES[CAT]||SCENES.food)[kind];
   const t=document.createElement('div');t.className='tile';t.style.background=s.css;
@@ -141,7 +149,7 @@ function tile(r,kind,titleOnly){
   return t;
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(fb))}catch(e){};count()};
-function count(){const all=[...looks,...more,...extra],n=all.filter(r=>(fb[r.id]||{}).v==='ok').length;$('count').textContent=`${n} of ${all.length} approved`}
+function count(){const all=[...simple,...looks,...more,...extra],n=all.filter(r=>(fb[r.id]||{}).v==='ok').length;$('count').textContent=`${n} of ${all.length} approved`}
 function controls(r,opts){
   const d=document.createElement('div');d.className='fb';
   const st=fb[r.id]=fb[r.id]||{};
@@ -155,7 +163,7 @@ function controls(r,opts){
 const meta=r=>{const m=document.createElement('div');m.className='meta';
   m.innerHTML=`<b></b><span class="d"></span><span class="f"></span>${r.isNew?'<span class="tag new">New</span>':''}${r.note?'<span class="note"></span>':''}`;
   m.querySelector('b').textContent=r.name;m.querySelector('.d').textContent=`${r.direction} · app-style name: ${r.alias}`;
-  m.querySelector('.f').textContent=r.title.font===r.sub.font?r.title.font:`${r.title.font} + ${r.sub.font}`;
+  m.querySelector('.f').textContent=(r.title.font===r.sub.font?r.title.font:`${r.title.font} + ${r.sub.font}`)+(r.title.acc?` · accent: “${r.title.acc.text}”${r.title.acc.font?' in '+r.title.acc.font:''}${r.title.acc.hl?' highlighted':''}`:'');
   if(r.note)m.querySelector('.note').textContent=r.note;
   if(r.shared){const u=usedIn(r.id),s=document.createElement('span');s.className='tag';s.textContent=`Shared look · used in ${u.length} categor${u.length===1?'y':'ies'}`;s.title=u.map(c=>(window.CATNAMES||{})[c]||c).join(', ');m.appendChild(s)}
   const cap=f=>Math.round(f.px*(CAPS[f.font]||.7));const f=document.createElement('span');f.textContent=`Capitals: title ${cap(r.title)} px, subtext ${cap(r.sub)} px tall (min 38.4)`;m.appendChild(f);return m};
@@ -168,7 +176,8 @@ function build(c){
   looks=listOf(LOOKS,c);more=listOf(window.MORE,c);extra=listOf(window.EXTRA,c);bench=listOf(window.BENCH,c);place=(window.PLACE||{})[c]||'middle';
   KEY='tsl-review-'+c;fb={};try{fb=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   $('h').textContent=`${NAMES[c]||c}: look review`;document.title=`${NAMES[c]||c} look review`;
-  ['rows','more','extra','bench','boxrows'].forEach(id=>$(id).innerHTML='');
+  ['rows','more','extra','bench','boxrows','simple'].forEach(id=>$(id).innerHTML='');
+  simple=listOf(window.SIMPLE,c).map(r=>Object.assign({},r,{id:'new:'+r.id}));$('simpleWrap').hidden=!simple.length;
   const BR=(window.BOXROUND||{})[c]||{},all=[...looks,...more,...extra];$('boxWrap').hidden=!Object.keys(BR).length;
   Object.entries(BR).forEach(([id,x])=>{const now=all.find(r=>r.id===id);if(!now)return;
     [['Before (approved)',x.before,null],['After',now,x.note]].forEach(([lab,rec,note])=>{const row=document.createElement('div');row.className='row'+(note?'':' before');
@@ -177,9 +186,10 @@ function build(c){
       if(note){const key='box:'+id;const tmp={id:key,name:rec.name};row.appendChild(controls(tmp,[['ok','Approve','ok'],['chg','Change','chg']]))}else row.appendChild(document.createElement('div'));
       $('boxrows').appendChild(row)})});$('out').style.display='none';$('copied').textContent='';
   if(!$('intro')._t)$('intro')._t=$('intro').innerHTML;
-  $('intro').innerHTML=c==='fonts'?'<b>New fonts:</b> the 3 still waiting for a call. Approved ones (Step label, Serif + mono, Playful pet, Script + serif caps, Sport italic) are now in the shared library and their categories. Geometric hook has tighter line spacing.':c==='new'?'<b>New candidates:</b> the 3 still waiting for a call. Approved ones (Handwritten recipe, Butter panel, Menu serif, Warm slab) are now in the shared library; City guide and Color strip were dropped. Script lead-in is gone too: in the app, any look can now put its subtext above or below the title. Caps + script has tighter line spacing.':c==='library'?'<b>The shared library:</b> 24 looks reused across categories, each shown once with sample words. Approve a look here and it is approved everywhere it is used; pick a category to see which looks it gets and its own words. Light, dark and busy columns show the readable versions; red tags mean under 3:1.':$('intro')._t;
+  $('intro').innerHTML=c==='styles'?'<b>Simplified: the 7 styles.</b> Built from about 125 creator title screenshots across 12+ categories. Most titles sit straight on the video with a soft shadow, in white plus one accent color (butter yellow most often), often with one word in a script or a color, or a short lead-in above one big word. No neon glow, stickers or colored panels showed up, and only about 1 in 10 used a box (a white caption box). Each category would recommend 4 of these; pick a category to see its 4 next to today\'s 6.':c==='fonts'?'<b>New fonts:</b> the 3 still waiting for a call. Approved ones (Step label, Serif + mono, Playful pet, Script + serif caps, Sport italic) are now in the shared library and their categories. Geometric hook has tighter line spacing.':c==='new'?'<b>New candidates:</b> the 3 still waiting for a call. Approved ones (Handwritten recipe, Butter panel, Menu serif, Warm slab) are now in the shared library; City guide and Color strip were dropped. Script lead-in is gone too: in the app, any look can now put its subtext above or below the title. Caps + script has tighter line spacing.':c==='library'?'<b>The shared library:</b> 24 looks reused across categories, each shown once with sample words. Approve a look here and it is approved everywhere it is used; pick a category to see which looks it gets and its own words. Light, dark and busy columns show the readable versions; red tags mean under 3:1.':$('intro')._t;
   $('moreWrap').querySelector('h2').textContent=c==='library'?'Specials: one niche only':'More looks';
   $('moreWrap').querySelector('.lead').innerHTML=c==='library'?'Looks that belong to a single category, such as blackletter for Books or pixel glow for Tech.':'Shown when a creator taps <b>Show more looks</b>. Shared looks carry the same name in every category.';
+  addRows(simple,$('simple'),0);
   addRows(looks,$('rows'),0);addRows(more,$('more'),looks.length);$('moreWrap').hidden=!more.length;
   addRows(extra,$('extra'),looks.length+more.length);$('extraWrap').hidden=!extra.length;
   $('benchWrap').hidden=!bench.length;
@@ -193,6 +203,7 @@ $('safeBtn').onclick=e=>{const on=document.body.classList.toggle('show-safe');e.
 $('copy').onclick=async()=>{
   const L=[`${NAMES[CAT]||CAT} look review`];
   const BR=(window.BOXROUND||{})[CAT]||{};if(Object.keys(BR).length){L.push('Box round:');Object.keys(BR).forEach(id=>{const s=fb['box:'+id]||{},r=[...looks,...more,...extra].find(x=>x.id===id);L.push(`- ${r?r.name:id}: ${s.v==='ok'?'Approve':s.v==='chg'?'Change':'No call'}${s.note?' - '+s.note:''}`)});L.push('All looks:')}
+  if(simple.length){L.push('Proposed 4:');simple.forEach((r,i)=>{const s=fb[r.id]||{};L.push(`${i+1}. ${r.name}: ${s.v==='ok'?'Approve':s.v==='chg'?'Change':'No call'}${s.note?' - '+s.note:''}`)});L.push('Today\'s looks:')}
   [...looks,...more,...extra].forEach((r,i)=>{const s=fb[r.id]||{};L.push(`${i+1}. ${r.name}: ${s.v==='ok'?'Approve':s.v==='chg'?'Change':'No call'}${s.note?' - '+s.note:''}`)});
   const sw=bench.filter(r=>(fb[r.id]||{}).v==='swap'||(fb[r.id]||{}).note);
   if(sw.length){L.push('Bench:');sw.forEach(r=>{const s=fb[r.id];L.push(`- ${r.name}: ${s.v==='swap'?'Swap in':'Note'}${s.note?' - '+s.note:''}`)})}
@@ -201,12 +212,12 @@ $('copy').onclick=async()=>{
   catch(e){out.select();$('copied').textContent='Select the text below and copy it.'}
 };
 /* shrink any line wider than the safe width (930 px) */
-function fit(){document.querySelectorAll('.txt span').forEach(sp=>{const w=sp.offsetWidth;if(w>930)sp.style.fontSize=parseFloat(sp.style.fontSize)*930/w+'px'})}
+function fit(){document.querySelectorAll('.txt span:not(.acc):not(.ch)').forEach(sp=>{const w=sp.offsetWidth;if(w>930)sp.style.fontSize=parseFloat(sp.style.fontSize)*930/w+'px'})}
 /* rules: capitals at least 38.4 px tall; text inside x 65-1015, y 269-1249, not in the buttons notch x>853, y>1152 */
 function check(){let fails=0;document.querySelectorAll('.tile').forEach(t=>{
   const L=t.querySelector('.layer').getBoundingClientRect(),k=L.width/1080,bad=[];
   t.querySelectorAll('.txt span').forEach(sp=>{
-    if(parseFloat(sp.style.fontSize)*(CAPS[sp._font]||.7)<MIN_CAP_PX)bad.push('small letters');
+    if(sp._font&&parseFloat(getComputedStyle(sp).fontSize)*(CAPS[sp._font]||.7)<MIN_CAP_PX)bad.push('small letters');
     const r=sp.getBoundingClientRect(),x0=(r.left-L.left)/k,x1=(r.right-L.left)/k,y0=(r.top-L.top)/k,y1=(r.bottom-L.top)/k;
     if(x0<64||x1>1016||y0<268||y1>1250||(x1>854&&y1>1153))bad.push('outside safe zone')});
   const c=t.querySelector('.cr');
