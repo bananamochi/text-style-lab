@@ -165,3 +165,7 @@ Fixes made while drafting:
 
 - **Script fonts are locked out of** All caps, Spaced out, Outline, Reverse outline and Hollow. Their letters join up, so these make them hard to read. The renderer ignores caps and spacing on a script font, the app drops those settings when you switch to one, and the controls show as locked with the reason.
 - **On busy footage only heavy fonts get the automatic outline** (display fonts such as Anton or Bebas Neue, or weight 700+ upright). Thinner or elegant letters (serifs, italics, light weights) get a soft dark halo instead, which looks cleaner and still wraps every letter. The halo counts toward the contrast check. Before and after: `busy-before-after.png`.
+
+## Update: color pairs
+
+Colors taken only from the video can make the text blend in. Customize now offers **Color pairs**: two colors that work together and stand out from the footage. They are built on the color wheel from the video's main color: **Opposite** (a tint of the video's color with its opposite), **Pop** (the bright opposite with ink), **Split**, **Triad**, and a neutral **Classic** (cream with ink). The first color goes to the title. The second goes to the look's box, highlighter, outline, shadow or glow, or to the subtext if the look has none. Pairs are checked before they're offered: 4.5:1 against a box or highlighter, 3:1 against an outline or shadow, and 3:1 against the footage unless a box, outline or dark halo wraps the letters. On light footage the roles flip to dark text.
