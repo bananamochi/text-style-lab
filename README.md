@@ -36,3 +36,9 @@ Warnings (too small, too quick to read, outside the safe zone) show as plain lin
 **Accent words:** each word of the title is an on/off chip. The accent is one phrase, so turning on a word away from it
 also turns on the words in between; the first tap replaces the look's default accent.
 
+**Export zip:** numbered folders in the order they are used (`1 Fonts`, `2 Titles for Resolve`, `3 Timeline markers.edl`
+when there is more than one text), plus `Install on Windows.bat` and `Install on Mac.command`. The installers put the fonts
+in the user's own fonts folder (no admin rights) and copy the title files into Resolve's Titles folder (on Mac, also the
+App Store version's folder). Both systems warn before running a downloaded script; the steps say how to allow it, and the
+folders can still be used by hand. Not yet run on a real Windows or Mac machine.
+

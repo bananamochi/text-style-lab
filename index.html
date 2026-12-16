@@ -246,6 +246,7 @@ select,textarea,input[type=text],input[type=number]{border-radius:12px;border-co
 .stepn{background:var(--ink);color:var(--card)}
 .clip.title{background:#e4f5a8}.clip.note{background:#ffe9a8}.clip{border-color:rgba(0,0,0,.18)}
 .toast{border-radius:999px}
+.byhand{margin-top:8px}.byhand>summary{cursor:pointer;font-size:13.5px;color:var(--muted)}
 .topcat{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.topcat select{flex:1;width:auto}
 .morefx>summary{border:1px solid var(--line);border-radius:14px}
 .tc{background:var(--soft);color:var(--ink)}
@@ -442,13 +443,14 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
           <li><b id="dlHead">Download your title and its fonts.</b> <span id="dlWhat">One .zip with the title file, the free fonts it uses and these steps.</span>
             <div class="prow hidden" id="fpsRow" style="justify-content:flex-start;margin-top:8px"><label for="fps">Your timeline's frame rate</label><select id="fps" style="width:auto"><option>23.976</option><option>24</option><option>25</option><option>29.97</option><option>30</option><option>50</option><option>59.94</option><option>60</option></select></div>
             <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download title + fonts</button></div></li>
-          <li><b>Open the zip and install the fonts</b> in its Fonts folder. <span id="osFont"></span>
-            <span class="small" style="display:block;margin-top:4px">Already have them? Skip this step.</span></li>
-          <li><b id="mvHead">Move the .setting file into Resolve's Titles folder.</b>
-            <div class="path"><code id="osPath"></code><button class="mini" id="pathCopy">Copy</button></div>
-            <p class="small" id="osHow"></p></li>
+          <li><b>Run the installer.</b> <span id="osRun"></span> It installs the fonts and puts your titles in Resolve.
+            <span class="small" style="display:block;margin-top:4px" id="osWarn"></span>
+            <details class="byhand"><summary>Or do it by hand</summary>
+              <p class="small" style="margin:6px 0 4px">Install the fonts in <b>1 Fonts</b>: <span id="osFont"></span> Then <span id="mvHead">move the files in <b>2 Titles for Resolve</b> into Resolve's Titles folder:</span></p>
+              <div class="path"><code id="osPath"></code><button class="mini" id="pathCopy">Copy</button></div>
+              <p class="small" id="osHow"></p></details></li>
           <li><b>Restart Resolve</b> and set your timeline to 1080 x 1920 (vertical)<span id="fpsNote"></span>.</li>
-          <li id="mkStep" class="hidden"><b>Add the markers.</b> In the Media Pool, right-click your timeline and choose <b>Timelines</b>, <b>Import</b>, <b>Timeline Markers from EDL</b>. Pick <b>Text markers.edl</b> from the zip. Each marker is named for its text and is as long as the text should show.
+          <li id="mkStep" class="hidden"><b>Add the markers.</b> In the Media Pool, right-click your timeline and choose <b>Timelines</b>, <b>Import</b>, <b>Timeline Markers from EDL</b>. Pick <b>3 Timeline markers.edl</b> from the zip. Each marker is named for its text and is as long as the text should show.
             <span class="small" style="display:block;margin-top:4px">The markers expect your video to start at the start of the timeline (01:00:00:00).</span></li>
           <li id="addStep"></li>
         </ol>
@@ -1641,7 +1643,7 @@ function makeZip(files){
   const enc=new TextEncoder(),parts=[],cen=[];let off=0;
   files.forEach(f=>{const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):new Uint8Array(f.data),c=crc32(d);
     const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(12,33,true);h.setUint16(26,nm.length,true);
-    const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(14,33,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+    const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(14,33,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);if(f.mode){e.setUint16(4,(3<<8)|20,true);e.setUint32(38,(f.mode<<16)>>>0,true)}
     parts.push(h,nm,d);cen.push(e,nm);off+=30+nm.length+d.length});
   const size=cen.reduce((a,x)=>a+(x.byteLength),0),end=new DataView(new ArrayBuffer(22));
   end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,size,true);end.setUint32(16,off,true);
@@ -1656,7 +1658,37 @@ function titleFonts(){
     vs.forEach(([w,i])=>{const k=fam+'|'+w+'|'+i;files.add(F[k]||F[have.map(h=>h.split('|')).sort((a,b)=>(a[2]!=i)-(b[2]!=i)||Math.abs(a[1]-w)-Math.abs(b[1]-w))[0].join('|')])})});
   return {files:[...files],fams:[...want.keys()],missing};
 }
-const readMe=(nm,fams)=>`${nm}: a title for DaVinci Resolve (free version)\r\n\r\n1. Install the fonts in the Fonts folder.\r\n   Mac: double-click each font, then click Install Font.\r\n   Windows: right-click each font and choose Install.\r\n2. Move "${nm}.setting" into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n   If the Titles folder is not there, make one with that name.\r\n3. Restart Resolve. Set your timeline to 1080 x 1920 (vertical).\r\n4. Edit page > Effects > Titles. Find it under Fusion Titles and drag it onto a track above your video.\r\n   Change the words in the Inspector.\r\n\r\nFonts: ${fams.join(', ')}. They are free and come with their licenses in Fonts/licenses.\r\n`;
+/* The zip: numbered folders in the order they are used, and an installer for each system that installs the fonts
+   (for this user only, no admin rights) and copies the title files into Resolve's Titles folder. Both systems warn
+   before running a downloaded script, so the steps say how to allow it, and the folders still work by hand. */
+const ZF={fonts:'1 Fonts',titles:'2 Titles for Resolve',edl:'3 Timeline markers.edl'};
+const winBat=()=>[
+ '@echo off','setlocal','cd /d "%~dp0"','echo Text style lab: installing your titles for DaVinci Resolve...','echo.',
+ 'if not exist "'+ZF.titles+'" (echo Extract the zip first: right-click it and choose Extract All, then run this file from the extracted folder.& pause & exit /b 1)',
+ 'set "FD=%LocalAppData%\\Microsoft\\Windows\\Fonts"','if not exist "%FD%" mkdir "%FD%"',
+ 'for %%F in ("'+ZF.fonts+'\\*.ttf") do (',
+ '  copy /Y "%%F" "%FD%\\" >nul',
+ '  reg add "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "%%~nF (TrueType)" /t REG_SZ /d "%FD%\\%%~nxF" /f >nul',
+ '  echo Font installed: %%~nxF',')',
+ 'set "DEST=%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles"',
+ 'if not exist "%DEST%" mkdir "%DEST%"',
+ 'copy /Y "'+ZF.titles+'\\*.setting" "%DEST%\\" >nul',
+ 'for %%T in ("'+ZF.titles+'\\*.setting") do echo Title added: %%~nT',
+ 'echo.','echo Done. Restart DaVinci Resolve, then find your titles under Effects, Titles, Fusion Titles.','pause',''].join('\r\n');
+const macCmd=()=>[
+ '#!/bin/bash','cd "$(dirname "$0")" || exit 1','echo "Text style lab: installing your titles for DaVinci Resolve..."','echo',
+ 'mkdir -p "$HOME/Library/Fonts"',
+ 'for f in "'+ZF.fonts+'"/*.ttf; do [ -e "$f" ] || continue; cp -f "$f" "$HOME/Library/Fonts/"; echo "Font installed: $(basename "$f")"; done',
+ '# Resolve from Blackmagic\'s site, and the Mac App Store version (which keeps its files in its own container).',
+ 'DESTS=("$HOME/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles")',
+ 'for c in "$HOME/Library/Containers/com.blackmagic-design.DaVinciResolveLite" "$HOME/Library/Containers/com.blackmagic-design.DaVinciResolveAppStore"; do',
+ '  [ -d "$c" ] && DESTS+=("$c/Data/Library/Application Support/Fusion/Templates/Edit/Titles")','done',
+ 'for d in "${DESTS[@]}"; do mkdir -p "$d" && cp -f "'+ZF.titles+'"/*.setting "$d/"; done',
+ 'for t in "'+ZF.titles+'"/*.setting; do echo "Title added: $(basename "$t" .setting)"; done',
+ 'echo','echo "Done. Restart DaVinci Resolve, then find your titles under Effects, Titles, Fusion Titles."',
+ 'read -n 1 -s -r -p "Press any key to close this window."','echo',''].join('\n');
+const INSTALL_TXT=`The quick way: run the installer for your computer.\r\n   Windows: right-click the zip, choose Extract All, open the extracted folder and double-click "Install on Windows.bat".\r\n     If Windows protected your PC appears, click More info, then Run anyway.\r\n   Mac: open the zip, then double-click "Install on Mac.command".\r\n     If macOS says it can't check the file, open System Settings > Privacy & Security, scroll down and click Open Anyway.\r\n   It installs the fonts and copies the titles into Resolve. Then skip to step 3.\r\n\r\nOr by hand:\r\n`;
+const readMe=(nm,fams)=>`${nm}: a title for DaVinci Resolve (free version)\r\n\r\n${INSTALL_TXT}1. Install the fonts in the "${ZF.fonts}" folder.\r\n   Mac: double-click each font, then click Install Font.\r\n   Windows: right-click each font and choose Install.\r\n2. Move "${nm}.setting" (in "${ZF.titles}") into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n   If the Titles folder is not there, make one with that name.\r\n3. Restart Resolve. Set your timeline to 1080 x 1920 (vertical).\r\n4. Edit page > Effects > Titles. Find it under Fusion Titles and drag it onto a track above your video.\r\n   Change the words in the Inspector.\r\n\r\nFonts: ${fams.join(', ')}. They are free and come with their licenses in Fonts/licenses.\r\n`;
 /* Export: every text on the timeline. One text keeps the look's name; several are numbered in time order,
    with a marker file so Resolve shows where each one goes and for how long. */
 const fpsNow=()=>parseFloat(st.fps||'30');
@@ -1673,20 +1705,21 @@ function markersEDL(list){
     return `${String(k+1).padStart(3,'0')}  001      V     C        ${tc(a,fps)} ${tc(a+1,fps)} ${tc(a,fps)} ${tc(a+1,fps)}  \r\n |C:${it.tm==='note'?'ResolveColorGreen':'ResolveColorBlue'} |M:${name} |D:${d}\r\n\r\n`}).join('');
 }
 const readMeAll=(list,fams)=>`Your texts for DaVinci Resolve (free version)\r\n\r\n`+list.map(({it,name})=>{const sp=spanOf(it);return `- ${name}: from ${tfmt(sp.at)} for ${sp.dur} seconds`}).join('\r\n')+
- `\r\n\r\n1. Install the fonts in the Fonts folder.\r\n   Mac: double-click each font, then click Install Font.\r\n   Windows: right-click each font and choose Install.\r\n2. Move the .setting files into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n   If the Titles folder is not there, make one with that name.\r\n3. Restart Resolve. Set your timeline to 1080 x 1920 (vertical) at ${st.fps||'30'} frames per second.\r\n4. In the Media Pool, right-click your timeline: Timelines > Import > Timeline Markers from EDL. Pick "Text markers.edl".\r\n   The markers expect your video to start at the start of the timeline (01:00:00:00).\r\n5. Edit page > Effects > Titles > Fusion Titles. Drag each text onto a track above your video at its marker,\r\n   and trim it to the marker's length. Change the words in the Inspector.\r\n\r\nFonts: ${fams.join(', ')}. They are free and come with their licenses in Fonts/licenses.\r\n`;
+ `\r\n\r\n${INSTALL_TXT}1. Install the fonts in the "${ZF.fonts}" folder.\r\n   Mac: double-click each font, then click Install Font.\r\n   Windows: right-click each font and choose Install.\r\n2. Move the .setting files in "${ZF.titles}" into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n   If the Titles folder is not there, make one with that name.\r\n3. Restart Resolve. Set your timeline to 1080 x 1920 (vertical) at ${st.fps||'30'} frames per second.\r\n4. In the Media Pool, right-click your timeline: Timelines > Import > Timeline Markers from EDL. Pick "${ZF.edl}".\r\n   The markers expect your video to start at the start of the timeline (01:00:00:00).\r\n5. Edit page > Effects > Titles > Fusion Titles. Drag each text onto a track above your video at its marker,\r\n   and trim it to the marker's length. Change the words in the Inspector.\r\n\r\nFonts: ${fams.join(', ')}. They are free and come with their licenses in Fonts/licenses.\r\n`;
 async function textsZip(){
   saveCur();const cur=st.cur,list=itemNames(),files=[],fset=new Set(),fams=new Set(),missing=new Set();
   for(const {it,name} of list){
     if(it.id!==st.cur){st.cur=it.id;applyItem(it);draw();await document.fonts.ready}
-    files.push({name:name+'.setting',data:settingFile(name)});const tf=titleFonts();tf.files.forEach(f=>fset.add(f));tf.fams.forEach(f=>fams.add(f));tf.missing.forEach(f=>missing.add(f));
+    files.push({name:ZF.titles+'/'+name+'.setting',data:settingFile(name)});const tf=titleFonts();tf.files.forEach(f=>fset.add(f));tf.fams.forEach(f=>fams.add(f));tf.missing.forEach(f=>missing.add(f));
   }
   if(st.cur!==cur){st.cur=cur;applyItem(curItem());draw()}
   const L=(window.FONTFILES||{licenses:{}}).licenses,fl=[...fset];
   const got=await Promise.all(fl.map(f=>fetch('fonts/'+f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
-  got.forEach((d,i)=>{if(d)files.push({name:'Fonts/'+fl[i],data:d})});
+  got.forEach((d,i)=>{if(d)files.push({name:ZF.fonts+'/'+fl[i],data:d})});
   const lic=[...new Set([...fams].map(f=>L[f]).filter(Boolean))],ld=await Promise.all(lic.map(l=>fetch('fonts/'+l).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
-  ld.forEach((d,i)=>{if(d)files.push({name:'Fonts/'+lic[i],data:d})});
-  if(multi())files.push({name:'Text markers.edl',data:markersEDL(list)});
+  ld.forEach((d,i)=>{if(d)files.push({name:ZF.fonts+'/'+lic[i],data:d})});
+  if(multi())files.push({name:ZF.edl,data:markersEDL(list)});
+  files.push({name:'Install on Windows.bat',data:winBat()},{name:'Install on Mac.command',data:macCmd(),mode:0o100755});
   files.push({name:'How to install.txt',data:multi()?readMeAll(list,[...fams]):readMe(list[0].name,[...fams])});
   return {blob:makeZip(files),name:multi()?'Text style lab texts.zip':list[0].name+'.zip',fonts:got.filter(Boolean).length,need:fl.length+missing.size};
 }
@@ -1696,8 +1729,8 @@ function expUI(){
   $('dlWhat').textContent=m?'One .zip with a title file for each text, the free fonts, a marker file for your timeline and these steps.':'One .zip with the title file, the free fonts it uses and these steps.';
   $('setBtn').textContent=m?`Download ${n} texts + fonts`:`Download ${isNote()?'text':'title'} + fonts`;
   $('fpsRow').classList.toggle('hidden',!m);$('fpsNote').textContent=m?` at ${st.fps||'30'} frames per second`:'';
-  $('mvHead').textContent=m?"Move the .setting files into Resolve's Titles folder.":"Move the .setting file into Resolve's Titles folder.";
-  $('mkStep').classList.toggle('hidden',!m);$('expSub').textContent=`Works in the free version. ${m?'Six':'Five'} steps, about ${m?'five':'two'} minutes the first time.`;
+  
+  $('mkStep').classList.toggle('hidden',!m);$('expSub').textContent=`Works in the free version. ${m?'Five':'Four'} steps, about ${m?'three':'two'} minutes the first time.`;
   $('addStep').innerHTML=m?'<b>Add your texts.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Under Fusion Titles, drag each text onto a track above your video at its marker, and trim it to the marker\'s length. Change the words in the Inspector.'
     :`<b>Add it to your video.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Find it under Fusion Titles and drag it onto a track above your video${sp.at>0?`, at ${tfmt(sp.at)}`:''}, then trim it to ${sp.dur} seconds. Change the words in the Inspector.`;
 }
@@ -1705,10 +1738,10 @@ async function saveBlob(name,bl,msg){
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
   const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent=msg||'Downloading.'}
 /* Where Resolve looks for title files, and how to get there, for the creator's computer. */
-const OS={mac:{path:'~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles',font:'Double-click each font, then click Install Font.',how:'In Finder, press Shift + Command + G, paste the folder and press Return. Move the .setting files into it. If the Titles folder is not there, make one with that name.'},
-  win:{path:'%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles',font:'Right-click each font and choose Install.',how:'Open File Explorer, paste the folder into the address bar and press Enter. Move the .setting files into it. If the Titles folder is not there, make one with that name.'}};
+const OS={mac:{run:'Open the zip, then double-click <b>Install on Mac.command</b>.',warn:"If macOS says it can't check the file: open System Settings, Privacy & Security, scroll down and click Open Anyway.",path:'~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles',font:'Double-click each font, then click Install Font.',how:'In Finder, press Shift + Command + G, paste the folder and press Return. Move the .setting files into it. If the Titles folder is not there, make one with that name.'},
+  win:{run:'Right-click the zip and choose <b>Extract All</b>, open the new folder, then double-click <b>Install on Windows.bat</b>.',warn:'If "Windows protected your PC" appears: click More info, then Run anyway.',path:'%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles',font:'Right-click each font and choose Install.',how:'Open File Explorer, paste the folder into the address bar and press Enter. Move the .setting files into it. If the Titles folder is not there, make one with that name.'}};
 let osNow=/Win/i.test(navigator.platform||navigator.userAgent)?'win':'mac';
-function showOS(){$('osPath').textContent=OS[osNow].path;$('osFont').textContent=OS[osNow].font;$('osHow').textContent=OS[osNow].how;$('osPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===osNow))}
+function showOS(){$('osRun').innerHTML=OS[osNow].run;$('osWarn').textContent=OS[osNow].warn;$('osPath').textContent=OS[osNow].path;$('osFont').textContent=OS[osNow].font;$('osHow').textContent=OS[osNow].how;$('osPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===osNow))}
 $('osPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{osNow=b.dataset.os;showOS()});showOS();
 $('pathCopy').onclick=()=>navigator.clipboard.writeText(OS[osNow].path).then(()=>$('pathCopy').textContent='Copied',()=>$('pathCopy').textContent='Select it to copy');
 $('packBtn').onclick=e=>{e.preventDefault();fetch($('packBtn').getAttribute('href')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>saveBlob('text-style-lab-resolve-presets.zip',bl,'Downloading. Unzip it and follow README.txt.'),()=>{$('copied').textContent="Couldn't get the presets here. Open the page in a browser on a computer to download them."})};
