@@ -42,9 +42,6 @@
     { id: 'hollow', name: 'Hollow', direction: 'Statement', alias: 'Hollow outline', words: ['RESET', 'sunday edition'],
       title: { font: 'Climate Crisis', w: 400, px: 104, color: 'white', fx: 'hollow', strokeW: .05 },
       sub: SUB() },
-    { id: 'sticker', name: 'Sticker', direction: 'Win', alias: 'Sticker', rotate: -4, words: ['so good', '3 ingredients only'],
-      title: { font: 'Knewave', w: 400, px: 128, color: 'deep', stroke: 'white', strokeW: .1, fx: 'sticker' },
-      sub: SUB() },
     { id: 'double-outline', name: 'Double outline', direction: 'Milestone', alias: 'Double outline', words: ['DONE', '30 days, every day'],
       title: { font: 'Lilita One', w: 400, px: 136, color: 'white', stroke: 'ink', strokeW: .05, fx: 'double', fxc: 'accent' },
       sub: SUB() },
@@ -119,16 +116,12 @@
       title: { font: 'Abril Fatface', w: 400, px: 100, color: 'cream', stroke: 'ink', strokeW: .04, shadow: true },
       sub: CAPSUB({ w: 500, px: 55, track: .3, color: 'tint' }),
       light: { title: { color: 'ink', stroke: null, shadow: false }, sub: { color: 'deep', shadow: false } } }],
-    beauty: [{ id: 'glam-glow', name: 'Glam glow', direction: 'Night out', alias: 'Neon script', words: ['night out glam', 'a 15 minute look'],
-      title: { font: 'Yellowtail', w: 400, px: 124, color: 'white', fx: 'glow', fxc: 'accent' }, sub: SUB() }],
     books: [
       { id: 'dark-academia', name: 'Dark academia', direction: 'Mood', alias: 'Blackletter', words: ['dark academia', '5 books for autumn'],
         title: { font: 'Fruktur', w: 400, px: 112, color: 'cream', fx: 'hard', fxc: 'deep' }, sub: SUB() },
       { id: 'too-scary', name: 'Too scary', direction: 'Horror', alias: 'Creepy', words: ['too scary to finish', '(I finished it)'],
         title: { font: 'Creepster', w: 400, px: 120, track: .04, color: 'tint', stroke: 'ink', strokeW: .07 }, sub: SUB({ px: 54 }),
-        light: { sub: { color: 'ink', shadow: false } } }],
-    tech: [{ id: 'loading', name: 'Loading', direction: 'Setup', alias: 'Pixel glow', words: ['LOADING', 'new desk setup tour'],
-      title: { font: 'Doto', w: 900, px: 116, color: 'white', fx: 'glow', fxc: 'accent' }, sub: SUB() }]
+        light: { sub: { color: 'ink', shadow: false } } }]
   };
 
   /* Each category: the looks it uses (first 6 = recommended), with its own sample words [title, subtext]. */
@@ -205,31 +198,32 @@
      of the six are sidelined for now (kept in LIB, out of the category). */
   const KIND = {
     box: ['bold-label', 'pill-tag', 'sticky-note', 'butter-panel'], marker: ['highlighter'],
-    outline: ['bold-outline', 'comic-outline', 'reverse-outline', 'hollow', 'sticker', 'double-outline', 'wave'],
+    outline: ['bold-outline', 'comic-outline', 'reverse-outline', 'hollow', 'double-outline', 'wave'],
     caps: ['big-number', 'strong-caps', 'long-shadow', 'slab-badge', 'sport-italic', 'mono-step'],
     serif: ['editorial-serif', 'menu-plaque', 'serif-mono'], typed: ['typewriter'],
     hand: ['script-signature', 'handwritten-note', 'recipe-card', 'date-script'],
     soft: ['soft-lowercase', 'playful-pet', 'retro-shadow'] };
   const SIX = {
-    food: ['menu-plaque', 'recipe-card', 'butter-panel', 'sticker', 'slab-badge', 'retro-shadow'],
+    food: ['menu-plaque', 'recipe-card', 'butter-panel', 'comic-outline', 'slab-badge', 'retro-shadow'],
     beauty: ['editorial-serif', 'date-script', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
     fitness: ['sport-italic', 'bold-outline', 'editorial-serif', 'recipe-card', 'pill-tag', 'highlighter'],
     pets: ['playful-pet', 'recipe-card', 'comic-outline', 'strong-caps', 'sticky-note', 'highlighter'],
     home: ['menu-plaque', 'pill-tag', 'big-number', 'recipe-card', 'retro-shadow', 'highlighter'],
     books: ['editorial-serif', 'typewriter', 'big-number', 'bold-label', 'highlighter', 'retro-shadow'],
-    gardening: ['recipe-card', 'big-number', 'editorial-serif', 'pill-tag', 'sticker', 'retro-shadow'],
+    gardening: ['recipe-card', 'big-number', 'editorial-serif', 'pill-tag', 'comic-outline', 'retro-shadow'],
     diy: ['mono-step', 'bold-label', 'comic-outline', 'editorial-serif', 'highlighter', 'retro-shadow'],
     outdoor: ['editorial-serif', 'sport-italic', 'date-script', 'wave', 'retro-shadow', 'bold-label'],
     tech: ['serif-mono', 'big-number', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
     education: ['mono-step', 'bold-label', 'comic-outline', 'recipe-card', 'highlighter', 'editorial-serif'],
     work: ['serif-mono', 'big-number', 'soft-lowercase', 'pill-tag', 'highlighter', 'comic-outline'],
     money: ['big-number', 'bold-label', 'editorial-serif', 'double-outline', 'retro-shadow', 'highlighter'],
-    relationships: ['date-script', 'editorial-serif', 'big-number', 'soft-lowercase', 'sticker', 'pill-tag'],
+    relationships: ['date-script', 'editorial-serif', 'big-number', 'soft-lowercase', 'reverse-outline', 'pill-tag'],
     daily: ['big-number', 'recipe-card', 'editorial-serif', 'pill-tag', 'hollow', 'soft-lowercase'] };
   const SIMILAR = [['handwritten-note', 'recipe-card'], ['script-signature', 'date-script'], ['editorial-serif', 'menu-plaque']];
   CATLOOKS.money.push(['highlighter', 'budget win', 'under by $80']); CATLOOKS.fitness.push(['highlighter', 'rest day', 'stretch and walk'], ['recipe-card', 'stretch with me', '10 minutes, after the run']);
-  /* Retired: Neon glow (its font was hard to read on video), Poster tag, Label card and Magazine. */
-  for (const c in CATLOOKS) CATLOOKS[c] = CATLOOKS[c].filter(e => !['glow', 'poster-tag', 'label-card', 'magazine'].includes(e[0]));
+  /* Retired: Neon glow (its font was hard to read on video), Poster tag, Label card, Magazine, Sticker, and the glow looks (Glam glow, Loading). */
+  for (const c in CATLOOKS) CATLOOKS[c] = CATLOOKS[c].filter(e => !['glow', 'poster-tag', 'label-card', 'magazine', 'sticker'].includes(e[0]));
+  CATLOOKS.food.push(['comic-outline', 'SO GOOD', '3 ingredients only']); CATLOOKS.gardening.push(['comic-outline', 'FIRST TOMATO', 'day 64']);
   /* The wave is playful: only for upbeat, casual categories. */
   ['food', 'beauty', 'gardening', 'education', 'relationships'].forEach(c => { CATLOOKS[c] = CATLOOKS[c].filter(e => e[0] !== 'wave') });
   CATLOOKS.pets.push(['highlighter', 'good boy', 'first time off leash']); CATLOOKS.diy.push(['retro-shadow', 'weekend build', 'a bench for $40']);
