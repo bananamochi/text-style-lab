@@ -136,7 +136,13 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}.top .stages{margin:0}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px}.bar .small{margin:0;flex:1 1 200px}
 .catw{display:flex;align-items:center;gap:10px;flex:0 0 auto}.catw .lbl{margin:0;white-space:nowrap}.catw select{width:220px}
-.fontbox{max-height:200px;overflow-y:auto;padding:4px 6px 6px 2px;border:1px solid var(--line);border-radius:10px}
+.fdd{position:relative}
+.fdd-btn{width:100%;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:500;text-align:left;justify-content:flex-start}
+.fdd-btn .a,.fdd-list .a{font-size:22px;width:36px;text-align:center;flex:0 0 36px;line-height:1}
+.fdd-btn .n{flex:1}.fdd-btn::after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px)}
+.fdd-list{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 4px);margin:0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.15);max-height:320px;overflow-y:auto}
+.fdd-list li{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:8px;cursor:pointer;font-size:14px}
+.fdd-list li:hover,.fdd-list li.act{background:var(--soft)}.fdd-list li[aria-selected=true]{font-weight:650}.fdd-list li[aria-selected=true]::after{content:"\2713";margin-left:auto}
 .pickgrid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 .lookcol{flex:999 1 340px;min-width:0}.lookcol h2{font-size:18px;font-weight:650;margin:0 0 4px}.lookcol .sub{font-size:13.5px;color:var(--muted);margin:0 0 12px}
 .cust{flex:1 1 300px;max-width:380px;margin:0}.cust .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
@@ -240,15 +246,15 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <div class="sw" id="cText"></div>
             <p class="swl" id="colNote"></p>
             <span class="lbl">Title font</span>
-            <div class="chips fontbox" id="fonts"></div>
+            <div class="fdd" id="fonts"></div>
             <div class="prow" style="justify-content:flex-start;margin-top:12px;gap:18px"><label class="toggle"><input type="checkbox" id="caps"> All caps</label><label class="toggle"><input type="checkbox" id="spaced"> Spaced out</label></div>
-            <span class="lbl">Size</span>
-            <div class="range"><input type="range" id="size" min="80" max="130" value="100" aria-label="Size"><span id="sizeV">100%</span></div>
             <details class="morefx" id="moreFx"><summary>More: effects and placement</summary>
+              <span class="lbl">Size</span>
+              <div class="range"><input type="range" id="size" min="80" max="130" value="100" aria-label="Size"><span id="sizeV">100%</span></div>
               <span class="lbl" id="cSubL">Subtext color</span>
               <div class="sw" id="cSub"></div>
               <span class="lbl">Subtext font</span>
-              <div class="chips" id="subFonts"></div>
+              <div class="fdd" id="subFonts"></div>
               <span class="lbl">Effects</span>
               <p class="small" style="margin-top:0">Pick one from each group to stack them. Its color and strength show right under it.</p>
               <div id="trts"></div>
@@ -685,14 +691,30 @@ function fontsOfCat(){
   const seen=new Map();[...firstSix(),...rest()].forEach(r=>{const t=r.title,k=t.font+'|'+t.w+'|'+(t.i?1:0);if(!seen.has(k))seen.set(k,[t.font,t.w,t.i?1:0])});return [...seen.values()];
 }
 const fname=f=>f[0]+(f[1]!==400?' '+(WN[f[1]]||f[1]):'')+(f[2]?' Italic':'');
+/* A font dropdown: the button and every option are shown in their own font. */
+function fontDrop(el,list,cur,label,onPick){
+  const sig=list.map(f=>f.join('|')).join(',')+'#'+cur;if(el.dataset.sig===sig)return;
+  const open=el.querySelector('.fdd-list')&&!el.querySelector('.fdd-list').hidden;if(open)return;el.dataset.sig=sig;
+  const face=f=>`font-family:'${esc(f[0])}';font-weight:${f[1]};font-style:${f[2]?'italic':'normal'}`;
+  const c=list.find(f=>f.join('|')===cur)||cur.split('|').map((v,i)=>i?+v:v);const id=el.id+'_l';
+  el.innerHTML=`<button type="button" class="fdd-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}" aria-label="${esc(label)}: ${esc(fname(c))}"><span class="n" style="${face(c)};font-size:19px">${esc(fname(c))}</span></button>`
+    +`<ul class="fdd-list" id="${id}" role="listbox" aria-label="${esc(label)}" tabindex="-1" hidden>${list.map((f,i)=>`<li role="option" id="${id}_${i}" data-f="${esc(f.join('|'))}" aria-selected="${f.join('|')===cur}"><span style="${face(f)};font-size:19px">${esc(fname(f))}</span></li>`).join('')}</ul>`;
+  const btn=el.querySelector('.fdd-btn'),ul=el.querySelector('.fdd-list'),items=[...ul.children];let act=Math.max(0,items.findIndex(li=>li.getAttribute('aria-selected')==='true'));
+  const mark=()=>{items.forEach((li,i)=>li.classList.toggle('act',i===act));ul.setAttribute('aria-activedescendant',items[act].id);items[act].scrollIntoView({block:'nearest'})};
+  const close=f=>{ul.hidden=true;btn.setAttribute('aria-expanded','false');document.removeEventListener('pointerdown',out);if(f)btn.focus()};
+  const out=e=>{if(!el.contains(e.target))close(false)};
+  const choose=i=>{const f=items[i].dataset.f.split('|');close(true);el.dataset.sig='';onPick([f[0],+f[1],+f[2]]);draw()};
+  btn.onclick=()=>{if(!ul.hidden)return close(true);ul.hidden=false;btn.setAttribute('aria-expanded','true');mark();ul.focus();document.addEventListener('pointerdown',out)};
+  items.forEach((li,i)=>li.onclick=()=>choose(i));
+  ul.onkeydown=e=>{if(e.key==='ArrowDown'){act=Math.min(items.length-1,act+1);mark();e.preventDefault()}else if(e.key==='ArrowUp'){act=Math.max(0,act-1);mark();e.preventDefault()}else if(e.key==='Enter'||e.key===' '){choose(act);e.preventDefault()}else if(e.key==='Escape'||e.key==='Tab')close(e.key==='Escape')};
+  btn.onkeydown=e=>{if(e.key==='ArrowDown'&&ul.hidden){btn.click();e.preventDefault()}};
+}
 function renderTune(r){
   const T=r.title,cur=[T.font,T.w,T.i?1:0].join('|');
   $('tuneSub').innerHTML=`Starting from <b>${esc(curRec().name)}</b>. Change anything; the checks under the preview update as you go.`;
-  $('fonts').innerHTML=fontsOfCat().map(f=>`<button class="fnt" data-f="${esc(f.join('|'))}" aria-pressed="${f.join('|')===cur}"><span class="a" style="font-family:'${esc(f[0])}';font-weight:${f[1]};font-style:${f[2]?'italic':'normal'}">Aa</span><span class="n">${esc(fname(f))}</span></button>`).join('');
-  $('fonts').querySelectorAll('.fnt').forEach(b=>b.onclick=()=>{const f=b.dataset.f.split('|');st.tune.font=[f[0],+f[1],+f[2]];draw()});
+  fontDrop($('fonts'),fontsOfCat(),cur,'Title font',f=>st.tune.font=f);
   const S=r.sub,scur=[S.font,S.w,S.i?1:0].join('|'),subs=new Map();[...firstSix(),...rest()].forEach(x=>{const f=x.sub;if(!SCRIPT.includes(f.font)||f.font==='Caveat'){const k=[f.font,f.w,f.i?1:0].join('|');if(!subs.has(k))subs.set(k,[f.font,f.w,f.i?1:0])}});
-  $('subFonts').innerHTML=[...subs.values()].map(f=>`<button class="fnt" data-f="${esc(f.join('|'))}" aria-pressed="${f.join('|')===scur}"><span class="a" style="font-family:'${esc(f[0])}';font-weight:${f[1]};font-style:${f[2]?'italic':'normal'}">Aa</span><span class="n">${esc(fname(f))}</span></button>`).join('');
-  $('subFonts').querySelectorAll('.fnt').forEach(b=>b.onclick=()=>{const f=b.dataset.f.split('|');st.tune.subFont=[f[0],+f[1],+f[2]];draw()});
+  fontDrop($('subFonts'),[...subs.values()],scur,'Subtext font',f=>st.tune.subFont=f);
   $('spaced').checked=(T.track||0)>=.08;
   const L=layersOf((spans[0]&&spans[0]._spec)||T);
   if(!$('trts').children.length){
