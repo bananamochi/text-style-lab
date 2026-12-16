@@ -148,7 +148,7 @@ ol.steps{margin:0 0 14px;padding-left:20px;font-size:14px}
 .dirs{margin-bottom:14px}
 .dirs button{min-height:36px;border-radius:999px;border-width:1px;border-color:var(--line);font-size:13px;font-weight:500;padding:0 14px}
 .dirs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-details.all{margin-top:6px}h4.way{margin:16px 0 6px;font-size:15px}details.all summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}details.all summary{list-style:none;gap:8px}details.all summary::-webkit-details-marker{display:none}details.all summary::before{content:'▸';font-size:14px;transition:transform .15s}details.all[open] summary::before{transform:rotate(90deg)}
+details.all{margin-top:6px}.editing{margin:0 0 14px;padding:8px 12px;border-radius:10px;background:var(--soft);font-size:14px}.tl{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}.tlhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}.tlhd b{font-size:14px}.tlhd .small{margin:0}.track{position:relative;min-height:34px;border-radius:8px;background:var(--soft);cursor:pointer;margin-bottom:8px;touch-action:none}.blk{position:absolute;height:26px;min-width:14px;border-radius:6px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font:600 12px/23px 'Inter Tight',system-ui,sans-serif;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:grab;text-align:left}.blk.title{background:#fff4c2;color:#141414}.blk[aria-pressed=true]{background:var(--ink);color:var(--bg)}.blk.drag{cursor:grabbing;opacity:.85}.ph{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#e5484d;pointer-events:none;z-index:2}h4.way{margin:16px 0 6px;font-size:15px}details.all summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}details.all summary{list-style:none;gap:8px}details.all summary::-webkit-details-marker{display:none}details.all summary::before{content:'▸';font-size:14px;transition:transform .15s}details.all[open] summary::before{transform:rotate(90deg)}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}.top .stages{margin:0}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px}.bar .small{margin:0;flex:1 1 200px}
 .catw{display:flex;align-items:center;gap:10px;flex:0 0 auto}.catw .lbl{margin:0;white-space:nowrap}.catw select{width:220px}
@@ -243,6 +243,12 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
           <label class="toggle"><input type="checkbox" id="szOn"> Safe zone</label>
           <label class="toggle"><input type="checkbox" id="uiOn"> App buttons</label>
         </div>
+        <section class="tl" id="tl" aria-labelledby="tlH">
+          <div class="tlhd"><b id="tlH">Texts in your video</b><span class="small" id="tlLen"></span></div>
+          <div class="track" id="track"><div class="ph" id="ph"></div></div>
+          <div class="prow" style="justify-content:space-between"><button class="mini" id="addNote">+ Add a note</button><button class="linkb hidden" id="delItem">Remove this note</button></div>
+          <p class="small" id="tlHint" style="margin:0"></p>
+        </section>
         <div class="prow" id="sampleRow"><span class="small" style="margin:0">Sample footage:</span><div class="seg" role="group" aria-label="Sample footage" id="samplePick"><button data-k="light">Light</button><button data-k="dark">Dark</button><button data-k="busy">Busy</button></div></div>
         <p class="hint">Drag the text to move it. It can't leave the safe zone. Your video stays on this computer; nothing is uploaded.</p>
       </div>
@@ -264,8 +270,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
           <section class="card cust" aria-labelledby="custH">
             <div class="hd"><h2 id="custH">Customize</h2><button class="linkb" id="reset">Reset look</button></div>
             <p class="sub hidden" id="tuneSub"></p>
-            <span class="lbl" style="margin-top:0">Adding a</span>
-            <div class="seg" role="group" aria-label="What you are adding" id="tmode" style="margin-bottom:14px"><button data-t="title">Title</button><button data-t="note">Note for partway through</button></div>
+            <p class="editing" id="editing" aria-live="polite"></p>
             <div class="seg hidden" role="group" aria-label="Lines" id="mode"><button data-m="two">Title + subtext</button><button data-m="one">Title only</button></div>
             <label class="lbl" for="wT" id="wTL">Your title</label>
             <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title"></textarea>
@@ -273,7 +278,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
             <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext">
             <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div></div>
-            <div id="noteTime" class="hidden"><span class="lbl">When it shows</span>
+            <div id="noteTime"><span class="lbl">When it shows</span>
               <div class="prow ntime"><span>Starts at <b id="nAt">0:00.0</b></span><button class="mini" id="nAtSet">Use the current frame</button></div>
               <div class="prow ntime"><label for="nDur">On screen for</label><input type="number" id="nDur" min="1" max="20" step="0.5"><span>seconds</span></div>
               <p class="small" id="nHint"></p></div>
@@ -325,19 +330,21 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
 
       <div id="st1" class="stg card">
         <h2>Export to DaVinci Resolve</h2>
-        <p class="sub">Works in the free version. Five steps, about two minutes the first time.</p>
+        <p class="sub" id="expSub">Works in the free version. Five steps, about two minutes the first time.</p>
         <div class="prow" style="justify-content:flex-start;margin:4px 0 6px"><span class="small" style="margin:0">Your computer:</span><div class="seg" role="group" aria-label="Your computer" id="osPick"><button data-os="mac">Mac</button><button data-os="win">Windows</button></div></div>
         <ol class="steps">
-          <li><b>Download your title and its fonts.</b> One .zip with the title file, the free fonts it uses and these steps.
+          <li><b id="dlHead">Download your title and its fonts.</b> <span id="dlWhat">One .zip with the title file, the free fonts it uses and these steps.</span>
+            <div class="prow hidden" id="fpsRow" style="justify-content:flex-start;margin-top:8px"><label for="fps">Your timeline's frame rate</label><select id="fps" style="width:auto"><option>23.976</option><option>24</option><option>25</option><option>29.97</option><option>30</option><option>50</option><option>59.94</option><option>60</option></select></div>
             <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download title + fonts</button></div></li>
           <li><b>Open the zip and install the fonts</b> in its Fonts folder. <span id="osFont"></span>
             <span class="small" style="display:block;margin-top:4px">Already have them? Skip this step.</span></li>
-          <li><b>Move the .setting file into Resolve's Titles folder.</b>
+          <li><b id="mvHead">Move the .setting file into Resolve's Titles folder.</b>
             <div class="path"><code id="osPath"></code><button class="mini" id="pathCopy">Copy</button></div>
             <p class="small" id="osHow"></p></li>
-          <li><b>Restart Resolve</b> and set your timeline to 1080 x 1920 (vertical).</li>
-          <li><b>Add it to your video.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Find it under Fusion Titles and drag it onto a track above your video. Change the words in the Inspector.</li>
-          <li id="noteStep" class="hidden"><span id="noteStepT"></span></li>
+          <li><b>Restart Resolve</b> and set your timeline to 1080 x 1920 (vertical)<span id="fpsNote"></span>.</li>
+          <li id="mkStep" class="hidden"><b>Add the markers.</b> In the Media Pool, right-click your timeline and choose <b>Timelines</b>, <b>Import</b>, <b>Timeline Markers from EDL</b>. Pick <b>Text markers.edl</b> from the zip. Each marker is named for its text and is as long as the text should show.
+            <span class="small" style="display:block;margin-top:4px">The markers expect your video to start at the start of the timeline (01:00:00:00).</span></li>
+          <li id="addStep"></li>
         </ol>
         <p class="small" id="copied" aria-live="polite" style="margin:0 0 10px"></p>
         <details class="all"><summary>Other ways to add it</summary>
@@ -422,14 +429,45 @@ const firstSix=()=>isNote()?noteLooks():list('LOOKS');
 const rest=()=>isNote()?[]:list('MORE').concat(list('EXTRA'));
 const allLooks=()=>(!isNote()&&sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
 const TM_KEYS=['look','tune','x','y','align','wT','wS','acc','accS','mode','more','dir','moved'];
-function setTM(m){
-  if(m===(st.tm||'title'))return;
-  if(m==='note'){const T=tuned(curRec()).title;st.noteFont={font:T.font,w:T.w,i:T.i?1:0}}
-  stash();st.saved=st.saved||{};st.saved[st.tm||'title']=Object.fromEntries(TM_KEYS.map(k=>[k,st[k]]));
-  st.tm=m;
-  Object.assign(st,{look:null,tune:{},x:540,y:null,align:'center',wT:'',wS:'',acc:undefined,accS:m==='note'?'hl':undefined,mode:m==='note'?'one':'two',more:false,dir:'all',moved:false},st.saved[m]||{});
-  if(!st.look)restore(ranked()[0].r);
-  $('wT').value=st.wT;$('wS').value=st.wS;loadFonts();renderLooks();draw();
+/* The texts on the video's timeline: one title and any number of notes, each with its own words, look,
+   place, start and length. The one being edited lives in st; the others wait in st.items. */
+const ITEM_KEYS=TM_KEYS.concat(['tm','nAt','nDur','noteFont']);
+const ITEM_DEF={look:null,tune:{},x:540,y:null,align:'center',wT:'',wS:'',acc:undefined,accS:undefined,mode:'two',more:false,dir:'all',moved:false,tm:'title',nAt:0,nDur:null,noteFont:undefined};
+const pickKeys=()=>clone(Object.fromEntries(ITEM_KEYS.map(k=>[k,st[k]===undefined?null:st[k]])));
+const curItem=()=>st.items.find(i=>i.id===st.cur);
+const titleItem=()=>st.items.find(i=>i.tm!=='note');
+let nextId=1;
+function itemsInit(){
+  if(!Array.isArray(st.items)||!st.items.length){
+    st.items=[Object.assign({id:1},pickKeys())];st.cur=1;
+    const o=st.saved&&st.saved[st.tm==='note'?'title':'note'];
+    if(o)st.items.push(Object.assign({id:2,tm:st.tm==='note'?'title':'note',nAt:st.tm==='note'?0:st.nAt,nDur:null,noteFont:st.noteFont},clone(o)));
+    delete st.saved;
+  }
+  if(!curItem())st.cur=st.items[0].id;
+  nextId=Math.max(...st.items.map(i=>i.id))+1;
+}
+function saveCur(){
+  stash();const it=curItem();Object.assign(it,pickKeys());
+  if(it.tm!=='note'){const T=tuned(curRec()).title;it.font={font:T.font,w:T.w,i:T.i?1:0}}
+}
+function applyItem(it){
+  const o=clone(it);Object.keys(o).forEach(k=>{if(o[k]===null)delete o[k]});
+  Object.assign(st,ITEM_DEF,{tune:{}},o);
+  if(st.tm==='note'){st.mode='one';const T=titleItem();if(T&&T.font)st.noteFont=T.font}
+  if(!st.look||!allLooks().some(r=>r.id===st.look))restore(ranked()[0].r);
+  $('wT').value=st.wT||'';$('wS').value=st.wS||'';
+}
+function selectItem(id){if(id===st.cur)return;saveCur();st.cur=id;applyItem(curItem());loadFonts();renderLooks();draw()}
+function addNote(){
+  saveCur();
+  const ends=st.items.map(i=>spanOf(i).at+spanOf(i).dur),at=frames.length&&vid.duration?Math.round(vid.currentTime*10)/10:Math.round(Math.max(...ends)*10)/10+.5;
+  const it={id:nextId++,tm:'note',nAt:at,nDur:null,accS:'hl',mode:'one'};
+  st.items.push(it);st.cur=it.id;applyItem(it);loadFonts();renderLooks();draw();
+}
+function delItem(){
+  const it=curItem();if(!it||it.tm!=='note')return;
+  const k=st.items.indexOf(it);st.items.splice(k,1);st.cur=(st.items[k-1]||st.items[0]).id;applyItem(curItem());loadFonts();renderLooks();draw();
 }
 /* Long enough to read twice: about 1 second per 3 words, plus 1, and never under 2. */
 /* Measures a line in its font without needing it on the page (cards are built off the page). */
@@ -437,12 +475,16 @@ const mctx=document.createElement('canvas').getContext('2d');
 function textW(t,T){mctx.font=`${T.i?'italic ':''}${T.w||400} ${T.px}px "${T.font}"`;return mctx.measureText(T.caps?t.toUpperCase():t).width+(T.box?T.px*.5:0)}
 function balance(t,n){const w=t.trim().split(/\s+/);if(w.length<n)return w.join('\n');const tot=t.length,L=[];let cur=[];
   w.forEach(x=>{cur.push(x);if(L.length<n-1&&cur.join(' ').length>=tot/n*(1-.15)){L.push(cur.join(' '));cur=[]}});if(cur.length)L.push(cur.join(' '));return L.join('\n')}
-const noteWords=()=>(st.wT.trim()||noteLooks()[0].words[0]).split(/\s+/).filter(Boolean).length;
-const noteSugg=()=>Math.max(2,Math.ceil(noteWords()/3)+1);
+const noteWords=()=>((st.wT||'').trim()+' '+(isNote()?'':(st.mode==='two'?st.wS||'':''))).trim().split(/\s+/).filter(Boolean).length||(isNote()?noteLooks()[0].words[0].split(' ').length:3);
+/* Start and length of any text; the one being edited reads st, so it is always current. */
+const spanOf=it=>it.id===st.cur?{at:st.nAt||0,dur:noteDur()}:{at:it.nAt||0,dur:it.nDur||sugg((it.wT||'').trim().split(/\s+/).filter(Boolean).length||3,it.tm!=='note')};
+const itemLabel=it=>{const w=(it.id===st.cur?st.wT:it.wT||'').trim().split('\n')[0];return w||(it.tm==='note'?'Note':'Title')};
+const sugg=(n,title)=>Math.max(title?3:2,Math.ceil(n/3)+1);
+const noteSugg=()=>sugg(noteWords(),!isNote());
 const noteDur=()=>st.nDur||noteSugg();
 const tfmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 /* While the video plays, a note only shows in its own time window; paused, it always shows so it can be edited. */
-function noteVis(){const t=$('txt');if(!t)return;if(!isNote()||vid.paused||!frames.length){t.style.visibility='';return}
+function noteVis(){const t=$('txt');if(!t)return;if(vid.paused||!frames.length){t.style.visibility='';return}
   const a=st.nAt||0;t.style.visibility=vid.currentTime>=a&&vid.currentTime<=a+noteDur()?'':'hidden'}
 const SCRIPT=TSL.SCRIPT;
 /* A dark halo (ink glow) wraps every letter, so the letters are read against it, not the footage. */
@@ -894,15 +936,42 @@ function draw(){
   tmUI();renderTune(r);checks();dv(r);save();noteVis();
 }
 function tmUI(){
-  const n=isNote();$('tmode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(st.tm||'title')));
+  const n=isNote(),k=st.items.indexOf(curItem()),d=noteDur(),w=noteWords(),a=st.nAt||0;
+  $('editing').innerHTML=`Editing <b>${n?'note':'title'}</b>, ${tfmt(a)} to ${tfmt(a+d)}`+(st.items.length>1?` <span class="small" style="margin:0">(text ${k+1} of ${st.items.length})</span>`:'');
   $('wTL').textContent=n?'Your note':'Your title';$('wT').placeholder=n?'Type your note':'Type your title';$('fontL').textContent=n?'Font':'Title font';
-  $('wSwrap').classList.toggle('hidden',n);$('noteTime').classList.toggle('hidden',!n);$('saveSig').classList.toggle('hidden',n);$('noteStep').classList.toggle('hidden',!n);
-  if(!n)return;
-  const d=noteDur(),w=noteWords();$('nAt').textContent=tfmt(st.nAt||0);$('nAtSet').disabled=!frames.length;
+  $('wSwrap').classList.toggle('hidden',n);$('saveSig').classList.toggle('hidden',n);
+  $('nAt').textContent=tfmt(a);$('nAtSet').disabled=!frames.length;
   if(document.activeElement!==$('nDur'))$('nDur').value=d;
-  $('nHint').textContent=(frames.length?'Move the video to the moment, then use the current frame. ':'Load your video to pick the moment. ')+`Suggested: ${noteSugg()} seconds for ${w} word${w===1?'':'s'}, long enough to read twice. Press Play to see it come and go.`;
-  $('noteStepT').textContent=`For your note: place it at ${tfmt(st.nAt||0)} on the timeline and trim it to ${d} seconds.`;
+  $('nHint').textContent=(frames.length?'Move the video to the moment, then use the current frame. You can also drag the text along the timeline under the video. ':'Load your video to pick the moment. ')+`Suggested: ${noteSugg()} seconds for ${w} word${w===1?'':'s'}, long enough to read twice.`;
+  renderTL();expUI();
 }
+/* The timeline under the video: one block per text, in lanes when they overlap. Click to edit, drag to move. */
+const tlLen=()=>frames.length&&vid.duration?vid.duration:Math.max(15,Math.ceil(Math.max(...st.items.map(i=>spanOf(i).at+spanOf(i).dur))+2));
+function renderTL(){
+  const L=tlLen(),tr=$('track');tr.querySelectorAll('.blk').forEach(b=>b.remove());
+  const lanes=[];[...st.items].sort((a,b)=>spanOf(a).at-spanOf(b).at).forEach(it=>{
+    const sp=spanOf(it);let ln=lanes.findIndex(e=>e<=sp.at+.01);if(ln<0){ln=lanes.length;lanes.push(0)}lanes[ln]=sp.at+sp.dur;
+    const b=document.createElement('button');b.type='button';b.className='blk'+(it.tm==='note'?'':' title');b.setAttribute('aria-pressed',it.id===st.cur);
+    b.style.left=Math.min(100,sp.at/L*100)+'%';b.style.width=`max(14px, ${Math.min(100-sp.at/L*100,sp.dur/L*100)}%)`;b.style.top=(4+ln*30)+'px';
+    b.textContent=itemLabel(it);b.title=`${it.tm==='note'?'Note':'Title'}: ${itemLabel(it)}, ${tfmt(sp.at)} to ${tfmt(sp.at+sp.dur)}`;b.setAttribute('aria-label',b.title);
+    let dr=null;
+    b.addEventListener('pointerdown',e=>{e.stopPropagation();dr={x:e.clientX,at:sp.at,w:tr.clientWidth,moved:false};b.setPointerCapture(e.pointerId)});
+    b.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x;if(Math.abs(dx)>3)dr.moved=true;if(!dr.moved)return;b.classList.add('drag');
+      dr.now=Math.round(Math.max(0,Math.min(L-sp.dur,dr.at+dx/dr.w*L))*10)/10;b.style.left=dr.now/L*100+'%'});
+    b.addEventListener('pointerup',()=>{if(!dr)return;const d=dr;dr=null;b.classList.remove('drag');
+      if(!d.moved){selectItem(it.id);return}
+      if(it.id===st.cur){st.nAt=d.now;draw()}else{it.nAt=d.now;selectItem(it.id)}});
+    b.addEventListener('keydown',e=>{const m={ArrowLeft:-.1,ArrowRight:.1}[e.key];if(!m)return;e.preventDefault();if(it.id!==st.cur)selectItem(it.id);st.nAt=Math.max(0,Math.round(((st.nAt||0)+m*(e.shiftKey?10:1))*10)/10);draw();$('track').querySelector('[aria-pressed=true]')?.focus()});
+    tr.appendChild(b);
+  });
+  tr.style.height=(8+Math.max(1,lanes.length)*30)+'px';
+  $('tlLen').textContent=frames.length&&vid.duration?tfmt(vid.duration)+' long':'Sample: no video yet';
+  $('addNote').textContent=frames.length?'+ Add a note at this moment':'+ Add a note';
+  $('delItem').classList.toggle('hidden',!isNote());
+  $('tlHint').textContent=st.items.length>1?'Click a text to edit it. Drag it along the line to change when it shows.':'Add notes for text partway through. Each one gets its own look, words and time.';
+  movePh();
+}
+function movePh(){const L=tlLen();$('ph').style.left=(frames.length?Math.min(100,vid.currentTime/L*100):0)+'%';$('ph').style.display=frames.length?'':'none'}
 /* keep the text inside the safe zone: x 65-1015, y 269-1249, and out of the buttons corner (x>853, y>1152) */
 function lock(){
   const t=$('txt');t.style.left=st.x+'px';t.style.top=st.y+'px';
@@ -1213,7 +1282,10 @@ function setCat(c){stash();st.cat=c;restore(ranked()[0].r);$('feel').textContent
 $('cat').innerHTML=ORDER.filter(c=>window.LOOKS[c]).map(c=>`<option value="${c}">${esc(window.CATNAMES[c])}</option>`).join('');
 $('cat').onchange=e=>setCat(e.target.value);
 $('wT').oninput=e=>{st.wT=e.target.value;draw();renderLooksSoon()};
-$('tmode').querySelectorAll('button').forEach(b=>b.onclick=()=>setTM(b.dataset.t));
+$('addNote').onclick=addNote;$('delItem').onclick=delItem;
+$('track').addEventListener('pointerdown',e=>{if(e.target!==$('track')||!frames.length||!vid.duration)return;const b=$('track').getBoundingClientRect();vid.currentTime=Math.max(0,Math.min(1,(e.clientX-b.left)/b.width))*tlLen();movePh()});
+vid.addEventListener('timeupdate',movePh);vid.addEventListener('durationchange',()=>renderTL());
+$('fps').value=st.fps||'30';$('fps').onchange=e=>{st.fps=e.target.value;expUI();save()};
 $('nAtSet').onclick=()=>{st.nAt=Math.round(vid.currentTime*10)/10;draw()};
 $('nDur').oninput=e=>{const v=parseFloat(e.target.value);st.nDur=v>0?Math.min(20,v):null;draw()};
 $('wS').oninput=e=>{st.wS=e.target.value;draw();renderLooksSoon()};
@@ -1310,33 +1382,67 @@ function titleFonts(){
   return {files:[...files],fams:[...want.keys()],missing};
 }
 const readMe=(nm,fams)=>`${nm}: a title for DaVinci Resolve (free version)\r\n\r\n1. Install the fonts in the Fonts folder.\r\n   Mac: double-click each font, then click Install Font.\r\n   Windows: right-click each font and choose Install.\r\n2. Move "${nm}.setting" into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n   If the Titles folder is not there, make one with that name.\r\n3. Restart Resolve. Set your timeline to 1080 x 1920 (vertical).\r\n4. Edit page > Effects > Titles. Find it under Fusion Titles and drag it onto a track above your video.\r\n   Change the words in the Inspector.\r\n\r\nFonts: ${fams.join(', ')}. They are free and come with their licenses in Fonts/licenses.\r\n`;
-async function titleZip(nm){
-  const fn=nm.replace(/[^A-Za-z0-9 +-]/g,'').trim()||'Title',tf=titleFonts(),L=(window.FONTFILES||{licenses:{}}).licenses;
-  const files=[{name:fn+'.setting',data:settingFile(nm)}];
-  const got=await Promise.all(tf.files.map(f=>fetch('fonts/'+f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
-  got.forEach((d,i)=>{if(d)files.push({name:'Fonts/'+tf.files[i],data:d})});
-  const lic=[...new Set(tf.fams.map(f=>L[f]).filter(Boolean))],ld=await Promise.all(lic.map(l=>fetch('fonts/'+l).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
+/* Export: every text on the timeline. One text keeps the look's name; several are numbered in time order,
+   with a marker file so Resolve shows where each one goes and for how long. */
+const fpsNow=()=>parseFloat(st.fps||'30');
+const multi=()=>st.items.length>1;
+const clean=t=>t.replace(/[^A-Za-z0-9 +'-]/g,' ').replace(/\s+/g,' ').trim();
+function itemNames(){
+  const order=[...st.items].sort((a,b)=>spanOf(a).at-spanOf(b).at);
+  return order.map((it,k)=>({it,name:multi()?`${String(k+1).padStart(2,'0')} ${it.tm==='note'?'Note':'Title'} - ${clean(itemLabel(it)).slice(0,28).trim()||'text'}`:clean((isNote()?'Note ':'')+curRec().name)||'Title'}));
+}
+function tc(f,fps){const n=Math.round(fps),z=x=>String(x).padStart(2,'0');f+=3600*n;return [Math.floor(f/(3600*n)),Math.floor(f/(60*n))%60,Math.floor(f/n)%60,f%n].map(z).join(':')}
+function markersEDL(list){
+  const fps=fpsNow();
+  return `TITLE: Text style lab\r\nFCM: NON-DROP FRAME\r\n\r\n`+list.map(({it,name},k)=>{const sp=spanOf(it),a=Math.round(sp.at*fps),d=Math.max(1,Math.round(sp.dur*fps));
+    return `${String(k+1).padStart(3,'0')}  001      V     C        ${tc(a,fps)} ${tc(a+1,fps)} ${tc(a,fps)} ${tc(a+1,fps)}  \r\n |C:${it.tm==='note'?'ResolveColorGreen':'ResolveColorBlue'} |M:${name} |D:${d}\r\n\r\n`}).join('');
+}
+const readMeAll=(list,fams)=>`Your texts for DaVinci Resolve (free version)\r\n\r\n`+list.map(({it,name})=>{const sp=spanOf(it);return `- ${name}: from ${tfmt(sp.at)} for ${sp.dur} seconds`}).join('\r\n')+
+ `\r\n\r\n1. Install the fonts in the Fonts folder.\r\n   Mac: double-click each font, then click Install Font.\r\n   Windows: right-click each font and choose Install.\r\n2. Move the .setting files into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n   If the Titles folder is not there, make one with that name.\r\n3. Restart Resolve. Set your timeline to 1080 x 1920 (vertical) at ${st.fps||'30'} frames per second.\r\n4. In the Media Pool, right-click your timeline: Timelines > Import > Timeline Markers from EDL. Pick "Text markers.edl".\r\n   The markers expect your video to start at the start of the timeline (01:00:00:00).\r\n5. Edit page > Effects > Titles > Fusion Titles. Drag each text onto a track above your video at its marker,\r\n   and trim it to the marker's length. Change the words in the Inspector.\r\n\r\nFonts: ${fams.join(', ')}. They are free and come with their licenses in Fonts/licenses.\r\n`;
+async function textsZip(){
+  saveCur();const cur=st.cur,list=itemNames(),files=[],fset=new Set(),fams=new Set(),missing=new Set();
+  for(const {it,name} of list){
+    if(it.id!==st.cur){st.cur=it.id;applyItem(it);draw();await document.fonts.ready}
+    files.push({name:name+'.setting',data:settingFile(name)});const tf=titleFonts();tf.files.forEach(f=>fset.add(f));tf.fams.forEach(f=>fams.add(f));tf.missing.forEach(f=>missing.add(f));
+  }
+  if(st.cur!==cur){st.cur=cur;applyItem(curItem());draw()}
+  const L=(window.FONTFILES||{licenses:{}}).licenses,fl=[...fset];
+  const got=await Promise.all(fl.map(f=>fetch('fonts/'+f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
+  got.forEach((d,i)=>{if(d)files.push({name:'Fonts/'+fl[i],data:d})});
+  const lic=[...new Set([...fams].map(f=>L[f]).filter(Boolean))],ld=await Promise.all(lic.map(l=>fetch('fonts/'+l).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
   ld.forEach((d,i)=>{if(d)files.push({name:'Fonts/'+lic[i],data:d})});
-  files.push({name:'How to install.txt',data:readMe(fn,tf.fams)});
-  return {blob:makeZip(files),name:fn+'.zip',fonts:got.filter(Boolean).length,need:tf.files.length+tf.missing.length};
+  if(multi())files.push({name:'Text markers.edl',data:markersEDL(list)});
+  files.push({name:'How to install.txt',data:multi()?readMeAll(list,[...fams]):readMe(list[0].name,[...fams])});
+  return {blob:makeZip(files),name:multi()?'Text style lab texts.zip':list[0].name+'.zip',fonts:got.filter(Boolean).length,need:fl.length+missing.size};
+}
+function expUI(){
+  const m=multi(),n=st.items.length,it=curItem(),sp=it?spanOf(it):{at:0,dur:3};
+  $('dlHead').textContent=m?`Download your ${n} texts and their fonts.`:`Download your ${isNote()?'note':'title'} and its fonts.`;
+  $('dlWhat').textContent=m?'One .zip with a title file for each text, the free fonts, a marker file for your timeline and these steps.':'One .zip with the title file, the free fonts it uses and these steps.';
+  $('setBtn').textContent=m?`Download ${n} texts + fonts`:`Download ${isNote()?'note':'title'} + fonts`;
+  $('fpsRow').classList.toggle('hidden',!m);$('fpsNote').textContent=m?` at ${st.fps||'30'} frames per second`:'';
+  $('mvHead').textContent=m?"Move the .setting files into Resolve's Titles folder.":"Move the .setting file into Resolve's Titles folder.";
+  $('mkStep').classList.toggle('hidden',!m);$('expSub').textContent=`Works in the free version. ${m?'Six':'Five'} steps, about ${m?'five':'two'} minutes the first time.`;
+  $('addStep').innerHTML=m?'<b>Add your texts.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Under Fusion Titles, drag each text onto a track above your video at its marker, and trim it to the marker\'s length. Change the words in the Inspector.'
+    :`<b>Add it to your video.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Find it under Fusion Titles and drag it onto a track above your video${sp.at>0?`, at ${tfmt(sp.at)}`:''}, then trim it to ${sp.dur} seconds. Change the words in the Inspector.`;
 }
 async function saveBlob(name,bl,msg){
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
   const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent=msg||'Downloading.'}
 /* Where Resolve looks for title files, and how to get there, for the creator's computer. */
-const OS={mac:{path:'~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles',font:'Double-click each font, then click Install Font.',how:'In Finder, press Shift + Command + G, paste the folder and press Return. Move the .setting file into it. If the Titles folder is not there, make one with that name.'},
-  win:{path:'%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles',font:'Right-click each font and choose Install.',how:'Open File Explorer, paste the folder into the address bar and press Enter. Move the .setting file into it. If the Titles folder is not there, make one with that name.'}};
+const OS={mac:{path:'~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles',font:'Double-click each font, then click Install Font.',how:'In Finder, press Shift + Command + G, paste the folder and press Return. Move the .setting files into it. If the Titles folder is not there, make one with that name.'},
+  win:{path:'%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles',font:'Right-click each font and choose Install.',how:'Open File Explorer, paste the folder into the address bar and press Enter. Move the .setting files into it. If the Titles folder is not there, make one with that name.'}};
 let osNow=/Win/i.test(navigator.platform||navigator.userAgent)?'win':'mac';
 function showOS(){$('osPath').textContent=OS[osNow].path;$('osFont').textContent=OS[osNow].font;$('osHow').textContent=OS[osNow].how;$('osPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===osNow))}
 $('osPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{osNow=b.dataset.os;showOS()});showOS();
 $('pathCopy').onclick=()=>navigator.clipboard.writeText(OS[osNow].path).then(()=>$('pathCopy').textContent='Copied',()=>$('pathCopy').textContent='Select it to copy');
 $('packBtn').onclick=e=>{e.preventDefault();fetch($('packBtn').getAttribute('href')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>saveBlob('text-style-lab-resolve-presets.zip',bl,'Downloading. Unzip it and follow README.txt.'),()=>{$('copied').textContent="Couldn't get the presets here. Open the page in a browser on a computer to download them."})};
-$('setBtn').onclick=async()=>{const r=curRec(),nm=(isNote()?'Note ':'')+r.name,z=await titleZip(nm);saveBlob(z.name,z.blob,z.fonts<z.need?'Downloading. Some fonts could not be added: get them with the buttons in step 2.':'Downloading. Next: open the zip and follow steps 2 to 5.')};
+$('setBtn').onclick=async()=>{$('setBtn').disabled=true;try{const z=await textsZip();saveBlob(z.name,z.blob,z.fonts<z.need?'Downloading. Some fonts could not be added: get them from Google Fonts, under Other ways.':'Downloading. Next: open the zip and follow the steps below.')}finally{$('setBtn').disabled=false}};
 $('refBtn').onclick=()=>{refPng().toBlob(async bl=>{
   const name='text-reference-1080x1920.png';
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
   const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent='Downloading.'},'image/png')};
-$('copy').onclick=()=>{const r=curRec(),nm=(isNote()?'Note ':'')+r.name;navigator.clipboard.writeText(settingFile(nm)).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy title',2000)},()=>{$('copy').textContent='Copying was blocked here. Use Download title file instead.'})};
+$('copy').onclick=()=>{const r=curRec(),nm=(isNote()?'Note ':'')+r.name;navigator.clipboard.writeText(settingFile(nm)).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy title',2000)},()=>{$('copy').textContent='Copying was blocked here. Use the download in step 1 instead.'})};
 
 /* drag */
 let drag=null;
@@ -1393,10 +1499,10 @@ function loadFonts(){
 const fitPhone=()=>{const w=$('phone').clientWidth;$('layer').style.transform=`scale(${w/1080})`;draw()};
 new ResizeObserver(fitPhone).observe($('phone'));
 new ResizeObserver(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fit())).observe($('looks'));
-$('cat').value=st.cat;$('feel').textContent=FEEL[st.cat]||'';$('wT').value=st.wT;$('wS').value=st.wS;
+itemsInit();$('cat').value=st.cat;$('feel').textContent=FEEL[st.cat]||'';$('wT').value=st.wT;$('wS').value=st.wS;
 if(!allLooks().some(r=>r.id===st.look)){st.look=ranked()[0].r.id;st.tune={};st.y=null}
 loadFonts();renderLooks();fitPhone();
-window.__lab={TUNING,get st(){return st},tuned,curRec,refPng,checks:()=>[...$('checks').children].map(l=>l.textContent)};
+window.__lab={TUNING,get st(){return st},tuned,curRec,refPng,setting:()=>settingFile(clean((isNote()?'Note ':'')+curRec().name)),checks:()=>[...$('checks').children].map(l=>l.textContent)};
 }
 </script>
 </body>
