@@ -36,9 +36,16 @@ Warnings (too small, too quick to read, outside the safe zone) show as plain lin
 **Accent words:** each word of the title is an on/off chip. The accent is one phrase, so turning on a word away from it
 also turns on the words in between; the first tap replaces the look's default accent.
 
-**Export zip:** numbered folders in the order they are used (`1 Fonts`, `2 Titles for Resolve`, `3 Timeline markers.edl`
-when there is more than one text), plus `Install on Windows.bat` and `Install on Mac.command`. The installers put the fonts
-in the user's own fonts folder (no admin rights) and copy the title files into Resolve's Titles folder (on Mac, also the
-App Store version's folder). Both systems warn before running a downloaded script; the steps say how to allow it, and the
+**Export zip:** numbered folders in the order they are used (`1 Fonts`, `2 Titles for Resolve`, `3 Script for Resolve`,
+and `4 Timeline markers.edl` when there is more than one text), plus `Install on Windows.bat` and `Install on Mac.command`.
+The installers put the fonts in the user's own fonts folder (no admin rights), the title files in Resolve's Titles folder
+and the script in Resolve's Scripts/Utility folder (on Mac, also the App Store version's folders).
+
+**Placing the texts:** in Resolve, Workspace > Scripts > *Text style lab - place texts* (Lua, which the free version runs
+with nothing else installed). On the open timeline it adds a V2 track if needed, locks V1 so the video can't be
+overwritten, and for each text adds a named marker and inserts its Fusion title at the start time, then sets the length
+where Resolve's scripting allows (otherwise it lists the ones to trim to their markers). The titles are real Fusion
+titles, so an EDL exported from Resolve lists each text. Checked against a stand-in for Resolve's scripting API here; not
+yet run in Resolve itself. The marker file is kept for placing by hand. Both systems warn before running a downloaded script; the steps say how to allow it, and the
 folders can still be used by hand. Not yet run on a real Windows or Mac machine.
 

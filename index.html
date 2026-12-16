@@ -441,18 +441,19 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
         <div class="prow" style="justify-content:flex-start;margin:4px 0 6px"><span class="small" style="margin:0">Your computer:</span><div class="seg" role="group" aria-label="Your computer" id="osPick"><button data-os="mac">Mac</button><button data-os="win">Windows</button></div></div>
         <ol class="steps">
           <li><b id="dlHead">Download your title and its fonts.</b> <span id="dlWhat">One .zip with the title file, the free fonts it uses and these steps.</span>
-            <div class="prow hidden" id="fpsRow" style="justify-content:flex-start;margin-top:8px"><label for="fps">Your timeline's frame rate</label><select id="fps" style="width:auto"><option>23.976</option><option>24</option><option>25</option><option>29.97</option><option>30</option><option>50</option><option>59.94</option><option>60</option></select></div>
             <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download title + fonts</button></div></li>
-          <li><b>Run the installer.</b> <span id="osRun"></span> It installs the fonts and puts your titles in Resolve.
+          <li><b>Run the installer.</b> <span id="osRun"></span> It installs the fonts and puts your titles and a small script in Resolve.
             <span class="small" style="display:block;margin-top:4px" id="osWarn"></span>
             <details class="byhand"><summary>Or do it by hand</summary>
               <p class="small" style="margin:6px 0 4px">Install the fonts in <b>1 Fonts</b>: <span id="osFont"></span> Then <span id="mvHead">move the files in <b>2 Titles for Resolve</b> into Resolve's Titles folder:</span></p>
               <div class="path"><code id="osPath"></code><button class="mini" id="pathCopy">Copy</button></div>
               <p class="small" id="osHow"></p></details></li>
-          <li><b>Restart Resolve</b> and set your timeline to 1080 x 1920 (vertical)<span id="fpsNote"></span>.</li>
-          <li id="mkStep" class="hidden"><b>Add the markers.</b> In the Media Pool, right-click your timeline and choose <b>Timelines</b>, <b>Import</b>, <b>Timeline Markers from EDL</b>. Pick <b>3 Timeline markers.edl</b> from the zip. Each marker is named for its text and is as long as the text should show.
-            <span class="small" style="display:block;margin-top:4px">The markers expect your video to start at the start of the timeline (01:00:00:00).</span></li>
-          <li id="addStep"></li>
+          <li><b>Restart Resolve</b> and open the timeline with your video, set to 1080 x 1920 (vertical).</li>
+          <li><b>Place your texts.</b> Choose <b>Workspace</b>, <b>Scripts</b>, <b>Text style lab - place texts</b>. It adds a marker and the title for each text at its time, on a track above your video. Change the words any time in the Inspector.
+            <details class="byhand"><summary>Or place them by hand</summary><p class="small" id="handPlace" style="margin:6px 0 0"></p>
+            <div id="mkStep" class="hidden small" style="margin-top:6px"><b>Add the markers.</b> In the Media Pool, right-click your timeline and choose <b>Timelines</b>, <b>Import</b>, <b>Timeline Markers from EDL</b>. Pick <b>4 Timeline markers.edl</b> from the zip. Each marker is named for its text and is as long as the text should show.
+            <span class="small" style="display:block;margin-top:4px">The markers expect your video to start at the start of the timeline (01:00:00:00).</span>
+            <div class="prow" id="fpsRow" style="justify-content:flex-start;margin:6px 0"><label for="fps">Your timeline's frame rate</label><select id="fps" style="width:auto"><option>23.976</option><option>24</option><option>25</option><option>29.97</option><option>30</option><option>50</option><option>59.94</option><option>60</option></select></div></div></details></li>
         </ol>
         <p class="small" id="copied" aria-live="polite" style="margin:0 0 10px"></p>
         <details class="all"><summary>Other ways to add it</summary>
@@ -1661,7 +1662,87 @@ function titleFonts(){
 /* The zip: numbered folders in the order they are used, and an installer for each system that installs the fonts
    (for this user only, no admin rights) and copies the title files into Resolve's Titles folder. Both systems warn
    before running a downloaded script, so the steps say how to allow it, and the folders still work by hand. */
-const ZF={fonts:'1 Fonts',titles:'2 Titles for Resolve',edl:'3 Timeline markers.edl'};
+const ZF={fonts:'1 Fonts',titles:'2 Titles for Resolve',script:'3 Script for Resolve',edl:'4 Timeline markers.edl'};
+const SCRIPT_NAME='Text style lab - place texts';
+/* A Lua script for Resolve's Workspace > Scripts menu (Lua runs in the free version with nothing else to install).
+   On the open timeline it adds a marker for each text, then puts the matching Fusion title at its start, with the words
+   already in it, and sets its length where Resolve's scripting allows. V1 is locked while it works, so the video is
+   never overwritten. Real Fusion titles on the timeline are what an EDL export lists, unlike a picture of the text. */
+const luaStr2=t=>'"'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n')+'"';
+function resolveScript(list){
+  const rows=list.map(({it,name})=>{const sp=spanOf(it);return `  {name=${luaStr2(name)}, at=${sp.at}, dur=${sp.dur}, kind="${it.tm==='note'?'text':'title'}"},`}).join('\n');
+  return `-- ${SCRIPT_NAME}
+-- Made by Text style lab. In DaVinci Resolve, open the timeline with your video, then choose
+-- Workspace > Scripts > ${SCRIPT_NAME}. Times are seconds from the start of the timeline.
+local texts = {
+${rows}
+}
+
+local function say(msg)
+  print(msg)
+  local ok = pcall(function()
+    local ui = fu.UIManager
+    local disp = bmd.UIDispatcher(ui)
+    local win = disp:AddWindow({ID = "tsl", WindowTitle = "Text style lab", Geometry = {200, 200, 460, 260}},
+      ui:VGroup{ ui:TextEdit{ID = "msg", Text = msg, ReadOnly = true}, ui:Button{ID = "ok", Text = "OK"} })
+    function win.On.ok.Clicked(ev) disp:ExitLoop() end
+    function win.On.tsl.Close(ev) disp:ExitLoop() end
+    win:Show(); disp:RunLoop(); win:Hide()
+  end)
+end
+
+local resolve = (Resolve and Resolve()) or (bmd and bmd.scriptapp and bmd.scriptapp("Resolve"))
+if not resolve then say("Run this from DaVinci Resolve: Workspace > Scripts.") return end
+local project = resolve:GetProjectManager():GetCurrentProject()
+local tl = project and project:GetCurrentTimeline()
+if not tl then say("Open the timeline with your video first, then run this again.") return end
+pcall(function() resolve:OpenPage("edit") end)
+
+local fps = tonumber(tl:GetSetting("timelineFrameRate")) or ${fpsNow()}
+local nfps = math.floor(fps + 0.5)
+local start = tl:GetStartFrame()
+local function tc(f)
+  local h = math.floor(f / (3600 * nfps)); f = f - h * 3600 * nfps
+  local m = math.floor(f / (60 * nfps)); f = f - m * 60 * nfps
+  local s = math.floor(f / nfps); f = f - s * nfps
+  return string.format("%02d:%02d:%02d:%02d", h, m, s, f)
+end
+
+local have = {}
+pcall(function() for fr, mk in pairs(tl:GetMarkers() or {}) do have[tostring(fr) .. "|" .. (mk.name or "")] = true end end)
+pcall(function() if tl:GetTrackCount("video") < 2 then tl:AddTrack("video") end end)
+local locked = false
+pcall(function() locked = tl:SetTrackLock("video", 1, true) end)
+
+local placed, short, missing, report = 0, {}, {}, {}
+for _, t in ipairs(texts) do
+  local off = math.floor(t.at * fps + 0.5)
+  local dur = math.max(1, math.floor(t.dur * fps + 0.5))
+  if not have[tostring(off) .. "|" .. t.name] then
+    pcall(function() tl:AddMarker(off, t.kind == "title" and "Blue" or "Green", t.name, "Text style lab", dur) end)
+  end
+  tl:SetCurrentTimecode(tc(start + off))
+  local item = tl:InsertFusionTitleIntoTimeline(t.name)
+  if item then
+    placed = placed + 1
+    local okEnd = pcall(function() item:SetEnd(item:GetStart() + dur) end)
+    local got = item:GetDuration()
+    if not okEnd or math.abs((got or 0) - dur) > 1 then table.insert(short, t.name .. ": trim to " .. t.dur .. " s (its marker)") end
+    local where = ""
+    pcall(function() local typ, idx = item:GetTrackTypeAndIndex(); where = " on V" .. tostring(idx) end)
+    table.insert(report, t.name .. where)
+  else
+    table.insert(missing, t.name)
+  end
+end
+if locked then pcall(function() tl:SetTrackLock("video", 1, false) end) end
+
+local msg = "Placed " .. placed .. " of " .. #texts .. " texts, each at its marker.\\n" .. table.concat(report, "\\n")
+if #short > 0 then msg = msg .. "\\n\\nResolve did not let the script set these lengths:\\n" .. table.concat(short, "\\n") end
+if #missing > 0 then msg = msg .. "\\n\\nCould not place these. Check they are under Effects > Titles > Fusion Titles (run the installer, then restart Resolve):\\n" .. table.concat(missing, "\\n") end
+say(msg)
+`;
+}
 const winBat=()=>[
  '@echo off','setlocal','cd /d "%~dp0"','echo Text style lab: installing your titles for DaVinci Resolve...','echo.',
  'if not exist "'+ZF.titles+'" (echo Extract the zip first: right-click it and choose Extract All, then run this file from the extracted folder.& pause & exit /b 1)',
@@ -1674,20 +1755,27 @@ const winBat=()=>[
  'if not exist "%DEST%" mkdir "%DEST%"',
  'copy /Y "'+ZF.titles+'\\*.setting" "%DEST%\\" >nul',
  'for %%T in ("'+ZF.titles+'\\*.setting") do echo Title added: %%~nT',
- 'echo.','echo Done. Restart DaVinci Resolve, then find your titles under Effects, Titles, Fusion Titles.','pause',''].join('\r\n');
+ 'set "SD=%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Scripts\\Utility"',
+ 'if not exist "%SD%" mkdir "%SD%"',
+ 'copy /Y "'+ZF.script+'\\*.lua" "%SD%\\" >nul',
+ 'echo Script added: '+SCRIPT_NAME,
+ 'echo.','echo Done. Restart DaVinci Resolve, open your timeline, then choose Workspace, Scripts, '+SCRIPT_NAME+'.','pause',''].join('\r\n');
 const macCmd=()=>[
  '#!/bin/bash','cd "$(dirname "$0")" || exit 1','echo "Text style lab: installing your titles for DaVinci Resolve..."','echo',
  'mkdir -p "$HOME/Library/Fonts"',
  'for f in "'+ZF.fonts+'"/*.ttf; do [ -e "$f" ] || continue; cp -f "$f" "$HOME/Library/Fonts/"; echo "Font installed: $(basename "$f")"; done',
  '# Resolve from Blackmagic\'s site, and the Mac App Store version (which keeps its files in its own container).',
- 'DESTS=("$HOME/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles")',
+ 'BASE=("$HOME/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion")',
  'for c in "$HOME/Library/Containers/com.blackmagic-design.DaVinciResolveLite" "$HOME/Library/Containers/com.blackmagic-design.DaVinciResolveAppStore"; do',
- '  [ -d "$c" ] && DESTS+=("$c/Data/Library/Application Support/Fusion/Templates/Edit/Titles")','done',
- 'for d in "${DESTS[@]}"; do mkdir -p "$d" && cp -f "'+ZF.titles+'"/*.setting "$d/"; done',
- 'for t in "'+ZF.titles+'"/*.setting; do echo "Title added: $(basename "$t" .setting)"; done',
- 'echo','echo "Done. Restart DaVinci Resolve, then find your titles under Effects, Titles, Fusion Titles."',
+ '  [ -d "$c" ] && BASE+=("$c/Data/Library/Application Support/Fusion")','done',
+ 'for b in "${BASE[@]}"; do',
+ '  mkdir -p "$b/Templates/Edit/Titles" "$b/Scripts/Utility"',
+ '  cp -f "'+ZF.titles+'"/*.setting "$b/Templates/Edit/Titles/"',
+ '  cp -f "'+ZF.script+'"/*.lua "$b/Scripts/Utility/"','done',
+ 'for t in "'+ZF.titles+'"/*.setting; do echo "Title added: $(basename "$t" .setting)"; done','echo "Script added: '+SCRIPT_NAME+'"',
+ 'echo','echo "Done. Restart DaVinci Resolve, open your timeline, then choose Workspace, Scripts, '+SCRIPT_NAME+'."',
  'read -n 1 -s -r -p "Press any key to close this window."','echo',''].join('\n');
-const INSTALL_TXT=`The quick way: run the installer for your computer.\r\n   Windows: right-click the zip, choose Extract All, open the extracted folder and double-click "Install on Windows.bat".\r\n     If Windows protected your PC appears, click More info, then Run anyway.\r\n   Mac: open the zip, then double-click "Install on Mac.command".\r\n     If macOS says it can't check the file, open System Settings > Privacy & Security, scroll down and click Open Anyway.\r\n   It installs the fonts and copies the titles into Resolve. Then skip to step 3.\r\n\r\nOr by hand:\r\n`;
+const INSTALL_TXT=`The quick way: run the installer for your computer.\r\n   Windows: right-click the zip, choose Extract All, open the extracted folder and double-click "Install on Windows.bat".\r\n     If Windows protected your PC appears, click More info, then Run anyway.\r\n   Mac: open the zip, then double-click "Install on Mac.command".\r\n     If macOS says it can't check the file, open System Settings > Privacy & Security, scroll down and click Open Anyway.\r\n   It installs the fonts and copies the titles and a script into Resolve.\r\n   Then restart Resolve, open the timeline with your video, and choose Workspace > Scripts > ${SCRIPT_NAME}.\r\n   The script adds a marker and the title for each text at its time.\r\n\r\nOr by hand:\r\n`;
 const readMe=(nm,fams)=>`${nm}: a title for DaVinci Resolve (free version)\r\n\r\n${INSTALL_TXT}1. Install the fonts in the "${ZF.fonts}" folder.\r\n   Mac: double-click each font, then click Install Font.\r\n   Windows: right-click each font and choose Install.\r\n2. Move "${nm}.setting" (in "${ZF.titles}") into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n   If the Titles folder is not there, make one with that name.\r\n3. Restart Resolve. Set your timeline to 1080 x 1920 (vertical).\r\n4. Edit page > Effects > Titles. Find it under Fusion Titles and drag it onto a track above your video.\r\n   Change the words in the Inspector.\r\n\r\nFonts: ${fams.join(', ')}. They are free and come with their licenses in Fonts/licenses.\r\n`;
 /* Export: every text on the timeline. One text keeps the look's name; several are numbered in time order,
    with a marker file so Resolve shows where each one goes and for how long. */
@@ -1718,6 +1806,7 @@ async function textsZip(){
   got.forEach((d,i)=>{if(d)files.push({name:ZF.fonts+'/'+fl[i],data:d})});
   const lic=[...new Set([...fams].map(f=>L[f]).filter(Boolean))],ld=await Promise.all(lic.map(l=>fetch('fonts/'+l).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
   ld.forEach((d,i)=>{if(d)files.push({name:ZF.fonts+'/'+lic[i],data:d})});
+  files.push({name:ZF.script+'/'+SCRIPT_NAME+'.lua',data:resolveScript(list)});
   if(multi())files.push({name:ZF.edl,data:markersEDL(list)});
   files.push({name:'Install on Windows.bat',data:winBat()},{name:'Install on Mac.command',data:macCmd(),mode:0o100755});
   files.push({name:'How to install.txt',data:multi()?readMeAll(list,[...fams]):readMe(list[0].name,[...fams])});
@@ -1726,13 +1815,13 @@ async function textsZip(){
 function expUI(){
   const m=multi(),n=st.items.length,it=curItem(),sp=it?spanOf(it):{at:0,dur:3};
   $('dlHead').textContent=m?`Download your ${n} texts and their fonts.`:`Download your ${isNote()?'on-screen text':'title'} and its fonts.`;
-  $('dlWhat').textContent=m?'One .zip with a title file for each text, the free fonts, a marker file for your timeline and these steps.':'One .zip with the title file, the free fonts it uses and these steps.';
+  $('dlWhat').textContent=m?'One .zip with a title file for each text, the free fonts, an installer and a script that places them on your timeline.':'One .zip with the title file, the free fonts, an installer and a script that places it on your timeline.';
   $('setBtn').textContent=m?`Download ${n} texts + fonts`:`Download ${isNote()?'text':'title'} + fonts`;
-  $('fpsRow').classList.toggle('hidden',!m);$('fpsNote').textContent=m?` at ${st.fps||'30'} frames per second`:'';
   
-  $('mkStep').classList.toggle('hidden',!m);$('expSub').textContent=`Works in the free version. ${m?'Five':'Four'} steps, about ${m?'three':'two'} minutes the first time.`;
-  $('addStep').innerHTML=m?'<b>Add your texts.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Under Fusion Titles, drag each text onto a track above your video at its marker, and trim it to the marker\'s length. Change the words in the Inspector.'
-    :`<b>Add it to your video.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Find it under Fusion Titles and drag it onto a track above your video${sp.at>0?`, at ${tfmt(sp.at)}`:''}, then trim it to ${sp.dur} seconds. Change the words in the Inspector.`;
+  
+  $('mkStep').classList.toggle('hidden',!m);$('expSub').textContent=`Works in the free version. Four steps, about two minutes the first time.`;
+  $('handPlace').innerHTML=m?'On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Under Fusion Titles, drag each text onto a track above your video at its marker, and trim it to the marker\'s length. Change the words in the Inspector.'
+    :`On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Find it under Fusion Titles and drag it onto a track above your video${sp.at>0?`, at ${tfmt(sp.at)}`:''}, then trim it to ${sp.dur} seconds. Change the words in the Inspector.`;
 }
 async function saveBlob(name,bl,msg){
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
