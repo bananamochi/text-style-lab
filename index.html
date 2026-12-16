@@ -160,13 +160,8 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
 .fdd-list li{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;border-radius:8px;cursor:pointer;font-size:14px}
 .fdd-list li:hover,.fdd-list li.act{background:var(--soft)}.fdd-list li[aria-selected=true]{font-weight:650}.fdd-list li[aria-selected=true]::after{content:"\2713";margin-left:auto}
 .pickgrid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
-.words{margin:0 0 22px}.words h2{margin:0}.words .sub{margin:2px 0 4px}
-.wgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;align-items:start}
-.wgrid textarea,.wgrid input[type=text]{width:100%;box-sizing:border-box}
-@media(max-width:1260px){.wgrid{grid-template-columns:minmax(0,1fr)}}
-/* The 4 recommended looks sit in one row where there is room, else 2 by 2. */
-#looks{grid-template-columns:repeat(4,minmax(0,1fr))}
-@media(max-width:1260px){#looks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* The 4 recommended looks sit 2 by 2, big enough to judge. */
+#looks{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lookcol{flex:999 1 340px;min-width:0}.lookcol h2{font-size:18px;font-weight:650;margin:0 0 4px}.lookcol .sub{font-size:13.5px;color:var(--muted);margin:0 0 12px}
 .cust{flex:1 1 300px;max-width:380px;margin:0}.cust .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
 .cust input[type=text]{width:100%;box-sizing:border-box}
@@ -197,7 +192,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
 <div class="wrap">
   <header class="top">
     <div><h1>Text style lab</h1>
-    <p class="lead">Add your video, type your words, pick a look, then copy it into free DaVinci Resolve.</p></div>
+    <p class="lead">Add your video, pick a look, type your words, then copy it into free DaVinci Resolve.</p></div>
     <nav class="stages" id="stages" aria-label="Steps"><button data-s="0">1 Pick a look</button><button data-s="1">2 Export</button></nav>
   </header>
   <div class="card bar">
@@ -251,18 +246,6 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
       <div id="st0" class="stg">
         <div class="pickgrid">
           <section class="lookcol" aria-labelledby="looksH">
-            <section class="card words" aria-labelledby="wordsH">
-              <h2 id="wordsH">Your words</h2>
-              <p class="sub">Type them first: every look below shows them.</p>
-              <div class="wgrid">
-                <div><label class="lbl" for="wT">Title</label>
-                <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title"></textarea>
-                <p class="small hint">Enter starts a new line.</p></div>
-                <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
-                <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext">
-                <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div></div>
-              </div>
-            </section>
             <h2 id="looksH">Looks for this video</h2>
             <p class="sub" id="looksSub"></p>
             <div class="chips dirs hidden" id="dirs" role="group" aria-label="Directions"></div>
@@ -276,13 +259,19 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <div class="hd"><h2 id="custH">Customize</h2><button class="linkb" id="reset">Reset look</button></div>
             <p class="sub hidden" id="tuneSub"></p>
             <div class="seg hidden" role="group" aria-label="Lines" id="mode"><button data-m="two">Title + subtext</button><button data-m="one">Title only</button></div>
+            <label class="lbl" for="wT" style="margin-top:0">Your title</label>
+            <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title"></textarea>
+            <p class="small hint">Enter starts a new line.</p>
+            <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
+            <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext">
+            <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div></div>
             <div id="accWrap">
               <div class="acchd"><span class="lbl">Accent</span><span id="accNow" aria-live="polite"></span><button type="button" class="linkb" id="accNone">No accent</button></div>
               <p class="small" id="accHint"></p>
               <div class="chips accw" id="accWords" role="group" aria-label="Accent word"></div>
               <div class="seg" role="group" aria-label="Accent style" id="accStyle"><button data-a="script">Script</button><button data-a="color">Same font</button><button data-a="hl">Highlight</button></div>
             </div>
-            <p class="small" style="margin-top:10px">Your accent stays the same when you switch looks.</p>
+            <p class="small" style="margin-top:10px">Your words and accent stay the same when you switch looks.</p>
             <span class="lbl">Colors</span>
             <div class="presets" id="presets" role="group" aria-label="Color presets"></div>
             <p class="swl" id="presetNote"></p>
@@ -813,7 +802,7 @@ function renderLooks(){
   $('moreLooks').classList.toggle('hidden',!st.more||filt);$('moreBtn').classList.toggle('hidden',filt||!more.length);
   $('useSig').classList.toggle('hidden',!sig[st.cat]);
   $('moreBtn').textContent=st.more?'Hide the library':`More from the library (${more.length})`;
-  $('looksSub').textContent=`Best fit first, ${frames.length?'for your video':'for the sample footage'}. Pick one, then adjust it in Customize.`;
+  $('looksSub').textContent=`Best fit first, ${frames.length?'for your video':'for the sample footage'}. Pick one, then type your words in Customize.`;
   showWhy();
   requestAnimationFrame(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fit()));
 }
