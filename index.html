@@ -296,8 +296,8 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
 .dock{padding:10px 14px 12px}
 .tlbar{margin-bottom:10px}
 .ruler,.heads div:first-child{height:26px}
-.trk,.heads div{height:46px}
-.clip{top:6px;height:34px;line-height:31px;font-size:13px;border-radius:7px;padding:0 11px}
+.trk,.heads div{height:40px}
+.clip{top:5px;height:30px;line-height:27px;font-size:13px;border-radius:7px;padding:0 11px}
 </style>
 </head>
 <body>
@@ -588,8 +588,9 @@ function itemsInit(){
     delete st.saved;
   }
   if(!curItem())st.cur=st.items[0].id;
-  st.v=2;st.items.forEach(it=>{it.v=2});
-  {let e=0;st.items.map(it=>[it,getT(it)]).sort((a,b)=>a[1].at-b[1].at).forEach(([it,t])=>{if(t.at<e-.01)setT(it,{at:r1(e)});e=Math.max(e,getT(it).at+t.dur)})}
+  st.items.forEach(it=>{const t=getT(it);setT(it,{v:Math.min(MAXV,Math.max(2,t.v||2))})});
+  {const e={};st.items.map(it=>[it,getT(it)]).sort((a,b)=>a[1].at-b[1].at).forEach(([it,t])=>{let v=t.v;
+    if(t.at<(e[v]||0)-.01){const o=v===2?3:2;if(t.at>=(e[o]||0)-.01)v=o;else setT(it,{at:r1(e[v])})}setT(it,{v});e[v]=Math.max(e[v]||0,getT(it).at+t.dur)})}
   nextId=Math.max(...st.items.map(i=>i.id))+1;
 }
 function saveCur(){
@@ -605,12 +606,15 @@ function applyItem(it){
 }
 function selectItem(id){st.ltab=null;if(id===st.cur){renderLooks();return}saveCur();st.cur=id;applyItem(curItem());loadFonts();renderLooks();draw()}
 function addText(kind){
-  const d=sugg(3,kind!=='note'),g=gapAt(null,r1(tNow()));
-  if(!g||g.hi-g.at<1){toast('No room on the text track here. Move the playhead to an empty spot, or shorten a text to make room.');return}
-  pushUndo();saveCur();const at=g.at,base={id:nextId++,tm:kind,nAt:at,nDur:g.hi-at<d?r1(g.hi-at):null,v:2};
+  const d=sugg(3,kind!=='note'),p=r1(tNow());
+  /* At the playhead on V2, else on V3, else right after the clip under the playhead (the roomier of the two tracks). */
+  let g=null;for(const v of [2,3]){const x=gapAt(null,p,v);if(x&&x.at===p&&x.hi-p>=1){g=x;break}}
+  if(!g){const c=[2,3].map(v=>gapAt(null,p,v)).filter(x=>x&&x.hi-x.at>=1).sort((a,b)=>a.at-b.at);g=c[0]||null}
+  if(!g){toast('No room on the text tracks here. Move the playhead to an empty spot, or shorten a text to make room.');return}
+  pushUndo();saveCur();const at=g.at,base={id:nextId++,tm:kind,nAt:at,nDur:g.hi-at<d?r1(g.hi-at):null,v:g.v};
   const it=Object.assign(base,kind==='note'?{accS:'hl',mode:'one'}:{});st.items.push(it);
   st.cur=it.id;st.ltab=null;st.ctab='text';applyItem(it);loadFonts();renderLooks();draw();
-  toast(`Added ${kind==='note'?'on-screen text':'a title'} at ${tfmt(at)}. Type its words on the right.`);setTimeout(()=>$('wT').focus(),0);
+  toast(`Added ${kind==='note'?'on-screen text':'a title'} at ${tfmt(at)} on V${g.v}. Type its words on the right.`);setTimeout(()=>$('wT').focus(),0);
 }
 function toast(t){let el=$('toast');if(!el){el=document.createElement('div');el.id='toast';el.className='toast';el.setAttribute('role','status');document.body.appendChild(el)}el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),3200)}
 const addNote=()=>addText('note'),addTitle=()=>addText('title');
@@ -629,15 +633,16 @@ const noteWords=()=>((st.wT||'').trim()+' '+(isNote()?'':(st.mode==='two'?st.wS|
 const spanOf=it=>it.id===st.cur?{at:st.nAt||0,dur:noteDur(),v:st.v||2}:{at:it.nAt||0,dur:it.nDur||sugg((it.wT||'').trim().split(/\s+/).filter(Boolean).length||3,it.tm!=='note'),v:it.v||2};
 const getT=spanOf;
 function setT(it,o){const c=it.id===st.cur;if('at'in o){if(c)st.nAt=o.at;else it.nAt=o.at}if('dur'in o){if(c)st.nDur=o.dur;else it.nDur=o.dur}if('v'in o){if(c)st.v=o.v;else it.v=o.v}}
-/* One text track (V2) over the video (V1): two texts never overlap, so a clip slides up against its neighbours. */
+/* Two text tracks (V2, V3) over the video (V1): texts on one track never overlap, so a clip stops against its neighbours. */
+const MAXV=3;
 const clash=(it,v,at,dur)=>!!((st.tracks||{})[v]||{}).lock||st.items.some(o=>{if(o===it)return false;const t=getT(o);return t.v===v&&at<t.at+t.dur-.01&&t.at<at+dur-.01});
-const others=it=>st.items.filter(o=>o!==it).map(getT).sort((a,b)=>a.at-b.at);
-/* The free stretch of V2 at time t: starts at t, or at the end of the clip under t; ends at the next clip. */
-function gapAt(it,t){if(TR(2).lock)return null;let at=t;others(it).forEach(o=>{if(at>=o.at-.01&&at<o.at+o.dur-.01)at=r1(o.at+o.dur)});
-  const L=tlLen();if(at>=L-.1)return null;const hi=Math.min(L,...others(it).filter(o=>o.at>=at-.01).map(o=>o.at));return hi-at<.1?null:{at,hi}}
+const others=(it,v)=>st.items.filter(o=>o!==it).map(getT).filter(t=>v==null||t.v===v).sort((a,b)=>a.at-b.at);
+/* The free stretch of track v at time t: starts at t, or at the end of the clip under t; ends at the next clip. */
+function gapAt(it,t,v){if(TR(v).lock)return null;let at=t;others(it,v).forEach(o=>{if(at>=o.at-.01&&at<o.at+o.dur-.01)at=r1(o.at+o.dur)});
+  const L=tlLen();if(at>=L-.1)return null;const hi=Math.min(L,...others(it,v).filter(o=>o.at>=at-.01).map(o=>o.at));return hi-at<.1?null:{at,hi,v}}
 /* The start nearest a that fits dur without overlapping another text, or null when nothing fits. */
-function nearFree(it,a,dur){const L=tlLen(),c=[a,0,L-dur];others(it).forEach(o=>{c.push(o.at+o.dur,o.at-dur)});
-  let best=null;c.map(r1).filter(x=>x>=0&&x+dur<=L+.01&&!clash(it,2,x,dur)).forEach(x=>{if(best===null||Math.abs(x-a)<Math.abs(best-a))best=x});return best}
+function nearFree(it,a,dur,v){const L=tlLen(),c=[a,0,L-dur];others(it,v).forEach(o=>{c.push(o.at+o.dur,o.at-dur)});
+  let best=null;c.map(r1).filter(x=>x>=0&&x+dur<=L+.01&&!clash(it,v,x,dur)).forEach(x=>{if(best===null||Math.abs(x-a)<Math.abs(best-a))best=x});return best}
 const itemLabel=it=>{const w=(it.id===st.cur?st.wT:it.wT||'').trim().split('\n')[0];return w||(it.tm==='note'?'On-screen text':'Title')};
 const sugg=(n,title)=>Math.max(title?3:2,Math.ceil(n/3)+1);
 const noteSugg=()=>sugg(noteWords(),!isNote());
@@ -1155,7 +1160,7 @@ const r1=x=>Math.round(x*10)/10;
 let tlDrag=null;
 const EYE=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>`,EYEOFF=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A10 10 0 0 1 12 6c6 0 10 6 10 6a18 18 0 0 1-3 3.6M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7c1.8 0 3.4-.5 4.8-1.2"/></svg>`,LOCK=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`,UNLOCK=`<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>`;
 function renderTL(){
-  const L=tlLen(),W=laneW(),pps=W/L,top=2;
+  const L=tlLen(),W=laneW(),pps=W/L,top=MAXV;
   $('lanesIn').style.width=W+'px';
   $('heads').innerHTML='<div></div>'+Array.from({length:top-1},(_,k)=>{const v=top-k,t=TR(v);
     return `<div><span>V${v}</span><button class="hb" data-hide="${v}" aria-pressed="${!!t.hide}" title="${t.hide?'Show':'Hide'} track V${v}" aria-label="${t.hide?'Show':'Hide'} track V${v}">${t.hide?EYEOFF:EYE}</button><button class="hb" data-lock="${v}" aria-pressed="${!!t.lock}" title="${t.lock?'Unlock':'Lock'} track V${v}" aria-label="${t.lock?'Unlock':'Lock'} track V${v}">${t.lock?LOCK:UNLOCK}</button></div>`}).join('')+'<div><span>V1</span></div>';
@@ -1206,7 +1211,7 @@ $('lanes').addEventListener('pointerdown',e=>{
   if(!cl){tlDrag={mode:'scrub'};setNow(x/pps);$('lanes').setPointerCapture(e.pointerId);return}
   const id=+cl.dataset.id;if(id!==st.cur)selectItem(id);
   const it=curItem(),t=getT(it);if(isLocked(it)){e.preventDefault();return}
-  tlDrag={mode:e.target.dataset.e||'move',id,x0:e.clientX,y0:e.clientY,at:t.at,dur:t.dur,v:2,moved:false};
+  tlDrag={mode:e.target.dataset.e||'move',id,x0:e.clientX,y0:e.clientY,at:t.at,dur:t.dur,v:t.v,moved:false};
   $('lanes').setPointerCapture(e.pointerId);e.preventDefault();
 });
 $('lanes').addEventListener('pointermove',e=>{
@@ -1217,15 +1222,17 @@ $('lanes').addEventListener('pointermove',e=>{
   const it=curItem();
   if(d.mode==='move'){let a=snapT(d.at+dx,pps,it.id);const e2=snapT(d.at+dx+d.dur,pps,it.id);if(a===d.at+dx&&e2!==d.at+dx+d.dur)a=e2-d.dur;
     a=r1(Math.max(0,Math.min(L-.5,a)));
-    const f=nearFree(it,a,d.dur);if(f!==null)setT(it,{at:f})}
+    const tr=[...$('trks').children].find(x=>{const b=x.getBoundingClientRect();return e.clientY>=b.top&&e.clientY<b.bottom});
+    let v=tr&&+tr.dataset.v>=2?+tr.dataset.v:(e.clientY<$('trks').getBoundingClientRect().top?MAXV:getT(it).v);if(TR(v).lock)v=getT(it).v;
+    let f=nearFree(it,a,d.dur,v);if(f===null){v=getT(it).v;f=nearFree(it,a,d.dur,v)}if(f!==null)setT(it,{at:f,v})}
   else if(d.mode==='l'){const end=d.at+d.dur,lo=Math.max(0,...nbr(it,d.v).filter(t=>t.at+t.dur<=d.at+.01).map(t=>t.at+t.dur)),a=r1(Math.max(lo,Math.min(end-minDur(it),snapT(d.at+dx,pps,it.id))));setT(it,{at:a,dur:r1(end-a)})}
   else{const hi=Math.min(L,...nbr(it,d.v).filter(t=>t.at>=d.at+d.dur-.01).map(t=>t.at)),end=r1(Math.min(hi,Math.max(d.at+minDur(it),snapT(d.at+d.dur+dx,pps,it.id))));setT(it,{dur:r1(end-d.at)})}
   renderTL();tmUIlite();
 });
-const tlEnd=()=>{const d=tlDrag;tlDrag=null;if(!d)return;if(d.mode!=='scrub'&&d.moved){const it=curItem(),t=getT(it);if(clash(it,2,t.at,t.dur))setT(it,{at:d.at,dur:d.dur});draw()}else renderTL()};
+const tlEnd=()=>{const d=tlDrag;tlDrag=null;if(!d)return;if(d.mode!=='scrub'&&d.moved){const it=curItem(),t=getT(it);if(clash(it,t.v,t.at,t.dur))setT(it,{at:d.at,dur:d.dur,v:d.v});draw()}else renderTL()};
 $('lanes').addEventListener('pointerup',tlEnd);$('lanes').addEventListener('pointercancel',tlEnd);
 $('lanes').addEventListener('keydown',e=>{const cl=e.target.closest('.clip');if(!cl)return;const m={ArrowLeft:-.1,ArrowRight:.1}[e.key];
-  if(m&&!isLocked(curItem())){e.preventDefault();const a=Math.max(0,r1((st.nAt||0)+m*(e.shiftKey?10:1)));if(clash(curItem(),2,a,noteDur()))return;pushUndo();st.nAt=a;draw();$('trks').querySelector('[aria-pressed=true]')?.focus()}});
+  if(m&&!isLocked(curItem())){e.preventDefault();const a=Math.max(0,r1((st.nAt||0)+m*(e.shiftKey?10:1)));if(clash(curItem(),st.v||2,a,noteDur()))return;pushUndo();st.nAt=a;draw();$('trks').querySelector('[aria-pressed=true]')?.focus()}});
 $('undo').onclick=undo;$('redo').onclick=redo;$('splitBtn').onclick=split;
 $('snapBtn').onclick=()=>{st.snap=st.snap===false;renderTL();say(st.snap===false?'Snapping off.':'Snapping on.');save()};
 $('zoom').oninput=e=>setZoom(parseFloat(e.target.value));$('zIn').onclick=()=>setZoom((st.zoom||1)*1.5);$('zOut').onclick=()=>setZoom((st.zoom||1)/1.5);
@@ -1590,9 +1597,9 @@ $('addNote').onclick=addNote;$('addTitle').onclick=addTitle;$('delItem').onclick
 new ResizeObserver(()=>renderTL()).observe($('lanes'));
 vid.addEventListener('timeupdate',movePh);vid.addEventListener('durationchange',()=>renderTL());
 $('fps').value=st.fps||'30';$('fps').onchange=e=>{st.fps=e.target.value;expUI();renderTL();save()};
-$('nAtSet').onclick=()=>{const it=curItem(),f=nearFree(it,r1(tNow()),noteDur());if(f===null){say('No room for this text there.');return}st.nAt=f;draw()};
+$('nAtSet').onclick=()=>{const it=curItem(),f=nearFree(it,r1(tNow()),noteDur(),st.v||2);if(f===null){say('No room for this text there.');return}st.nAt=f;draw()};
 $('nDur').oninput=e=>{const v=parseFloat(e.target.value);st.nDur=v>0?Math.min(20,v):null;draw()};
-$('nDur').onchange=e=>{const it=curItem(),hi=Math.min(tlLen(),...others(it).filter(o=>o.at>=(st.nAt||0)-.01).map(o=>o.at));if(st.nDur&&(st.nAt||0)+st.nDur>hi+.01){st.nDur=r1(hi-(st.nAt||0));e.target.value=st.nDur;say('Shortened so it ends where the next text starts.');draw()}const m=minDur(it);if(st.nDur&&st.nDur<m){st.nDur=m;e.target.value=m;say(`At least ${m} seconds, so ${noteWords()} words can be read (6 a second).`);draw()}};
+$('nDur').onchange=e=>{const it=curItem(),hi=Math.min(tlLen(),...others(it,st.v||2).filter(o=>o.at>=(st.nAt||0)-.01).map(o=>o.at));if(st.nDur&&(st.nAt||0)+st.nDur>hi+.01){st.nDur=r1(hi-(st.nAt||0));e.target.value=st.nDur;say('Shortened so it ends where the next text starts.');draw()}const m=minDur(it);if(st.nDur&&st.nDur<m){st.nDur=m;e.target.value=m;say(`At least ${m} seconds, so ${noteWords()} words can be read (6 a second).`);draw()}};
 $('wS').oninput=e=>{st.wS=e.target.value;draw();renderLooksSoon()};
 
 let rl=null;const renderLooksSoon=()=>{clearTimeout(rl);rl=setTimeout(renderLooks,350)};
@@ -1696,7 +1703,7 @@ const SCRIPT_NAME='Text style lab - place texts';
    never overwritten. Real Fusion titles on the timeline are what an EDL export lists, unlike a picture of the text. */
 const luaStr2=t=>'"'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n')+'"';
 function resolveScript(list){
-  const rows=list.map(({it,name})=>{const sp=spanOf(it);return `  {name=${luaStr2(name)}, at=${sp.at}, dur=${sp.dur}, kind="${it.tm==='note'?'text':'title'}"},`}).join('\n');
+  const rows=list.map(({it,name})=>{const sp=spanOf(it);return `  {name=${luaStr2(name)}, at=${sp.at}, dur=${sp.dur}, v=${sp.v||2}, kind="${it.tm==='note'?'text':'title'}"},`}).join('\n');
   return `-- ${SCRIPT_NAME}
 -- Made by Text style lab. In DaVinci Resolve, open the timeline with your video, then choose
 -- Workspace > Scripts > ${SCRIPT_NAME}. Times are seconds from the start of the timeline.
@@ -1736,9 +1743,16 @@ end
 
 local have = {}
 pcall(function() for fr, mk in pairs(tl:GetMarkers() or {}) do have[tostring(fr) .. "|" .. (mk.name or "")] = true end end)
-pcall(function() if tl:GetTrackCount("video") < 2 then tl:AddTrack("video") end end)
-local locked = false
-pcall(function() locked = tl:SetTrackLock("video", 1, true) end)
+-- Make sure the text tracks exist, and remember which tracks were locked so they can be put back.
+local need = 2
+for _, t in ipairs(texts) do if t.v > need then need = t.v end end
+pcall(function() while tl:GetTrackCount("video") < need do tl:AddTrack("video") end end)
+local ntr = need
+pcall(function() ntr = tl:GetTrackCount("video") end)
+local wasLocked = {}
+for i = 1, ntr do pcall(function() wasLocked[i] = tl:GetIsTrackLocked("video", i) end) end
+-- Lock every track but the text's own, so Resolve drops it there (the video on V1 is never touched).
+local function aim(v) for i = 1, ntr do pcall(function() tl:SetTrackLock("video", i, i ~= v) end) end end
 
 local placed, short, missing, report = 0, {}, {}, {}
 for _, t in ipairs(texts) do
@@ -1747,6 +1761,7 @@ for _, t in ipairs(texts) do
   if not have[tostring(off) .. "|" .. t.name] then
     pcall(function() tl:AddMarker(off, t.kind == "title" and "Blue" or "Green", t.name, "Text style lab", dur) end)
   end
+  aim(t.v)
   tl:SetCurrentTimecode(tc(start + off))
   local item = tl:InsertFusionTitleIntoTimeline(t.name)
   if item then
@@ -1761,7 +1776,7 @@ for _, t in ipairs(texts) do
     table.insert(missing, t.name)
   end
 end
-if locked then pcall(function() tl:SetTrackLock("video", 1, false) end) end
+for i = 1, ntr do pcall(function() tl:SetTrackLock("video", i, wasLocked[i] and true or false) end) end
 
 local msg = "Placed " .. placed .. " of " .. #texts .. " texts, each at its marker.\\n" .. table.concat(report, "\\n")
 if #short > 0 then msg = msg .. "\\n\\nResolve did not let the script set these lengths:\\n" .. table.concat(short, "\\n") end
@@ -1947,7 +1962,7 @@ new ResizeObserver(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fi
 itemsInit();$('cat').value=st.cat;$('feel').textContent=FEEL[st.cat]||'';$('wT').value=st.wT;$('wS').value=st.wS;
 if(!allLooks().some(r=>r.id===st.look)){st.look=ranked()[0].r.id;st.tune={};st.y=null}
 loadFonts();renderLooks();fitPhone();
-window.__lab={TUNING,spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,setting:()=>settingFile(clean((isNote()?'On-screen ':'')+curRec().name)),checks:()=>[...$('checks').children].map(l=>l.textContent)};
+window.__lab={TUNING,lua:()=>{saveCur();return resolveScript(st.items.map(it=>({it,name:itemLabel(it)})))},spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,setting:()=>settingFile(clean((isNote()?'On-screen ':'')+curRec().name)),checks:()=>[...$('checks').children].map(l=>l.textContent)};
 }
 </script>
 </body>
