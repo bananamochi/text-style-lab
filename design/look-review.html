@@ -100,10 +100,10 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 <script>
 const $=id=>document.getElementById(id);
 let NAMESX={};const NAMES=new Proxy({},{get:(o,k)=>NAMESX[k]||(window.CATNAMES||{})[k]});
-const CATS=['new','library',...Object.keys(window.LOOKS)];
+const CATS=['fonts','new','library',...Object.keys(window.LOOKS)];
 /* The shared library view: every shared look once, with its default words, then the one-niche specials. */
-window.LOOKS.library=window.LIB.map(r=>Object.assign({},r,{shared:1}));window.LOOKS.new=window.CANDIDATES;window.MORE.new=[];window.MORE.library=Object.values(window.SPECIALS).flat();
-NAMESX={new:'New candidates',library:'Shared library'};
+window.LOOKS.library=window.LIB.map(r=>Object.assign({},r,{shared:1}));window.LOOKS.new=window.CANDIDATES;window.MORE.new=[];window.LOOKS.fonts=window.CANDIDATES2;window.MORE.fonts=[];window.MORE.library=Object.values(window.SPECIALS).flat();
+NAMESX={fonts:'New fonts',new:'New candidates',library:'Shared library'};
 const usedIn=id=>Object.keys(window.CATLOOKS).filter(c=>window.CATLOOKS[c].some(x=>x[0]===id));
 let CAT=new URLSearchParams(location.search).get('cat');if(!CATS.includes(CAT))CAT=CATS[0];
 const TOPS={top:330,middle:640,bottom:860};
@@ -177,7 +177,7 @@ function build(c){
       if(note){const key='box:'+id;const tmp={id:key,name:rec.name};row.appendChild(controls(tmp,[['ok','Approve','ok'],['chg','Change','chg']]))}else row.appendChild(document.createElement('div'));
       $('boxrows').appendChild(row)})});$('out').style.display='none';$('copied').textContent='';
   if(!$('intro')._t)$('intro')._t=$('intro').innerHTML;
-  $('intro').innerHTML=c==='new'?'<b>New candidates:</b> 10 looks rebuilt from common structures in title and cover templates: condensed caps with a handwritten line, a big word with a small lead-in, and serif or slab titles. Only two use a background (Color strip and Butter panel), and both are rounded. On busy footage, handwritten lines now get a soft dark halo instead of a box. They join categories only after you approve them here.':c==='library'?'<b>The shared library:</b> 24 looks reused across categories, each shown once with sample words. Approve a look here and it is approved everywhere it is used; pick a category to see which looks it gets and its own words. Light, dark and busy columns show the readable versions; red tags mean under 3:1.':$('intro')._t;
+  $('intro').innerHTML=c==='fonts'?'<b>New fonts:</b> 8 looks built around the fonts we just added: League Spartan, Syne, Instrument Serif, Margarine, Roboto Mono, Parisienne and Fraunces, plus a sporty italic. None uses a background; on busy footage they get the usual outline or soft dark halo. Subtext capitals are at least 50 px tall and titles about twice that. They join categories only after you approve them here.':c==='new'?'<b>New candidates:</b> 10 looks rebuilt from common structures in title and cover templates: condensed caps with a handwritten line, a big word with a small lead-in, and serif or slab titles. Only two use a background (Color strip and Butter panel), and both are rounded. On busy footage, handwritten lines now get a soft dark halo instead of a box. They join categories only after you approve them here.':c==='library'?'<b>The shared library:</b> 24 looks reused across categories, each shown once with sample words. Approve a look here and it is approved everywhere it is used; pick a category to see which looks it gets and its own words. Light, dark and busy columns show the readable versions; red tags mean under 3:1.':$('intro')._t;
   $('moreWrap').querySelector('h2').textContent=c==='library'?'Specials: one niche only':'More looks';
   $('moreWrap').querySelector('.lead').innerHTML=c==='library'?'Looks that belong to a single category, such as blackletter for Books or pixel glow for Tech.':'Shown when a creator taps <b>Show more looks</b>. Shared looks carry the same name in every category.';
   addRows(looks,$('rows'),0);addRows(more,$('more'),looks.length);$('moreWrap').hidden=!more.length;

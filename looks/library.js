@@ -225,6 +225,36 @@
       sub: { font: 'Nunito', w: 800, px: 80, color: 'white', shadow: true } }
   ];
   window.CANDIDATES = CANDIDATES;
+  /* Second batch: new fonts (League Spartan, Syne, Instrument Serif, Margarine, Roboto Mono, Parisienne, Fraunces).
+     No backgrounds. Subtext capitals at least 50 px tall and titles about twice the subtext, per the type research. */
+  const CANDIDATES2 = [
+    { id: 'spartan-hook', name: 'Geometric hook', direction: 'Money', alias: 'Bold', place: 'top', words: ['3 MONEY HABITS', 'that actually stuck'],
+      title: { font: 'League Spartan', w: 800, px: 150, caps: 1, track: .03, color: 'white', shadow: true },
+      sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
+    { id: 'mono-step', name: 'Step label', direction: 'DIY', alias: 'Guide', place: 'top', subFirst: 1, words: ['Prime the wall', 'STEP 01'],
+      title: { font: 'League Spartan', w: 800, px: 150, track: -.01, color: 'white', shadow: true },
+      sub: { font: 'Roboto Mono', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
+    { id: 'syne-wide', name: 'Wide statement', direction: 'Daily', alias: 'Trendy', place: 'middle', words: ['New desk', 'a slow Sunday reset'],
+      title: { font: 'Syne', w: 700, px: 150, track: -.01, color: 'white', shadow: true },
+      sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
+    { id: 'serif-mono', name: 'Serif + mono', direction: 'Tech', alias: 'Editorial', place: 'middle', subFirst: 1, words: ['Prompt better', 'TECH TIP 04'],
+      title: { font: 'Instrument Serif', w: 400, i: 1, px: 180, track: -.01, color: 'white', shadow: true },
+      sub: { font: 'Roboto Mono', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
+    { id: 'playful-pet', name: 'Playful pet', direction: 'Pets', alias: 'Playful', place: 'top', words: ['Meet Biscuit', 'day one at home'],
+      title: { font: 'Margarine', w: 400, px: 170, color: '#ffd166', shadow: true },
+      sub: { font: 'Nunito', w: 800, px: 74, color: 'white', shadow: true } },
+    { id: 'date-script', name: 'Script + serif caps', direction: 'Relationships', alias: 'Romantic', place: 'middle', words: ['Date night', 'IDEAS FOR FALL'],
+      title: { font: 'Parisienne', w: 400, px: 180, color: 'white', shadow: true },
+      sub: { font: 'Playfair Display', w: 600, px: 70, caps: 1, track: .1, color: '#f4d6d0', shadow: true } },
+    { id: 'cozy-serif', name: 'Cozy serif', direction: 'Food', alias: 'Cozy', place: 'top', words: ['Sunday soup', 'one pot, 30 minutes'],
+      title: { font: 'Fraunces', w: 800, px: 160, track: -.01, color: '#ffe3b3', shadow: true },
+      sub: { font: 'Nunito', w: 800, px: 74, color: 'white', shadow: true } },
+    { id: 'sport-italic', name: 'Sport italic', direction: 'Fitness', alias: 'Sporty', place: 'top', words: ['LEG DAY', '5 moves, no gym'],
+      title: { font: 'Barlow Condensed', w: 800, i: 1, px: 210, caps: 1, track: .02, color: 'white', shadow: true },
+      sub: { font: 'Barlow Condensed', w: 600, px: 80, caps: 1, track: .08, color: '#ffd166', shadow: true } }
+  ];
+  window.CANDIDATES2 = CANDIDATES2;
+
   window.LIB = LIB; window.SPECIALS = SPECIALS; window.CATLOOKS = CATLOOKS;
   window.LOOKS = {}; window.MORE = {}; window.EXTRA = {}; window.BENCH = {}; window.PLACE = Object.assign(window.PLACE || {}, PLACE);
   for (const c in CATLOOKS) {

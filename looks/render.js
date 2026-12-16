@@ -4,7 +4,7 @@ window.TSL = (() => {
   const FIXED = { white: '#ffffff', ink: '#1d1915', cream: '#f6efe3' };
   const LIGHT = ['white', 'cream', 'tint'];
   /* Handwritten and script fonts: outlines fill in their thin joins. */
-  const SCRIPT = ['Caveat', 'Great Vibes', 'Yellowtail', 'Petit Formal Script', 'Aguafina Script', 'Kalam', 'Permanent Marker', 'Dr Sugiyama', 'Engagement'];
+  const SCRIPT = ['Caveat', 'Great Vibes', 'Yellowtail', 'Petit Formal Script', 'Aguafina Script', 'Kalam', 'Permanent Marker', 'Dr Sugiyama', 'Engagement', 'Parisienne'];
   /* Heavy display fonts can take an outline. Thinner or elegant letters (serifs, italics, light weights) look
      cheap with one, so on busy footage they get a soft dark halo instead. */
   const HEAVY = ['Anton', 'Bangers', 'Bebas Neue', 'Bungee', 'Chela One', 'Climate Crisis', 'Danfo', 'Lilita One', 'Shrikhand', 'Knewave', 'Abril Fatface', 'Creepster', 'Fruktur', 'Doto'];
