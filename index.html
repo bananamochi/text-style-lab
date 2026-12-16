@@ -280,6 +280,18 @@ html,body{min-width:1024px}
 input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:40px}
 #nDur{width:84px}
 #checks[hidden]{display:none!important}
+
+/* Nothing changes size while you work: the timeline has a fixed height (more tracks scroll inside it), its tool row
+   never wraps, scroll areas keep room for their scrollbar, and the page itself never scrolls on a big enough window.
+   Otherwise a scrollbar appearing (17 px on Windows) would nudge every panel, which reads as the screen shaking. */
+@media(min-width:1024px){html,body{overflow:hidden}}
+.dock{height:clamp(190px,30vh,260px);max-height:none!important;display:flex;flex-direction:column;overflow:hidden}
+.tlbar{flex:0 0 auto;flex-wrap:nowrap;min-width:0}
+#tlHint{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tlbody{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable;align-items:start}
+.lanes{overflow-x:scroll}
+.stage{overflow:hidden}
+.lookcol,.cust{scrollbar-gutter:stable}
 </style>
 </head>
 <body>
