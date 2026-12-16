@@ -254,3 +254,18 @@ note, Typewriter, Warm slab, Menu board, Dark academia, Too scary) are out of th
 `library.js`). Each category's library now holds 6 to 9 looks after its 4 recommended ones, 16 looks in all.
 Customize drops the effects no remaining look uses: Reverse outline, Hollow and Wave. Long shadow stays
 (Strong caps uses it).
+
+## Note mode (text partway through the video)
+
+The top bar's **Adding a: Title / Note** switch. A note is quiet context at a moment in the video, not a hook.
+
+- Words: one box, "Your note". No subtext. A long note wraps onto balanced lines (up to 4) instead of shrinking;
+  Enter still breaks lines by hand.
+- Styles: Plain note (white, soft shadow), Caption box (one white box per line) and Highlight one word. All use the
+  title look's font and weight at the time of switching, so the video stays at 2 fonts. Size: capitals about
+  50 px (never under 38.4 px). Default position: lower middle (y 860), inside the safe zone.
+- The title and the note each keep their own words, look, accent, edits and position; switching back loses nothing.
+- Timing: "Starts at" takes the current video frame; "On screen for" defaults to about 1 second per 3 words plus 1
+  (never under 2), long enough to read twice. While the video plays, the note shows only in that window.
+- The "Looks plain" check is skipped for notes. Export adds the start time and length, and a Resolve step to place
+  the Text+ clip there.

@@ -162,6 +162,7 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
 .pickgrid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 /* The 4 recommended looks sit 2 by 2, big enough to judge. */
 #looks{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ntime{justify-content:flex-start;gap:8px;margin-top:6px}.ntime input{width:72px;box-sizing:border-box}
 .lookcol{flex:999 1 340px;min-width:0}.lookcol h2{font-size:18px;font-weight:650;margin:0 0 4px}.lookcol .sub{font-size:13.5px;color:var(--muted);margin:0 0 12px}
 .cust{flex:1 1 300px;max-width:380px;margin:0}.cust .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
 .cust input[type=text]{width:100%;box-sizing:border-box}
@@ -198,6 +199,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
   <div class="card bar">
     <label class="btn" for="file2">Choose video<input type="file" id="file2" accept="video/*"></label>
     <span class="small" id="vidName">No video yet, so the looks use sample footage. It stays on your computer.</span>
+    <div class="catw"><span class="lbl">Adding a</span><div class="seg" role="group" aria-label="What you are adding" id="tmode"><button data-t="title">Title</button><button data-t="note">Note</button></div></div>
     <label class="catw"><span class="lbl">Category</span><select id="cat"></select></label>
     <p class="feel hidden" id="feel"></p>
   </div>
@@ -259,12 +261,16 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <div class="hd"><h2 id="custH">Customize</h2><button class="linkb" id="reset">Reset look</button></div>
             <p class="sub hidden" id="tuneSub"></p>
             <div class="seg hidden" role="group" aria-label="Lines" id="mode"><button data-m="two">Title + subtext</button><button data-m="one">Title only</button></div>
-            <label class="lbl" for="wT" style="margin-top:0">Your title</label>
+            <label class="lbl" for="wT" style="margin-top:0" id="wTL">Your title</label>
             <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title"></textarea>
             <p class="small hint">Enter starts a new line.</p>
             <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
             <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext">
             <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div></div>
+            <div id="noteTime" class="hidden"><span class="lbl">When it shows</span>
+              <div class="prow ntime"><span>Starts at <b id="nAt">0:00.0</b></span><button class="mini" id="nAtSet">Use the current frame</button></div>
+              <div class="prow ntime"><label for="nDur">On screen for</label><input type="number" id="nDur" min="1" max="20" step="0.5"><span>seconds</span></div>
+              <p class="small" id="nHint"></p></div>
             <div id="accWrap">
               <div class="acchd"><span class="lbl">Accent</span><span id="accNow" aria-live="polite"></span><button type="button" class="linkb" id="accNone">No accent</button></div>
               <p class="small" id="accHint"></p>
@@ -276,7 +282,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <div class="presets" id="presets" role="group" aria-label="Color presets"></div>
             <p class="swl" id="presetNote"></p>
             <button class="mini hidden" id="haloBtn" type="button" aria-pressed="false">Add a soft dark halo</button>
-            <span class="lbl">Title font</span>
+            <span class="lbl" id="fontL">Title font</span>
             <div class="fdd" id="fonts"></div>
             <div class="prow" style="justify-content:flex-start;margin-top:12px;gap:18px"><label class="toggle"><input type="checkbox" id="caps"> All caps</label><label class="toggle"><input type="checkbox" id="spaced"> Spaced out</label></div>
             <details class="morefx" id="moreFx"><summary>More: effects and placement</summary>
@@ -324,6 +330,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
           <li><label><input type="checkbox"> <span>Install the free fonts, then restart Resolve: <span id="fontLinks"></span></span></label></li>
           <li><label><input type="checkbox"> <span>Put the reference image on the top track. Add a <b>Text+</b> title under it for each line, with the values from <b>Show all settings</b>.</span></label></li>
           <li><label><input type="checkbox"> <span>Line your text up with the reference, then turn the reference off.</span></label></li>
+          <li id="noteStep" class="hidden"><label><input type="checkbox"> <span id="noteStepT"></span></label></li>
         </ul>
         <details class="all"><summary>Show all settings</summary><dl class="facts" id="dv"></dl><p class="small">Text+ Size depends on your timeline, so the numbers are a starting point measured on 1080 x 1920.</p></details>
         <div class="prow" style="justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><button class="mini" id="back">Back to looks</button><span><button class="linkb" id="saveSig">Save as my signature look</button> <span class="small" id="sigNote" style="margin:0" aria-live="polite"></span></span></div>
@@ -377,14 +384,46 @@ const capOf=f=>(window.CAPS[f]||.7);
 const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
 /* ---------- state ---------- */
-let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false,ui:true};
-try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);st.stage=st.stage===3?1:0;st.mode='two';st.pair=null;st.concept='';if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={}}catch(e){}
+let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false,ui:true,tm:'title',nAt:0,nDur:null};
+try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);st.stage=st.stage===3?1:0;st.mode=st.tm==='note'?'one':'two';st.pair=null;st.concept='';if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={}}catch(e){}
 const save=()=>{try{localStorage.setItem('tsl-app',JSON.stringify(st))}catch(e){}};
 let sig={};try{sig=JSON.parse(localStorage.getItem('tsl-signature')||'{}')}catch(e){}
 const list=k=>((window[k]||{})[st.cat]||[]);
-const firstSix=()=>list('LOOKS');
-const rest=()=>list('MORE').concat(list('EXTRA'));
-const allLooks=()=>(sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
+/* Note mode: a short note partway through the video. Its 3 quiet styles use the title look's font,
+   so the video stays at 2 fonts. Words, look and position are kept separately for the title and the note. */
+const isNote=()=>st.tm==='note';
+function noteLooks(){
+  const F=st.noteFont||{font:'Inter',w:600,i:0},px=Math.max(minPx(F.font),Math.ceil(50/capOf(F.font)));
+  const base=o=>Object.assign({font:F.font,w:F.w,i:F.i||0,px,lh:1.08},o),sub=base({color:'white',shadow:true}),W=['the step most people skip',''];
+  return[{id:'n-plain',name:'Plain note',simple:1,place:'bottom',words:W,title:base({color:'white',shadow:true}),sub},
+    {id:'n-caption',name:'Caption box',simple:1,place:'bottom',words:W,title:base({color:'ink',box:'white',perLine:1}),sub},
+    {id:'n-highlight',name:'Highlight one word',simple:1,place:'bottom',words:W,title:base({color:'white',shadow:true,acc:{text:'skip',color:'ink',hl:BUTTER}}),sub}]}
+const firstSix=()=>isNote()?noteLooks():list('LOOKS');
+const rest=()=>isNote()?[]:list('MORE').concat(list('EXTRA'));
+const allLooks=()=>(!isNote()&&sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
+const TM_KEYS=['look','tune','x','y','align','wT','wS','acc','accS','mode','more','dir','moved'];
+function setTM(m){
+  if(m===(st.tm||'title'))return;
+  if(m==='note'){const T=tuned(curRec()).title;st.noteFont={font:T.font,w:T.w,i:T.i?1:0}}
+  stash();st.saved=st.saved||{};st.saved[st.tm||'title']=Object.fromEntries(TM_KEYS.map(k=>[k,st[k]]));
+  st.tm=m;
+  Object.assign(st,{look:null,tune:{},x:540,y:null,align:'center',wT:'',wS:'',acc:undefined,accS:m==='note'?'hl':undefined,mode:m==='note'?'one':'two',more:false,dir:'all',moved:false},st.saved[m]||{});
+  if(!st.look)restore(ranked()[0].r);
+  $('wT').value=st.wT;$('wS').value=st.wS;loadFonts();renderLooks();draw();
+}
+/* Long enough to read twice: about 1 second per 3 words, plus 1, and never under 2. */
+/* Measures a line in its font without needing it on the page (cards are built off the page). */
+const mctx=document.createElement('canvas').getContext('2d');
+function textW(t,T){mctx.font=`${T.i?'italic ':''}${T.w||400} ${T.px}px "${T.font}"`;return mctx.measureText(T.caps?t.toUpperCase():t).width+(T.box?T.px*.5:0)}
+function balance(t,n){const w=t.trim().split(/\s+/);if(w.length<n)return w.join('\n');const tot=t.length,L=[];let cur=[];
+  w.forEach(x=>{cur.push(x);if(L.length<n-1&&cur.join(' ').length>=tot/n*(1-.15)){L.push(cur.join(' '));cur=[]}});if(cur.length)L.push(cur.join(' '));return L.join('\n')}
+const noteWords=()=>(st.wT.trim()||noteLooks()[0].words[0]).split(/\s+/).filter(Boolean).length;
+const noteSugg=()=>Math.max(2,Math.ceil(noteWords()/3)+1);
+const noteDur=()=>st.nDur||noteSugg();
+const tfmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
+/* While the video plays, a note only shows in its own time window; paused, it always shows so it can be edited. */
+function noteVis(){const t=$('txt');if(!t)return;if(!isNote()||vid.paused||!frames.length){t.style.visibility='';return}
+  const a=st.nAt||0;t.style.visibility=vid.currentTime>=a&&vid.currentTime<=a+noteDur()?'':'hidden'}
 const SCRIPT=TSL.SCRIPT;
 /* A dark halo (ink glow) wraps every letter, so the letters are read against it, not the footage. */
 const haloOf=sp=>!!sp&&fxs(sp).includes('glow')&&sp.shc==='ink';
@@ -755,7 +794,10 @@ function build(el,r,sc){
   const S=TSL.twoFonts(T,adapt(r,'sub',sc.kind));
   let host=el,s2=sc;
   if(r.panel){const pc=col(r.panel.color,sc);host=document.createElement('div');host.className='panel';host.style.cssText=`display:flex;flex-direction:column;align-items:center;background:${pc};padding:${r.panel.py||36}px ${r.panel.px||56}px;border-radius:${r.panel.r??32}px`;el.appendChild(host);s2=Object.assign({},sc,{bg:[pc]})}
-  const a=lineEl(T,s2);a._set(W[0]);a._spec=T;a._role='Title';a._text=W[0];a._accText=T.acc&&T.acc.text;host.appendChild(a);const out=[a];
+  const a=lineEl(T,s2);a._set(W[0]);a._spec=T;a._role=isNote()?'Note':'Title';a._text=W[0];a._accText=T.acc&&T.acc.text;host.appendChild(a);const out=[a];
+  /* A long note wraps onto balanced lines instead of shrinking (unless the creator broke the lines themselves). */
+  if(isNote()&&!W[0].includes('\n')){const wide=t=>Math.max(...t.split('\n').map(l=>textW(l,T)))>TUNING.maxLine*.94;
+    if(wide(W[0]))for(let n=2;n<=4;n++){const t=balance(W[0],n);a._set(t);a._text=t;if(!wide(t))break}}
   if(st.mode==='two'&&W[1]){const b=lineEl(S,s2);b._set(W[1]);b._spec=S;b._role='Subtext';b._text=W[1];const gap=r.gap!=null?r.gap+'px':(T.box||S.box)?'18px':T.stroke?Math.round(T.px*(T.strokeW||.08)*2+10)+'px':'6px';
     if(r.subFirst){host.insertBefore(b,a);a.style.marginTop=gap}else{b.style.marginTop=gap;host.appendChild(b)}out.push(b)}
   return out;
@@ -800,9 +842,10 @@ function renderLooks(){
   six.forEach((x,i)=>$('looks').appendChild(card(x.r,i,x.why)));
   more.forEach((x,i)=>$('moreLooks').appendChild(card(x.r,i,x.why)));
   $('moreLooks').classList.toggle('hidden',!st.more||filt);$('moreBtn').classList.toggle('hidden',filt||!more.length);
-  $('useSig').classList.toggle('hidden',!sig[st.cat]);
+  $('useSig').classList.toggle('hidden',!sig[st.cat]||isNote());
   $('moreBtn').textContent=st.more?'Hide the library':`More from the library (${more.length})`;
-  $('looksSub').textContent=`Best fit first, ${frames.length?'for your video':'for the sample footage'}. Pick one, then type your words in Customize.`;
+  $('looksH').textContent=isNote()?'Note styles':'Looks for this video';
+  $('looksSub').textContent=isNote()?'Quiet styles for a note partway through. They use your title\'s font, so the video stays at 2 fonts.':`Best fit first, ${frames.length?'for your video':'for the sample footage'}. Pick one, then type your words in Customize.`;
   showWhy();
   requestAnimationFrame(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fit()));
 }
@@ -828,7 +871,17 @@ function draw(){
   $('scene').style.cssText=frames.length?'display:none':'background:'+(window.SCENES[st.cat]||window.SCENES.food)[st.sample].css;
   $('sz').style.display=st.sz?'':'none';$('szOn').checked=st.sz;$('ui').style.display=st.ui?'':'none';$('uiOn').checked=st.ui;
   t.setAttribute('aria-label',`Preview: ${spans.map(s=>s._text).join(', ')} in ${r.name}`);
-  renderTune(r);checks();dv(r);save();
+  tmUI();renderTune(r);checks();dv(r);save();noteVis();
+}
+function tmUI(){
+  const n=isNote();$('tmode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===(st.tm||'title')));
+  $('wTL').textContent=n?'Your note':'Your title';$('wT').placeholder=n?'Type your note':'Type your title';$('fontL').textContent=n?'Font':'Title font';
+  $('wSwrap').classList.toggle('hidden',n);$('noteTime').classList.toggle('hidden',!n);$('saveSig').classList.toggle('hidden',n);$('noteStep').classList.toggle('hidden',!n);
+  if(!n)return;
+  const d=noteDur(),w=noteWords();$('nAt').textContent=tfmt(st.nAt||0);$('nAtSet').disabled=!frames.length;
+  if(document.activeElement!==$('nDur'))$('nDur').value=d;
+  $('nHint').textContent=(frames.length?'Move the video to the moment, then use the current frame. ':'Load your video to pick the moment. ')+`Suggested: ${noteSugg()} seconds for ${w} word${w===1?'':'s'}, long enough to read twice. Press Play to see it come and go.`;
+  $('noteStepT').textContent=`Put the Text+ clip at ${tfmt(st.nAt||0)} on the timeline and make it ${d} seconds long.`;
 }
 /* keep the text inside the safe zone: x 65-1015, y 269-1249, and out of the buttons corner (x>853, y>1152) */
 function lock(){
@@ -881,7 +934,8 @@ function checks(){
   out.push(small.length?['bad',`<b>Letters too small</b> in the ${small.map(s=>s._role.toLowerCase()).join(' and ')}. Capitals need to be about 38 px tall. Shorten the words or break them into fewer.`]:['ok','<b>Big enough</b> (capitals at least 2% of the frame height)']);
   const B=bbox($('txt'));const inside=B&&B.x0>=63&&B.x1<=1017&&B.y0>=267&&B.y1<=1251&&!(B.x1>855&&B.y1>1154);
   out.push(inside?['ok','<b>Inside the safe zone</b>']:['bad','<b>Too big for the safe zone.</b> Shorten the words or make it smaller.']);
-  {const T=spans[0]._spec,moves=[!!(T.box||T.stroke||T.fx||T.shadow),!['Inter','Poppins','Albert Sans'].includes(T.font),!!(T.caps||T.track||T.rotate),spans[1]?spans[1]._spec.font!==T.font||!!spans[1]._spec.box!==!!T.box:false,!['white','ink','#ffffff'].includes(T.color),!!T.acc].filter(Boolean).length;
+  /* A note is meant to be quiet, so it skips the plain check. */
+  if(!isNote()){const T=spans[0]._spec,moves=[!!(T.box||T.stroke||T.fx||T.shadow),!['Inter','Poppins','Albert Sans'].includes(T.font),!!(T.caps||T.track||T.rotate),spans[1]?spans[1]._spec.font!==T.font||!!spans[1]._spec.box!==!!T.box:false,!['white','ink','#ffffff'].includes(T.color),!!T.acc].filter(Boolean).length;
     out.push(moves>=2?['ok',`<b>Not plain</b> (${moves} design moves)`]:['bad','<b>Looks plain.</b> Add a style, a display font or a color from your video.'])}
   if(spans.some(sp=>sp._shrunk))out.push(['bad','<b>Shrunk to fit.</b> A line was too long, so it was made smaller. Shorter words look better.']);
   /* One badge when everything passes; only the problems show when something needs a fix. */
@@ -891,7 +945,7 @@ function checks(){
 
 /* ---------- fine-tune controls ---------- */
 function fontsOfCat(){
-  const seen=new Map();[...firstSix(),...rest()].forEach(r=>{const t=r.title,k=t.font+'|'+t.w+'|'+(t.i?1:0);if(!seen.has(k))seen.set(k,[t.font,t.w,t.i?1:0])});return [...seen.values()];
+  const seen=new Map();[...list('LOOKS'),...list('MORE'),...list('EXTRA')].forEach(r=>{const t=r.title,k=t.font+'|'+t.w+'|'+(t.i?1:0);if(!seen.has(k))seen.set(k,[t.font,t.w,t.i?1:0])});return [...seen.values()];
 }
 const fname=f=>f[0]+(f[1]!==400?' '+(WN[f[1]]||f[1]):'')+(f[2]?' Italic':'');
 /* A font dropdown: the button and every option are shown in their own font. */
@@ -981,7 +1035,7 @@ function renderTune(r){
    const sel=tok.map((k,i)=>ps>=0&&k.s>=ps&&k.e<=pe?i:-1).filter(i=>i>=0),lo=sel[0],hi=sel[sel.length-1];
    $('accNow').textContent=!typed?'':sel.length?`“${title.slice(tok[lo].s,tok[hi].e).replace(/\s+/g,' ')}”`:'None';
    $('accNone').classList.toggle('hidden',!typed||!sel.length);$('accNone').onclick=()=>{st.acc='';draw();renderLooksSoon()};
-   $('accHint').textContent=!typed?'Type your title to choose an accent word.':sel.length?'Tap another word to move it.':'Tap a word to make it the accent.';
+   $('accHint').textContent=!typed?`Type your ${isNote()?'note':'title'} to choose an accent word.`:sel.length?'Tap another word to move it.':'Tap a word to make it the accent.';
    $('accWords').innerHTML=tok.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${sel.includes(i)}">${esc(k.t)}</button>`+(i===hi&&hi<tok.length-1?`<button type="button" class="add" data-i="next" aria-label="Add the next word, ${esc(tok[hi+1].t)}">+ next word</button>`:'')).join('');
    $('accWords').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=b.dataset.i;st.acc=i==='next'?title.slice(tok[lo].s,tok[hi+1].e):tok[+i].t;draw();renderLooksSoon()});
    const as=accStyleOf(A);$('accStyle').classList.toggle('hidden',!A||!typed);
@@ -1035,6 +1089,7 @@ const FACE=s=>{const n=WN[s.w]||s.w;return s.i?(n==='Regular'?'Italic':n+' Itali
 const sw=h=>`<span class="dot" style="background:${h}"></span>${h.toUpperCase()}`;
 function dvRows(r){
   const rows=[],Lr=$('layer').getBoundingClientRect(),s=Lr.width/1080;
+  if(isNote())rows.push(['h','When it shows'],['Timing',`Start at ${tfmt(st.nAt||0)} on the timeline, ${noteDur()} seconds long`]);
   {const pw=$('txt').querySelector('.panel');if(pw){const B=bbox(pw);rows.push(['h','Panel behind both lines'],['How','On a track under the text, add Effects, Generators, Solid Color and open it on the Fusion page. Add a Rectangle mask to the Background node, set its size and center to the values below and Corner Radius to about '+(parseFloat(pw.style.borderRadius)/Math.max(1,B.y1-B.y0)).toFixed(2)+', then go back to the Edit page.'],['Color',sw(rgbHex(pw.style.backgroundColor))],['Size',`About ${Math.round(B.x1-B.x0)} x ${Math.round(B.y1-B.y0)} px`],['Center',`X ${((B.x0+B.x1)/2/1080).toFixed(3)}, Y ${(1-(B.y0+B.y1)/2/1920).toFixed(3)}`])}}
   spans.forEach(sp=>{
     const p=sp._spec,px=Math.round(parseFloat(sp.style.fontSize)),c=k=>col(k,scNow),B=bbox(sp);
@@ -1141,6 +1196,9 @@ function setCat(c){stash();st.cat=c;restore(ranked()[0].r);$('feel').textContent
 $('cat').innerHTML=ORDER.filter(c=>window.LOOKS[c]).map(c=>`<option value="${c}">${esc(window.CATNAMES[c])}</option>`).join('');
 $('cat').onchange=e=>setCat(e.target.value);
 $('wT').oninput=e=>{st.wT=e.target.value;draw();renderLooksSoon()};
+$('tmode').querySelectorAll('button').forEach(b=>b.onclick=()=>setTM(b.dataset.t));
+$('nAtSet').onclick=()=>{st.nAt=Math.round(vid.currentTime*10)/10;draw()};
+$('nDur').oninput=e=>{const v=parseFloat(e.target.value);st.nDur=v>0?Math.min(20,v):null;draw()};
 $('wS').oninput=e=>{st.wS=e.target.value;draw();renderLooksSoon()};
 
 let rl=null;const renderLooksSoon=()=>{clearTimeout(rl);rl=setTimeout(renderLooks,350)};
@@ -1202,8 +1260,9 @@ vid.addEventListener('loadeddata',async()=>{
 });
 vid.addEventListener('error',()=>{if(vid.src)$('vidName').textContent="This video won't play in your browser. Try Chrome, or export it as an H.264 .mp4."});
 vid.addEventListener('timeupdate',()=>{if(vid.duration&&!busySampling)$('seek').value=Math.round(vid.currentTime/vid.duration*1000)});
-vid.addEventListener('play',()=>$('play').textContent='Pause');
-vid.addEventListener('pause',()=>$('play').textContent='Play');
+vid.addEventListener('play',()=>{$('play').textContent='Pause';noteVis()});
+vid.addEventListener('pause',()=>{$('play').textContent='Play';noteVis()});
+vid.addEventListener('timeupdate',noteVis);
 $('play').onclick=()=>vid.paused?vid.play().catch(()=>{}):vid.pause();
 $('seek').oninput=e=>{if(vid.duration)vid.currentTime=e.target.value/1000*vid.duration};
 ['file','file2'].forEach(id=>$(id).addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''}));
