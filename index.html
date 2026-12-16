@@ -188,7 +188,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
 .todo label{display:flex;gap:10px;align-items:flex-start}.todo input{width:20px;height:20px;flex:0 0 20px;margin:1px 0 0;accent-color:#141414}
 #fontLinks a{margin-right:8px}
 .ready{list-style:none}.ready summary{cursor:pointer;list-style:none}.ready summary::-webkit-details-marker{display:none}.ready ul{margin:6px 0 0;padding-left:18px;font-weight:400}
-@media(max-width:759px){.grid{grid-template-columns:minmax(0,1fr)}
+@media(max-width:0px){.grid{grid-template-columns:minmax(0,1fr)}
   .stage{position:sticky;top:0;z-index:5;background:var(--bg);max-width:none;display:grid;grid-template-columns:132px minmax(0,1fr);gap:4px 12px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
   .stage .phone{grid-row:1 / span 3;box-shadow:3px 3px 0 var(--shadow)}.stage .hint,.player input[type=range]{display:none}
   .cust{max-width:none}}
@@ -197,7 +197,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
 /* App shell on screens from 760 px wide, like a desktop video editor: one screen, no page scrolling. Panels sit edge
    to edge (looks = library on the left, player in the middle, Customize = inspector on the right, the timeline
    docked along the bottom) and only the inside of a panel scrolls. Export opens as a panel over the right side. */
-@media(min-width:760px){
+@media all{
   html,body{height:100%}body{overflow:hidden}
   .wrap{max-width:none;height:100vh;padding:0;display:grid;grid-template-columns:minmax(210px,1fr) auto minmax(280px,360px);grid-template-rows:auto minmax(0,1fr) auto;gap:0;grid-template-areas:"top top top" "lib view insp" "tl tl tl"}
   .top{grid-area:top;margin:0;align-items:center;flex-wrap:nowrap;gap:12px;padding:6px 12px;border-bottom:1px solid var(--line);background:var(--card)}
@@ -218,7 +218,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
   #looks,#moreLooks{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
   #st1.on{position:fixed;top:47px;right:0;bottom:0;width:min(720px,100vw);overflow:auto;z-index:60;border-radius:0;border:0;border-left:1px solid var(--line);box-shadow:-18px 0 40px rgba(0,0,0,.18)}
 }
-@media(min-width:760px) and (max-width:1100px){.wrap{grid-template-columns:minmax(190px,1fr) auto minmax(260px,320px)}.top h1{display:none}.lookcol .sub{display:none}}
+@media(max-width:1100px){.wrap{grid-template-columns:minmax(190px,1fr) auto minmax(260px,320px)}.top h1{display:none}.lookcol .sub{display:none}}
 
 /* Calm theme: neutral grey ground and white panels, thin borders, soft blurred shadows instead of hard offset ones,
    and black (not bright green) for primary buttons and anything selected. Lime stays only on title clips. */
@@ -246,11 +246,31 @@ select,textarea,input[type=text],input[type=number]{border-radius:12px;border-co
 .stepn{background:var(--ink);color:var(--card)}
 .clip.title{background:#e4f5a8}.clip.note{background:#ffe9a8}.clip{border-color:rgba(0,0,0,.18)}
 .toast{border-radius:999px}
+.topcat{margin:0 0 14px;padding-bottom:14px;border-bottom:1px solid var(--line)}.topcat select{flex:1;width:auto}
 .morefx>summary{border:1px solid var(--line);border-radius:14px}
 .tc{background:var(--soft);color:var(--ink)}
 .addbtn,button.primary.addbtn{background:var(--card);color:var(--ink);border:1px dashed color-mix(in srgb,var(--ink) 35%,transparent);box-shadow:none}.addbtn:hover,button.primary.addbtn:hover{background:var(--soft);opacity:1}
-@media(min-width:760px){.phone{box-shadow:var(--lift)}.stage .phone{box-shadow:var(--lift)}}
-@media(max-width:759px){.stage .phone{box-shadow:var(--lift)}}
+@media all{.phone{box-shadow:var(--lift)}.stage .phone{box-shadow:var(--lift)}}
+
+/* Compact player controls and readable time; warnings sit in Customize, under what is being edited, as plain text. */
+.transport{gap:4px}
+.ttc{font:500 14px/1 "Hanken Grotesk",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+.ttc b{display:inline;font-size:14px;font-weight:700;color:var(--ink)}
+.tpb{min-height:28px;width:28px;border-radius:6px}.tpb svg{width:16px;height:16px}
+.tpb.play{width:34px;min-height:34px}
+.player .prow{gap:12px}.player .toggle{font-size:13px}
+.checks{margin:0 0 10px;gap:4px}
+.checks li{border-radius:0;padding:0 0 0 20px;background:none!important;font-size:13px;position:relative}
+.checks li::before{content:"!";position:absolute;left:0;top:1px;width:14px;height:14px;border-radius:50%;font:700 10px/14px system-ui;text-align:center}
+.checks li.bad{color:var(--warnInk)}.checks li.bad::before{background:var(--warnInk);color:var(--card)}
+.checks li.ok{color:var(--okInk)}.checks li.ok::before{content:"✓";background:var(--okInk);color:var(--card)}
+
+/* One editor layout at every window size, like a desktop editor: below 1024 px wide the window scrolls sideways
+   instead of rearranging the panels, and a note recommends a full-screen window. */
+html,body{min-width:1024px}
+@media all{body{overflow-x:auto}.wrap{min-width:1024px}}
+.fsnote{display:none;font-size:12.5px;color:var(--muted);white-space:nowrap}
+@media(max-width:1279px){.fsnote{display:inline}}
 </style>
 </head>
 <body>
@@ -263,6 +283,7 @@ select,textarea,input[type=text],input[type=number]{border-radius:12px;border-co
       <span class="small" id="vidName">No video yet, so the looks use sample footage. It stays on your computer.</span>
       <p class="feel hidden" id="feel"></p>
     </div>
+    <span class="fsnote">Works best in a full-screen window</span>
     <nav class="stages" id="stages" aria-label="Steps"><button data-s="0">1 Edit</button><button data-s="1">2 Export</button></nav>
   </header>
   <div class="grid">
@@ -296,7 +317,7 @@ select,textarea,input[type=text],input[type=number]{border-radius:12px;border-co
       <div class="player">
         <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Scrub through the timeline">
         <div class="transport" role="group" aria-label="Playback">
-          <span class="ttc"><b id="pTc">01:00:00:00</b><span id="pLen"></span></span>
+          <span class="ttc" title="Minutes:seconds. The timeline shows the same moment as an editor timecode."><b id="pTc">0:00.0</b><span id="pLen"></span></span>
           <span class="tbtns">
             <button class="tpb" id="pPrev" title="Previous text edge" aria-label="Previous text edge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14M18 6l-9 6 9 6z"/></svg></button>
             <button class="tpb" id="pBack" title="Back one frame" aria-label="Back one frame"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -315,20 +336,19 @@ select,textarea,input[type=text],input[type=number]{border-radius:12px;border-co
         </div>
         <p class="hint">Drag the text to move it. It can't leave the safe zone. Your video stays on this computer; nothing is uploaded.</p>
       </div>
-      <ul class="checks" id="checks" aria-live="polite"></ul>
     </div>
 
     <div class="main">
       <div id="st0" class="stg">
         <div class="pickgrid">
           <section class="lookcol" aria-labelledby="looksH">
+            <label class="catw topcat"><span class="lbl"><span class="stepn">1</span>Category</span><select id="cat"></select></label>
             <h2 id="looksH">Text library</h2>
             <div class="ltabs" role="tablist" aria-label="Kind of text"><button role="tab" data-k="title" id="lt-title">Titles</button><button role="tab" data-k="note" id="lt-note">On-screen text</button></div>
             <p class="sub" id="looksSub"></p>
             <button class="primary addbtn" id="addHere" type="button"></button>
             <div class="lempty hidden" id="lEmpty"></div>
             <div class="stylesbox">
-            <label class="catw"><span class="lbl"><span class="stepn">1</span>Category</span><select id="cat"></select></label>
             <p class="lbl stylesL" id="stylesL"><span class="stepn">2</span>Pick a style <span class="small" style="font-weight:400">best fit for this category first</span></p>
             <div class="chips dirs hidden" id="dirs" role="group" aria-label="Directions"></div>
             <div class="looks" id="looks"></div>
@@ -341,6 +361,7 @@ select,textarea,input[type=text],input[type=number]{border-radius:12px;border-co
             <div class="hd"><h2 id="custH">Customize</h2><button class="linkb" id="reset">Reset look</button></div>
             <p class="sub hidden" id="tuneSub"></p>
             <p class="editing" id="editing" aria-live="polite"></p>
+            <ul class="checks" id="checks" aria-live="polite"></ul>
             <div class="itabs" role="tablist" aria-label="Customize"><button role="tab" data-tab="text" id="tab-text">Text</button><button role="tab" data-tab="style" id="tab-style">Style</button><button role="tab" data-tab="place" id="tab-place">Place &amp; time</button></div>
             <div class="tabp" data-tab="text" role="tabpanel" aria-labelledby="tab-text">
             <div class="seg hidden" role="group" aria-label="Lines" id="mode"><button data-m="two">Title + subtext</button><button data-m="one">Title only</button></div>
@@ -1115,7 +1136,7 @@ function renderTL(){
 }
 const inside=it=>{const t=getT(it),p=tNow();return p>t.at+.15&&p<t.at+t.dur-.15};
 function movePh(){$('ph').style.left=tNow()*ppsNow()+'px';$('tcNow').textContent=tcOf(tNow());
-  if($('pTc')){$('pTc').textContent=tcOf(tNow());$('pLen').textContent=' / '+tcOf(tlLen()).replace(/^01/,'00');if(!busySampling&&document.activeElement!==$('seek'))$('seek').value=Math.round(tNow()/tlLen()*1000)}
+  if($('pTc')){$('pTc').textContent=tfmt(tNow());$('pLen').textContent=' / '+tfmt(tlLen());if(!busySampling&&document.activeElement!==$('seek'))$('seek').value=Math.round(tNow()/tlLen()*1000)}
   const it=curItem();if(it&&$('splitBtn'))$('splitBtn').disabled=isLocked(it)||!inside(it);
   renderGhosts();if($('addHere')){const k=libKind();$('addHere').textContent=`+ Add ${k==='note'?'on-screen text':'a title'} at ${tfmt(tNow())}`}}
 function snapT(t,pps,self){if(st.snap===false)return t;const c=[0,tNow(),tlLen()];st.items.forEach(o=>{if(o.id!==self){const x=getT(o);c.push(x.at,x.at+x.dur)}});
@@ -1264,9 +1285,11 @@ function checks(){
   {const short=st.items.filter(i=>!isHidden(i)&&getT(i).dur<minDur(i)-.001);if(short.length)out.push(['bad',`<b>Too quick to read.</b> ${short.map(i=>esc(itemLabel(i))).join(', ')}: a text needs 1 second for every 6 words. Make the clip longer or the words shorter.`])}
   if(spans.some(sp=>sp._shrunk))out.push(['bad','<b>Shrunk to fit.</b> A line was too long, so it was made smaller. Shorter words look better.']);
   /* One badge when everything passes; only the problems show when something needs a fix. */
-  const bad=out.filter(o=>o[0]!=='ok');
+  /* Readability and "looks plain" are still measured (the looks are ranked and the color presets are judged by them),
+     but not shown as warnings: they read as nagging. */
+  const bad=out.filter(o=>o[0]!=='ok'&&!/^<b>(Hard to read|Looks plain)/.test(o[1]));
   /* Quiet when everything passes: only a problem is worth the space. */
-  $('checks').innerHTML=bad.map(([k,h])=>`<li class="${k}">! ${h}</li>`).join('');
+  $('checks').innerHTML=bad.map(([k,h])=>`<li class="${k}">${h}</li>`).join('');
 }
 
 /* ---------- fine-tune controls ---------- */
@@ -1354,16 +1377,20 @@ function renderTune(r){
   const textVs=sp=>sp?(sp.box?[C(sp.box)]:sp.stroke?[C(sp.stroke)]:has(sp,'marker')?[C(sp.hl||sp.fxc||'accent')]:haloOf(sp)?[C('ink')]:foot):foot;
   sw($('cText'),D.color,c=>{st.tune.color=c;st.tune.mine=1;matchColors('title')},textVs(D));
   const slots=colorSlots(D);
-  {/* Accent: tap a word of your title to make it the accent; "+ next word" widens it to a phrase. Hidden on box looks. */
+  {/* Accent: each word is an on/off chip. The accent is one phrase, so turning on a word away from it also turns on the
+      words in between; turning off a word in the middle keeps the longer side. Hidden on box looks. */
    const sp0=spans[0],title=sp0?sp0._text:'',A=D.acc,typed=!!st.wT.trim();
    $('accWrap').classList.toggle('hidden',!!D.box);
    const tok=typed?[...title.matchAll(/\S+/g)].map(m=>({t:m[0],s:m.index,e:m.index+m[0].length})):[],ph=A&&sp0._accText||'',ps=ph?title.toLowerCase().indexOf(ph.toLowerCase()):-1,pe=ps+ph.length;
    const sel=tok.map((k,i)=>ps>=0&&k.s>=ps&&k.e<=pe?i:-1).filter(i=>i>=0),lo=sel[0],hi=sel[sel.length-1];
    $('accNow').textContent=!typed?'':sel.length?`“${title.slice(tok[lo].s,tok[hi].e).replace(/\s+/g,' ')}”`:'None';
    $('accNone').classList.toggle('hidden',!typed||!sel.length);$('accNone').onclick=()=>{st.acc='';draw();renderLooksSoon()};
-   $('accHint').textContent=!typed?`Type your ${isNote()?'text':'title'} to choose an accent word.`:sel.length?'Tap another word to move it.':'Tap a word to make it the accent.';
-   $('accWords').innerHTML=tok.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${sel.includes(i)}">${esc(k.t)}</button>`+(i===hi&&hi<tok.length-1?`<button type="button" class="add" data-i="next" aria-label="Add the next word, ${esc(tok[hi+1].t)}">+ next word</button>`:'')).join('');
-   $('accWords').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=b.dataset.i;st.acc=i==='next'?title.slice(tok[lo].s,tok[hi+1].e):tok[+i].t;draw();renderLooksSoon()});
+   $('accHint').textContent=!typed?`Type your ${isNote()?'text':'title'} to choose an accent word.`:sel.length?'Tap words to add or remove them. The words in between are included too.':'Tap a word to make it the accent.';
+   $('accWords').innerHTML=tok.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${sel.includes(i)}">${esc(k.t)}</button>`).join('');
+   $('accWords').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;let r;
+     if(!sel.length||st.acc==null)r=[i,i];else if(i<lo)r=[i,hi];else if(i>hi)r=[lo,i];
+     else if(lo===hi)r=null;else if(i===lo)r=[lo+1,hi];else if(i===hi)r=[lo,hi-1];else r=i-lo>=hi-i?[lo,i-1]:[i+1,hi];
+     st.acc=r?title.slice(tok[r[0]].s,tok[r[1]].e):'';draw();renderLooksSoon();const f=$('accWords').querySelector(`[data-i="${i}"]`);if(f)f.focus()});
    const as=accStyleOf(A);$('accStyle').classList.toggle('hidden',!A||!typed);
    $('accStyle').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.a===as);b.onclick=()=>{st.accS=b.dataset.a;draw();renderLooksSoon()}});
    const accOn=!!A&&!D.box;$('cAccL').classList.toggle('hidden',!accOn);$('cAcc').classList.toggle('hidden',!accOn);

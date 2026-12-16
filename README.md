@@ -28,3 +28,11 @@ box and splits stop there, and a check warns when new words make a clip too quic
 **Look:** a calm theme with a neutral grey background, white panels, thin borders, soft shadows, and black for primary
 buttons and selections. Lime is used only for title clips on the timeline.
 
+**Layout:** one editor layout at every window size (category at the top of the library, then the text kinds and their
+styles). Below 1024 px wide the window scrolls sideways rather than rearranging, and a note recommends a full-screen window.
+Warnings (too small, too quick to read, outside the safe zone) show as plain lines in Customize; readability and
+"looks plain" are measured for ranking but not shown as warnings.
+
+**Accent words:** each word of the title is an on/off chip. The accent is one phrase, so turning on a word away from it
+also turns on the words in between; the first tap replaces the look's default accent.
+
