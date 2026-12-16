@@ -110,7 +110,9 @@ window.TSL = (() => {
           if (i) l.style.marginTop = Math.round(-px * .04) + 'px'; el.appendChild(l) });
         return;
       }
-      if (!F.includes('wave')) {
+      /* The wave sets each letter on its own; it works on one line of one font, so a title with a line break or an
+         accent word is drawn flat (the app greys out Wave then and says why). */
+      if (!F.includes('wave') || t.includes('\n') || (A && A.text && t.toLowerCase().includes(A.text.toLowerCase()))) {
         const at = A && A.text ? t.toLowerCase().indexOf(A.text.toLowerCase()) : -1;
         if (at < 0) { el.textContent = t; return }
         el.append(t.slice(0, at), accEl(t.slice(at, at + A.text.length)), t.slice(at + A.text.length)); return;

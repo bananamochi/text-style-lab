@@ -252,7 +252,9 @@ longer offers the Sticker and Glow effects. The renderer still supports both fie
 Rare effects (Hollow, Double outline, Long shadow, Wave, Bold outline, Reverse outline) and one-offs (Sticky
 note, Typewriter, Warm slab, Menu board, Dark academia, Too scary) are out of the library (`TRIMMED` in
 `library.js`). Each category's library now holds 6 to 9 looks after its 4 recommended ones, 16 looks in all.
-Customize drops the effects no remaining look uses: Reverse outline, Hollow and Wave. Long shadow stays
+Customize drops the effects no remaining look uses: Reverse outline and Hollow. Wave is back as an option under Style, More
+(group Shape), though no look uses it: it works on one line with no accent word in its own font, and the tile is greyed out
+with the reason otherwise (a line break, an accent word, or a script font). Long shadow stays
 (Strong caps uses it).
 
 ## On-screen text (text partway through the video)

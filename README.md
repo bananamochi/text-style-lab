@@ -18,3 +18,13 @@ Open `index.html` in a browser (Chrome works best). It loads the files in `looks
 - `design/look-review.html`: the review board for approving looks.
 - `davinci/`: DaVinci Resolve presets and the safe-zone guide.
 - `docs/design/`: the brief, audit, look recipes and research.
+
+**Player:** an editor-style transport under the preview: timecode, jump to the previous or next text edge, step one frame,
+play or pause (Space), loop and sound. With no video yet it plays the sample timeline, so texts come and go at their times.
+
+**Reading time:** a text stays on screen at least 1 second for every 6 words (never under half a second). Trims, the length
+box and splits stop there, and a check warns when new words make a clip too quick to read.
+
+**Look:** a calm theme with a neutral grey background, white panels, thin borders, soft shadows, and black for primary
+buttons and selections. Lime is used only for title clips on the timeline.
+
