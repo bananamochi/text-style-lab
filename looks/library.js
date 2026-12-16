@@ -226,7 +226,7 @@
   const SIX = {
     food: ['menu-plaque', 'recipe-card', 'butter-panel', 'bold-outline', 'slab-badge', 'retro-shadow'],
     beauty: ['magazine', 'date-script', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
-    fitness: ['sport-italic', 'bold-outline', 'editorial-serif', 'glow', 'pill-tag', 'highlighter'],
+    fitness: ['sport-italic', 'bold-outline', 'editorial-serif', 'recipe-card', 'pill-tag', 'highlighter'],
     pets: ['playful-pet', 'recipe-card', 'comic-outline', 'strong-caps', 'sticky-note', 'highlighter'],
     home: ['menu-plaque', 'label-card', 'big-number', 'recipe-card', 'retro-shadow', 'highlighter'],
     books: ['editorial-serif', 'typewriter', 'big-number', 'bold-label', 'highlighter', 'retro-shadow'],
@@ -236,11 +236,15 @@
     tech: ['serif-mono', 'big-number', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
     education: ['mono-step', 'label-card', 'comic-outline', 'recipe-card', 'highlighter', 'editorial-serif'],
     work: ['serif-mono', 'big-number', 'soft-lowercase', 'label-card', 'highlighter', 'comic-outline'],
-    money: ['big-number', 'label-card', 'editorial-serif', 'double-outline', 'glow', 'highlighter'],
+    money: ['big-number', 'label-card', 'editorial-serif', 'double-outline', 'retro-shadow', 'highlighter'],
     relationships: ['date-script', 'editorial-serif', 'big-number', 'soft-lowercase', 'sticker', 'pill-tag'],
     daily: ['big-number', 'recipe-card', 'editorial-serif', 'label-card', 'hollow', 'soft-lowercase'] };
   const SIMILAR = [['handwritten-note', 'recipe-card'], ['script-signature', 'date-script'], ['editorial-serif', 'menu-plaque']];
-  CATLOOKS.money.push(['highlighter', 'budget win', 'under by $80']); CATLOOKS.fitness.push(['highlighter', 'rest day', 'stretch and walk']);
+  CATLOOKS.money.push(['highlighter', 'budget win', 'under by $80']); CATLOOKS.fitness.push(['highlighter', 'rest day', 'stretch and walk'], ['recipe-card', 'stretch with me', '10 minutes, after the run']);
+  /* Neon glow is a night look: only where night scenes are common. */
+  ['food', 'fitness', 'money'].forEach(c => { CATLOOKS[c] = CATLOOKS[c].filter(e => e[0] !== 'glow') });
+  /* The wave is playful: only for upbeat, casual categories. */
+  ['food', 'beauty', 'gardening', 'education', 'relationships'].forEach(c => { CATLOOKS[c] = CATLOOKS[c].filter(e => e[0] !== 'wave') });
   CATLOOKS.pets.push(['highlighter', 'good boy', 'first time off leash']); CATLOOKS.diy.push(['retro-shadow', 'weekend build', 'a bench for $40']);
   CATLOOKS.tech.push(['highlighter', 'setup in 3 steps', 'no extra apps needed']);
   const SIDELINED = {};
