@@ -201,3 +201,26 @@ Each preset sets the title color, the look's second color (box, highlighter, out
 The three designed presets come from the category's own colors (`CATCOL` in `index.html`): bright and athletic for fitness (Volt, Electric, Blaze), warm for food (Tomato, Butter, Basil), soft for beauty (Blush, Berry, Champagne), and so on for all 15 categories. `fromCat()` turns one color into a full preset for the kind of look: the fill on a box, a pale fill with dark letters on a highlighter, the letters with a dark shade as the outline on outline looks, the title on bold caps, and a softened version on thin serif or handwritten letters. Very dark colors (Navy, Pine, Burgundy) flip to cream letters with the dark color behind or around them. If the footage rules a category color out, a designed set for the kind of look fills the gap.
 
 The preview frame is exactly 9:16 inside: its outline is drawn outside the video area.
+
+## Simplified: 4 looks per category (approved)
+
+From the screenshot study (`08-screenshot-study.md`), each category now recommends 4 looks built from 7 styles:
+Serif + script word, Lead-in + big word, Heavy rounded, Condensed caps, Marker handwriting, Caption box and
+Highlight one word. The earlier six move to the front of the category's library.
+
+New recipe fields:
+
+- A line break in the words (`\n`) starts a new line; `lh` sets the line height.
+- `acc`: the accent word or phrase, `{ text, color, font, w, i, scale, hl }`. `hl` turns it into a highlight
+  (dark letters on that color). On light footage a light accent turns to the video's deep color.
+- `perLine` (with `box`): one rounded background per line that hugs the words, instead of one block.
+
+In the app the accent starts on the last line of the creator's title (or its last word), and they can tap words
+to move or widen it, and pick Color, Script or Highlight and an accent color. The recommended looks get simple
+color presets: White + yellow, White, Cream and a pastel from the category (on light footage: Ink + gold, Ink
+and a deep category color; on the caption look the presets change the background). Library looks keep the
+earlier presets.
+
+In Resolve: Enter starts a new line in Text+; the accent uses Character Level Styling (font, color, size of the
+selected letters); a highlight is a Solid Color with a rectangle mask behind the word; the caption look is
+Element 4 Background at Level Line.

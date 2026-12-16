@@ -1,6 +1,6 @@
 /* Shared look library. One design per look, reused across categories.
-   Each category picks the looks that fit it (CATLOOKS) and gives them its own sample words; a few looks
-   belong to one niche only (SPECIALS). The first 6 in a category's list are its recommended set.
+   Each category recommends 4 simplified looks (STYLES and SIMPLE_CATS, below). Its earlier picks (CATLOOKS, with its
+   own sample words) and the one-niche SPECIALS make up its library.
 
    Recipe fields are described in docs/design/03-look-recipes.md:
    font, w (weight), i (italic), px (size on a 1080 x 1920 frame), caps / lower, track (letter spacing, em),
@@ -330,38 +330,38 @@
     { id: 's-caption', name: 'Caption box', direction: 'Talking', alias: 'Caption', words: ['All of psychology\nin 1 minute', 'part 1'],
       title: { font: 'Inter', w: 700, px: 92, track: -.01, color: 'ink', box: 'white', perLine: 1 },
       sub: { font: 'Inter', w: 600, px: 70, color: 'ink', box: 'white' } },
-    { id: 's-highlight', name: 'Highlight one word', direction: 'Tip', alias: 'Highlight', words: ["5 signs you're\nsmart with money", 'number 3 surprised me'],
+    { id: 's-highlight', name: 'Highlight one word', direction: 'Tip', alias: 'Highlight', words: ['smart money\nhabits', '5 signs you have them'],
       title: { font: 'Montserrat', w: 800, px: 118, track: -.01, color: 'white', shadow: true, lh: 1.08, acc: { text: 'smart', color: 'ink', hl: BUTTER } },
       sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } }
   ];
   /* Each category: its 4 styles in order, with sample words [style, title, subtext, accent word]. */
   const SIMPLE_CATS = {
-    food: [['s-serif-script', 'Sunday\nsoup', 'one pot, 30 minutes', 'soup'], ['s-marker', 'jasmine\nlatte', 'at home, 5 minutes', 'latte'],
+    food: [['s-serif-script', 'Sunday\nsoup', 'one pot, 30 min', 'soup'], ['s-marker', 'jasmine\nlatte', 'at home, 5 minutes', 'latte'],
       ['s-rounded', 'salmon\nrice bowl', 'my weeknight dinner', 'rice bowl'], ['s-lead-big', 'Noodles', 'the 10-minute']],
     beauty: [['s-serif-script', 'MUST HAVE\nskincare', 'for dry skin', 'skincare'], ['s-rounded', 'steal my\n3 hooks', 'beauty creator edition', '3 hooks'],
       ['s-lead-big', 'Makeup', 'my everyday'], ['s-caption', 'Get ready\nwith me', 'soft glam, 10 min']],
     fitness: [['s-condensed', 'FULL BODY\n30 MINUTES', 'no equipment', 'FULL BODY'], ['s-lead-big', 'Mobility', '5 moves for'],
-      ['s-rounded', 'full body mobility\nin 10 minutes', 'follow along', 'in 10 minutes'], ['s-caption', 'Leg day\nfor beginners', 'save this one']],
-    pets: [['s-serif-script', 'Life with\nHer', 'a rescue story', 'Her'], ['s-rounded', 'cat products that\ncaught my eye', 'under $20 each', 'caught my eye'],
+      ['s-rounded', 'full body\nin 10 minutes', 'follow along', 'in 10 minutes'], ['s-caption', 'Leg day\nfor beginners', 'save this one']],
+    pets: [['s-serif-script', 'Life with\nHer', 'a rescue story', 'Her'], ['s-rounded', 'cat products\nworth it', 'under $20 each', 'worth it'],
       ['s-marker', 'hi, my name\nis Bentley', 'day one at home', 'Bentley'], ['s-lead-big', 'Biscuit', 'meet']],
-    home: [['s-rounded', 'my current\nobsession', 'the checkered rug', 'obsession'], ['s-serif-script', 'Home\ndiaries', 'the office reno, part 3', 'diaries'],
+    home: [['s-rounded', 'my current\nobsession', 'the checkered rug', 'obsession'], ['s-serif-script', 'Home\ndiaries', 'reno, part 3', 'diaries'],
       ['s-lead-big', 'Kitchen', 'a tour of my'], ['s-marker', 'cozy corner\nunder $100', 'rug, lamp, throw', 'under $100']],
-    books: [['s-serif-script', 'Currently\nreading', 'page 112 of 380', 'reading'], ['s-lead-big', 'Thrillers', 'my top 5'],
-      ['s-caption', 'Unpopular opinion:\nthe sequel was better', 'hear me out'], ['s-marker', 'five stars\nwould reread', 'no spoilers', 'five stars']],
-    gardening: [['s-serif-script', 'Garden\nwisdom', 'what 10 years taught me', 'wisdom'], ['s-rounded', '5 plant tips\nyou need to know', 'for beginners', '5 plant tips'],
-      ['s-marker', 'first\nharvest', 'from 2 seeds', 'harvest'], ['s-lead-big', 'Tomatoes', 'week 6 of']],
-    diy: [['s-marker', 'DIY for actual\nbeginners', 'no experience needed', 'beginners'], ['s-rounded', 'homemade gifts\npeople actually want', 'part 2', 'actually want'],
-      ['s-serif-script', 'Restock my\nbookmarks', 'print with me', 'bookmarks'], ['s-condensed', 'HOW TO MAKE\nA MINI ZINE', 'in 10 minutes', 'A MINI ZINE']],
+    books: [['s-serif-script', 'Currently\nreading', 'page 112 of 380', 'reading'], ['s-lead-big', 'Fantasy', 'my top 5'],
+      ['s-caption', 'Unpopular opinion:\nthe sequel won', 'hear me out'], ['s-marker', 'five stars\nwould reread', 'no spoilers', 'five stars']],
+    gardening: [['s-serif-script', 'Garden\nwisdom', 'my 10-year notes', 'wisdom'], ['s-rounded', '5 plant tips\nfor beginners', 'save this one', '5 plant tips'],
+      ['s-marker', 'first\nharvest', 'from 2 seeds', 'harvest'], ['s-lead-big', 'Basil', 'week 6 of']],
+    diy: [['s-marker', 'DIY for actual\nbeginners', 'no experience needed', 'beginners'], ['s-rounded', 'DIY gifts\nthey\'ll use', 'part 2', 'they\'ll use'],
+      ['s-serif-script', 'Restock my\nbookmarks', 'print with me', 'bookmarks'], ['s-condensed', 'MAKE A\nMINI ZINE', 'in 10 minutes', 'MINI ZINE']],
     outdoor: [['s-serif-script', 'Postcards\nfrom Japan', 'day 2, Kamakura', 'Japan'], ['s-lead-big', 'Porto', 'hidden gem in'],
-      ['s-rounded', '5 best budget\ntravel tips', 'save this for later', 'travel tips'], ['s-marker', 'my trip\nphotos, mapped', 'memories, mapped', 'photos, mapped']],
+      ['s-rounded', '5 best budget\ntravel tips', 'save this for later', 'travel tips'], ['s-marker', 'my trip,\nmapped', 'every stop', 'mapped']],
     tech: [['s-rounded', 'FIVE favorite\npieces of tech', 'in 2026', 'FIVE'], ['s-serif-script', 'My everyday\ntech essentials', 'carefully chosen', 'essentials'],
-      ['s-lead-big', 'Hardware', 'decoding'], ['s-caption', 'What if tech felt\nwhimsical again?', 'a new wave of creators']],
+      ['s-lead-big', 'Setup', 'my desk'], ['s-caption', 'What if tech felt\nwhimsical again?', 'a new wave of creators']],
     education: [['s-marker', 'how to\nlearn faster', 'the best free resources', 'learn faster'], ['s-highlight', 'how to *not*\nfall behind', 'back to school edition', '*not*'],
       ['s-condensed', 'HOW TO GET\nSMARTER', 'and think critically', 'SMARTER'], ['s-caption', 'All of psychology\nin 1 minute', 'part 1']],
     work: [['s-rounded', 'my day\nin the life', 'as a 25 year old', 'in the life'], ['s-serif-script', 'Day in\nmy life', 'office job edition', 'my life'],
-      ['s-caption', 'How I plan\nmy week', '15 min every Sunday'], ['s-highlight', '5 habits that\nchanged my job', 'small, but they add up', 'changed']],
-    money: [['s-highlight', "5 signs you're\nsmart with money", 'number 3 surprised me', 'smart'], ['s-rounded', '5 money rules\nby 30', 'the simple version', 'by 30'],
-      ['s-lead-big', '25 vs 35', 'retirement account'], ['s-serif-script', '5 funds for\nmonthly income', 'beginner friendly', 'monthly']],
+      ['s-caption', 'How I plan\nmy week', '15 min every Sunday'], ['s-highlight', '5 habits that\nchanged work', 'small, but they add up', 'changed']],
+    money: [['s-highlight', 'smart money\nhabits', '5 signs you have them', 'smart'], ['s-rounded', '5 cash rules\nby 30', 'the simple version', 'by 30'],
+      ['s-lead-big', '25 vs 35', 'retirement account'], ['s-serif-script', '5 funds for\nmonthly cash', 'beginner friendly', 'monthly']],
     relationships: [['s-serif-script', 'Date night\nideas', 'for fall', 'ideas'], ['s-caption', 'Guy friendships\nbe like:', 'part 2'],
       ['s-rounded', 'how we\nmet', 'a group chat accident', 'met'], ['s-marker', 'bestie\ntest', 'who knows me better?', 'test']],
     daily: [['s-serif-script', 'a slow\nmorning', 'no plans till noon', 'morning'], ['s-rounded', 'late night\nstudy vlog', 'with snacks', 'study vlog'],
@@ -370,7 +370,7 @@
   window.STYLES = STYLES; window.SIMPLE = {};
   const styleBy = Object.fromEntries(STYLES.map(r => [r.id, r]));
   for (const c in SIMPLE_CATS) window.SIMPLE[c] = SIMPLE_CATS[c].map(([id, t, sw, a]) => {
-    const r = clone(styleBy[id]); r.words = [t, sw]; r.shared = 1;
+    const r = clone(styleBy[id]); r.words = [t, sw]; r.shared = 1; r.simple = 1;
     /* Multi-line titles are too tall for the low spot; beauty titles in the study sat mid-frame. */
     if (c === 'beauty') r.place = 'middle';
     if (r.title.acc) { if (a) r.title.acc.text = a; else delete r.title.acc }
@@ -388,4 +388,7 @@
     window.MORE[c] = list.slice(6).concat(clone(SPECIALS[c] || []));
     window.EXTRA[c] = []; window.BENCH[c] = [];
   }
+  /* Approved from the screenshot study: each category's 4 simplified looks are its recommended set.
+     Its earlier six move to the front of its library, so nothing is lost. */
+  for (const c in window.SIMPLE) { window.MORE[c] = window.LOOKS[c].concat(window.MORE[c]); window.LOOKS[c] = window.SIMPLE[c] }
 })();

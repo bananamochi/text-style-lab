@@ -85,7 +85,7 @@ window.TSL = (() => {
     const A = spec.acc;
     if (A) { const ac = col(A.color || spec.color, s); el._cr = Math.min(el._cr, ...(A.hl ? [col(A.hl, s)] : behind).map(b => ratio(ac, b))) }
     const accEl = txt => {
-      const a = document.createElement('span'); a.className = 'acc'; a.textContent = txt; a._font = A.font || spec.font;
+      const a = document.createElement('span'); a.className = 'acc'; a.textContent = txt; a._font = A.font || spec.font; a.style.whiteSpace = 'inherit';
       if (A.font) a.style.fontFamily = `"${A.font}"`; if (A.w) a.style.fontWeight = A.w; if (A.i != null) a.style.fontStyle = A.i ? 'italic' : 'normal';
       a.style.fontSize = (A.scale || 1) + 'em'; a.style.color = col(A.color || spec.color, s);
       if (SCRIPT.includes(A.font)) {

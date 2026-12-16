@@ -45,6 +45,13 @@ button:disabled{opacity:.45;cursor:default}
 .card .sub{font-size:13.5px;color:var(--muted);margin:0 0 14px}
 select,textarea,input[type=text]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
 select,input[type=text]{min-height:44px}
+#wT{resize:vertical;min-height:64px}
+.accw button{font:600 14px/1 inherit;font-family:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 12px;min-height:36px;cursor:pointer}
+.accw button[aria-pressed=true]{background:#ffd84d;border-color:#141414}
+.accw button.none{color:var(--muted,#666)}
+#accStyle{margin-top:8px}
+.accc{margin-top:8px}.accc button{width:32px;height:32px;border-radius:50%;border:1px solid rgba(0,0,0,.25);cursor:pointer;padding:0}
+.accc button[aria-pressed=true]{outline:3px solid #141414;outline-offset:2px}
 textarea{resize:vertical;min-height:64px}
 .lbl{display:block;font-weight:550;margin:14px 0 6px}
 .lbl i{font-style:normal;font-weight:400;color:var(--muted)}
@@ -240,7 +247,11 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <p class="sub hidden" id="tuneSub"></p>
             <div class="seg hidden" role="group" aria-label="Lines" id="mode"><button data-m="two">Title + subtext</button><button data-m="one">Title only</button></div>
             <label class="lbl" for="wT" style="margin-top:0">Your title</label>
-            <input type="text" id="wT" spellcheck="true" placeholder="Type your title">
+            <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title. Press Enter to start a new line."></textarea>
+            <div id="accWrap"><span class="lbl">Accent word <i>(tap a word, or several next to each other)</i></span>
+            <div class="chips accw" id="accWords" role="group" aria-label="Accent word"></div>
+            <div class="seg" role="group" aria-label="Accent style" id="accStyle"><button data-a="color">Color</button><button data-a="script">Script</button><button data-a="hl">Highlight</button></div>
+            <div class="chips accc" id="accCols" role="group" aria-label="Accent color"></div></div>
             <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
             <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext"></div>
             <p class="small" style="margin-top:6px">Your words stay the same when you switch looks.</p>
@@ -317,6 +328,8 @@ const TUNING={
   minContrast:3,
   /* Footage behind the text counts as busy above this (0 = flat color, ~0.1+ = leaves, patterns). */
   busyCutoff:.045,
+  /* Busy footage whose middle brightness (0-1) is above this counts as light: dark letters read better there. */
+  mostlyLight:.62,
   /* Dark when the brightest 10% behind the text is below darkSpot (0-1), light when the darkest 10% is above lightSpot. In between counts as busy (a box keeps it readable). */
   darkSpot:.5,
   lightSpot:.55,
@@ -503,6 +516,21 @@ function fromCat(c,kind){const q=hsv(c),dark=lum(c)<.18,pale=fromHsv(q.h,.2,1),d
   if(kind==='caps')return dark?['#f6efe3',c,pale]:[c,ink,'#ffffff'];
   /* Thin letters: a strong color is softened so it doesn't buzz (rule 7). */
   return dark?['#f6efe3',c,pale]:[q.s>.5?fromHsv(q.h,.32,1):c,ink,'#ffffff']}
+/* Accent word: one word or phrase of the title in its own color, a script, or a highlight (from the screenshot study). */
+const BUTTER='#ffd84d',ACC_COLS=[['Butter',BUTTER],['Pink','#ffb3c7'],['Mint','#a8f0c6'],['Lilac','#d4c4ff'],['White','#ffffff']];
+/* With the creator's own words, the accent starts on the last line, or the last word of a one-line title. */
+function defaultAcc(t){const L=t.trim().split('\n').map(x=>x.trim()).filter(Boolean);if(L.length>1)return L[L.length-1];const w=L[0]?L[0].split(/\s+/):[];return w.length>1?w[w.length-1]:(L[0]||'')}
+const accStyleOf=A=>!A?null:A.hl?'hl':A.font&&SCRIPT.includes(A.font)?'script':'color';
+/* Simple color presets for the simplified looks: white plus one accent, cream, and a pastel from the category. */
+function simplePresets(r,sc){const base=curRec(),B=adapt(base,'title',sc.kind),C=k=>col(k,sc),ink='#1d1915';
+  const cc=(CATCOL[st.cat]||[['Pastel','#c9b6ff']]).find(([,c])=>hsv(c).s>.3)||CATCOL[st.cat][0],h=hsv(cc[1]).h,pastel=fromHsv(h,.36,1),deep=fromHsv(h,.85,.42);
+  const A=B.acc,ac=A?C(A.hl||A.color):null;
+  const out=[{name:'Original',orig:1,simple:1,dots:[B.box?C(B.box):C(B.color),ac].filter(Boolean)}];
+  const sets=B.box?[['White',ink,'#ffffff'],['Cream',ink,'#f6efe3'],['Butter',ink,BUTTER],[cc[0],ink,pastel]]
+    :sc.kind==='light'?[['Ink + gold',ink,'#8a5e00'],['Ink',ink,A&&A.hl?BUTTER:ink],[cc[0],ink,A&&A.hl?pastel:deep]]
+    :[['White + yellow','#ffffff',BUTTER],['White','#ffffff','#ffffff'],['Cream','#f6efe3',A&&A.hl?'#f6efe3':'#f2c14e'],[cc[0],'#ffffff',pastel]];
+  sets.forEach(([n,t,a])=>out.push({name:n,simple:1,t,a,box:!!B.box,s:B.box?null:sc.kind==='light'?ink:n==='Cream'?'#f6efe3':'#ffffff',dots:B.box?[a,t]:[t,a]}));
+  return out}
 const SERIFS=['Playfair Display','Instrument Serif','EB Garamond','Aboreto','Special Elite','Roboto Slab','Fraunces','DM Serif Display','Courier Prime'];
 function lookKind(r){const t=r.title,L=layersOf(t);if(L.bg==='marker')return'marker';if(L.bg||r.panel)return'box';if(L.edge&&L.edge!=='hollow')return'outline';
   if(SCRIPT.includes(t.font)||SERIFS.includes(t.font))return'serif';if(TSL.heavy(t)&&(t.caps||['Bebas Neue','Anton','Bungee'].includes(t.font)))return'caps';return'soft'}
@@ -541,7 +569,9 @@ function presetsFor(r,D0,DS0,sc){let D;
   /* If the footage rules out a category color, fill in from the designed sets for this kind of look. */
   for(const [n,t,f,sub] of PRESETS[lk]){if(out.length>=5)break;if(out.some(o=>o.name===n))continue;const x=make(n,t,f,sub);if(x)out.push(x)}
   return out.slice(0,5)}
-function applyPreset(x){const T=st.tune;['color','subColor','panelColor','cBg','cEdge','cSh','cDbl','mine','subAuto'].forEach(k=>delete T[k]);
+function applyPreset(x){const T=st.tune;['color','subColor','panelColor','cBg','cEdge','cSh','cDbl','mine','subAuto','accC','base','subBase'].forEach(k=>delete T[k]);
+  /* base/subBase are snapshots of the look on the footage at the time; a preset starts from the footage now. */
+  if(x.simple){if(x.orig){delete T.preset;return}T.preset=x.name;T.color=x.t;if(x.box)T.cBg=x.a;else T.accC=x.a;if(x.s){T.subColor=x.s;T.subAuto=1}return}
   if(x.orig){delete T.preset;delete T.halo;return}
   T.preset=x.name;T.color=x.t;if(x.halo)T.halo=true;else delete T.halo;
   const r=curRec(),D=adapt(tuned(r),'title',scNow.kind),Z=slotsNow(r,D,null,scNow);if(Z.key&&x.f&&!x.halo)T[Z.key]=x.f;if(x.s){T.subColor=x.s;T.subAuto=1}}
@@ -588,7 +618,11 @@ function behind(x0,x1,y0,y1){
   for(const d of frames)for(let y=Y0;y<=Y1;y++)for(let x=X0;x<=X1;x++){const i=(y*54+x)*4,j=i+4,k=i+216;const l=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;const lx=(.2126*d[j]+.7152*d[j+1]+.0722*d[j+2])/255,ly=(.2126*d[k]+.7152*d[k+1]+.0722*d[k+2])/255;all.push(l);busy+=Math.abs(l-lx)+Math.abs(l-ly);n++}
   if(!n)return null;all.sort((a,b)=>a-b);
   const p10=all[Math.floor(all.length*.1)],p90=all[Math.floor(all.length*.9)];busy/=n;
-  const kind=busy>TUNING.busyCutoff?'busy':p90<TUNING.darkSpot?'dark':p10>TUNING.lightSpot?'light':'busy';
+  const p50=all[Math.floor(all.length*.5)];
+  let kind=busy>TUNING.busyCutoff?'busy':p90<TUNING.darkSpot?'dark':p10>TUNING.lightSpot?'light':'busy';
+  /* Mostly light footage with some texture or a dark patch (a pale wall with a picture on it): dark letters read
+     better than light letters with a dark halo, measured on real video. */
+  if(kind==='busy'&&p50>TUNING.mostlyLight)kind='light';
   const g=v=>hex(v*255,v*255,v*255);
   return{kind,busy,bg:[g(p10),g(p90)]};
 }
@@ -660,6 +694,13 @@ function tuned(r){
   if(T.caps!=null)o.title.caps=T.caps?1:0;
   if(T.spaced!=null)o.title.track=T.spaced?Math.max(o.title.track||0,.12):0;
   if(T.subPos)o.subFirst=T.subPos==='above'?1:0;
+  /* Accent word: which words (acc), its style (accS: color, script or hl) and its color (accC). */
+  if(T.acc!=null){if(T.acc==='')delete o.title.acc;else o.title.acc=Object.assign({color:BUTTER},o.title.acc||{},{text:T.acc})}
+  {const A=o.title.acc;
+   if(A&&T.accS){if(T.accS==='script'){A.font='Yellowtail';A.w=400;A.i=0;A.scale=A.scale>1?A.scale:1.1;if(A.hl){A.color=A.hl;delete A.hl}if(!A.color||A.color==='ink')A.color=BUTTER}
+     else if(T.accS==='hl'){A.hl=A.hl||(A.color&&!['ink','deep'].includes(A.color)?A.color:BUTTER);A.color='ink';delete A.font;delete A.w;delete A.i;A.scale=1}
+     else{if(A.hl){A.color=A.hl;delete A.hl}delete A.font;delete A.w;delete A.i;A.scale=1;if(!A.color||A.color==='ink')A.color=BUTTER}}
+   if(A&&T.accC){if(A.hl)A.hl=T.accC;else A.color=T.accC}}
   if(T.panelColor&&o.panel)o.panel=Object.assign({},o.panel,{color:T.panelColor});
   /* One tap from Customize: a soft dark halo behind both lines, for footage with bright and dark parts. */
   if(T.halo){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));if(!T.subColor)o.sub=clone(T.subBase);o.light=Object.assign({},o.light,{sub:{}});o.busy=Object.assign({},o.busy,{sub:{}});
@@ -679,10 +720,11 @@ const wordsFor=r=>{const t=st.wT.trim(),s=st.wS.trim();if(!t&&!s)return r.words;
 /* A look's lines. A look can have a panel behind both lines (r.panel) and can put the subtext above the title (r.subFirst). */
 function build(el,r,sc){
   el.innerHTML='';const W=wordsFor(r);
-  const T=adapt(r,'title',sc.kind),S=adapt(r,'sub',sc.kind);
+  let T=adapt(r,'title',sc.kind);const S=adapt(r,'sub',sc.kind);
+  if(T.acc&&!(T.acc.text&&W[0].toLowerCase().includes(T.acc.text.toLowerCase())))T=Object.assign({},T,{acc:Object.assign({},T.acc,{text:defaultAcc(W[0])})});
   let host=el,s2=sc;
   if(r.panel){const pc=col(r.panel.color,sc);host=document.createElement('div');host.className='panel';host.style.cssText=`display:flex;flex-direction:column;align-items:center;background:${pc};padding:${r.panel.py||36}px ${r.panel.px||56}px;border-radius:${r.panel.r??32}px`;el.appendChild(host);s2=Object.assign({},sc,{bg:[pc]})}
-  const a=lineEl(T,s2);a._set(W[0]);a._spec=T;a._role='Title';a._text=W[0];host.appendChild(a);const out=[a];
+  const a=lineEl(T,s2);a._set(W[0]);a._spec=T;a._role='Title';a._text=W[0];a._accText=T.acc&&T.acc.text;host.appendChild(a);const out=[a];
   if(st.mode==='two'&&W[1]){const b=lineEl(S,s2);b._set(W[1]);b._spec=S;b._role='Subtext';b._text=W[1];const gap=r.gap!=null?r.gap+'px':(T.box||S.box)?'18px':T.stroke?Math.round(T.px*(T.strokeW||.08)*2+10)+'px':'6px';
     if(r.subFirst){host.insertBefore(b,a);a.style.marginTop=gap}else{b.style.marginTop=gap;host.appendChild(b)}out.push(b)}
   return out;
@@ -808,7 +850,7 @@ function checks(){
   out.push(small.length?['bad',`<b>Letters too small</b> in the ${small.map(s=>s._role.toLowerCase()).join(' and ')}. Capitals need to be about 38 px tall. Shorten the words or break them into fewer.`]:['ok','<b>Big enough</b> (capitals at least 2% of the frame height)']);
   const B=bbox($('txt'));const inside=B&&B.x0>=63&&B.x1<=1017&&B.y0>=267&&B.y1<=1251&&!(B.x1>855&&B.y1>1154);
   out.push(inside?['ok','<b>Inside the safe zone</b>']:['bad','<b>Too big for the safe zone.</b> Shorten the words or make it smaller.']);
-  {const T=spans[0]._spec,moves=[!!(T.box||T.stroke||T.fx||T.shadow),!['Inter','Poppins','Albert Sans'].includes(T.font),!!(T.caps||T.track||T.rotate),spans[1]?spans[1]._spec.font!==T.font||!!spans[1]._spec.box!==!!T.box:false,!['white','ink','#ffffff'].includes(T.color)].filter(Boolean).length;
+  {const T=spans[0]._spec,moves=[!!(T.box||T.stroke||T.fx||T.shadow),!['Inter','Poppins','Albert Sans'].includes(T.font),!!(T.caps||T.track||T.rotate),spans[1]?spans[1]._spec.font!==T.font||!!spans[1]._spec.box!==!!T.box:false,!['white','ink','#ffffff'].includes(T.color),!!T.acc].filter(Boolean).length;
     out.push(moves>=2?['ok',`<b>Not plain</b> (${moves} design moves)`]:['bad','<b>Looks plain.</b> Add a style, a display font or a color from your video.'])}
   if(spans.some(sp=>sp._shrunk))out.push(['bad','<b>Shrunk to fit.</b> A line was too long, so it was made smaller. Shorter words look better.']);
   /* One badge when everything passes; only the problems show when something needs a fix. */
@@ -900,8 +942,22 @@ function renderTune(r){
   const textVs=sp=>sp?(sp.box?[C(sp.box)]:sp.stroke?[C(sp.stroke)]:has(sp,'marker')?[C(sp.hl||sp.fxc||'accent')]:haloOf(sp)?[C('ink')]:foot):foot;
   sw($('cText'),D.color,c=>{st.tune.color=c;st.tune.mine=1;matchColors('title')},textVs(D));
   const slots=colorSlots(D);
+  {/* Accent word: tap words of the title; Color, Script or Highlight; a few accent colors. Not on box looks (a box is the accent). */
+   const sp0=spans[0],title=sp0?sp0._text:'',A=D.acc,on=!D.box&&!!title.trim();$('accWrap').classList.toggle('hidden',!on);
+   if(on){const tok=[...title.matchAll(/\S+/g)].map(m=>({t:m[0],s:m.index,e:m.index+m[0].length})),ph=sp0._accText||'',ps=ph?title.toLowerCase().indexOf(ph.toLowerCase()):-1,pe=ps+ph.length;
+     const sel=tok.map((k,i)=>ps>=0&&k.s>=ps&&k.e<=pe?i:-1).filter(i=>i>=0);
+     $('accWords').innerHTML=`<button type="button" class="none" data-i="-1" aria-pressed="${!sel.length}">None</button>`+tok.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${sel.includes(i)}">${esc(k.t)}</button>`).join('');
+     $('accWords').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;let lo=sel.length?sel[0]:null,hi=sel.length?sel[sel.length-1]:null;
+       if(i<0){st.tune.acc='';draw();return}
+       if(lo==null){lo=hi=i}else if(i>=lo&&i<=hi){if(lo===hi){st.tune.acc='';draw();return}if(i===lo)lo++;else if(i===hi)hi--;else lo=hi=i}else if(i===lo-1)lo=i;else if(i===hi+1)hi=i;else lo=hi=i;
+       st.tune.acc=title.slice(tok[lo].s,tok[hi].e);draw()});
+     const as=accStyleOf(A);$('accStyle').classList.toggle('hidden',!A);$('accCols').classList.toggle('hidden',!A);
+     $('accStyle').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.a===as);b.onclick=()=>{st.tune.accS=b.dataset.a;draw()}});
+     const cur=A?col(A.hl||A.color,sc):null;
+     $('accCols').innerHTML=ACC_COLS.map(([n,h])=>`<button type="button" style="background:${h}" data-c="${h}" aria-label="${n}" title="${n}" aria-pressed="${!!cur&&cur.toLowerCase()===h}"></button>`).join('');
+     $('accCols').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.tune.accC=b.dataset.c;st.tune.mine=1;draw()})}}
   {/* Color presets: Original, From your video, and 3 designed sets for this kind of look. */
-   const PS=presetsFor(r,D,DS,sc);
+   const PS=curRec().simple?simplePresets(r,sc):presetsFor(r,D,DS,sc);
    $('presets').innerHTML=PS.map((x,i)=>`<button type="button" class="pre" data-i="${i}" aria-pressed="${(st.tune.preset||'Original')===x.name}" aria-label="${esc(x.name)} colors"><span class="dots" aria-hidden="true">${x.dots.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="pn">${esc(x.name)}</span></button>`).join('');
    $('presets').querySelectorAll('.pre').forEach(b=>b.onclick=()=>{applyPreset(PS[+b.dataset.i]);draw()});
    const edited=st.tune.preset&&st.tune.preset!=='Original'&&st.tune.mine;
@@ -948,7 +1004,9 @@ function dvRows(r){
   spans.forEach(sp=>{
     const p=sp._spec,px=Math.round(parseFloat(sp.style.fontSize)),c=k=>col(k,scNow),B=bbox(sp);
     const cxp=(B.x0+B.x1)/2,cyp=(B.y0+B.y1)/2,text=p.caps?sp._text.toUpperCase():sp._text;
-    rows.push(['h',`${sp._role}: “${esc(text)}”`]);
+    const lines=text.split('\n').map(x=>x.trim());
+    rows.push(['h',`${sp._role}: “${esc(lines.join(' / '))}”`]);
+    if(lines.length>1)rows.push(['Lines',`Type it on ${lines.length} lines: press Enter after ${lines.slice(0,-1).map(x=>'“'+esc(x)+'”').join(' and ')}`]);
     rows.push(['Font',`<b>${esc(p.font)}</b>, style ${FACE(p)}`],['Size',`${(px*TUNING.dvSize).toFixed(3)} (font size ${px} px)`],['Color',has(p,'hollow')?'Turn the fill off (see Shading)':sw(c(p.color))]);
     if(p.track)rows.push(['Tracking',`A little wider than normal (${p.track} em in the preview)`]);
     if(p.caps)rows.push(['Capitals','Type it in capitals']);
@@ -956,7 +1014,7 @@ function dvRows(r){
     if(r.rotate)rows.push(['Angle',`${-r.rotate} (Layout, Rotation)`]);
     rows.push(['g','Shading tab']);
     const pad=p.pad||1;
-    if(p.box)rows.push(['Element 4: Background',`On. Level Line, color ${sw(c(p.box))}, ${p.round?'fully rounded ends (Round 1)':'rounded corners (Round about 0.6)'}, extend about ${Math.round(px*(p.round?.5:.3*pad))} px past each end`]);
+    if(p.box)rows.push(['Element 4: Background',`On. Level ${lines.length>1&&!p.perLine?'Text':'Line'}${p.perLine&&lines.length>1?' (one rounded background per line)':''}, color ${sw(c(p.box))}, ${p.round?'fully rounded ends (Round 1)':'rounded corners (Round about 0.6)'}, extend about ${Math.round(px*(p.round?.5:.3*pad))} px past each end`]);
     if(has(p,'marker'))rows.push(['Element 4: Background',`On. Level Line, color ${sw(c(p.hl||p.fxc))}, no rounding. Move it down so it covers the lower ${['ink','deep'].includes(p.color)?'85':'60'}% of the letters`]);
     if(p.stroke)rows.push(['Element 2: Outline',`On, color ${sw(c(p.stroke))}, thickness about ${Math.round(px*(p.strokeW||.08))} px${has(p,'sticker')?', rounded joins':''}`]);
     if(has(p,'hollow'))rows.push(['Element 1: Text','Off'],['Element 2: Outline',`On, color ${sw(c(p.color))}, thin (about ${Math.round(px*(p.strokeW||.035))} px)`]);
@@ -968,18 +1026,46 @@ function dvRows(r){
     if(has(p,'glow'))rows.push(['Element 3: Shadow',`On, color ${sw(c(p.shc||p.fxc))}, no offset, very soft (about ${Math.round(px*.3*(p.shk||1))} px), so it glows`]);
     if(has(p,'wave'))rows.push(['Wave',`Right-click the text box, Character Level Styling or Follower, and shift every other letter up or down to match the reference (about ${Math.round(px*.17*(p.wvk||1))} px at most)`]);
     if(!p.box&&!p.stroke&&!p.fx&&!p.shadow)rows.push(['Shading','Nothing extra']);
+    /* Accent word: Character Level Styling changes the font, color or size of a few letters inside one Text+. */
+    const ae=sp.querySelector('.acc');
+    if(ae&&p.acc){const A=p.acc,w=`“${esc(p.caps&&!A.font?ae.textContent.toUpperCase():ae.textContent)}”`;rows.push(['g','Accent word']);
+      if(A.hl){const H=bbox(ae);rows.push(['Highlight',`Behind ${w}: on a track under the text add Effects, Generators, Solid Color, open it on the Fusion page and add a Rectangle mask to the Background node. Size about ${Math.round(H.x1-H.x0)} x ${Math.round((H.y1-H.y0)*.84)} px, center X ${((H.x0+H.x1)/2/1080).toFixed(3)}, Y ${(1-(H.y0+(H.y1-H.y0)*.54)/1920).toFixed(3)}, Corner Radius about 0.15`],['Color',sw(c(A.hl))])}
+      rows.push(['Style it',`In the Inspector, right-click the Text box, choose Character Level Styling, then select ${w} on the preview and set ${[A.font?`Font <b>${esc(A.font)}</b>`:'',A.color?`Color ${sw(c(A.color))}`:'',A.scale&&A.scale!==1?`Size ${Math.round(A.scale*100)}% of the rest`:''].filter(Boolean).join(', ')}`]);
+      if(p.stroke&&A.font&&SCRIPT.includes(A.font))rows.push(['Outline',`Turn the outline off for ${w} (it fills in script letters); a soft dark shadow keeps it readable`])}
   });
   return rows;
 }
 function dv(r){
   const rows=dvRows(r);
   $('dv').innerHTML=rows.map(x=>x[0]==='h'?`<h3>${x[1]}</h3>`:x[0]==='g'?`<div class="grp">${x[1]}</div>`:`<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join('');
-  const fams=[...new Set(spans.map(sp=>sp._spec.font))];
+  const fams=[...new Set(spans.flatMap(sp=>[sp._spec.font,sp.querySelector('.acc')&&sp._spec.acc&&sp._spec.acc.font].filter(Boolean)))];
   $('fontLinks').innerHTML=fams.map(f=>`<a class="btn mini" href="https://fonts.google.com/specimen/${f.replace(/ /g,'+')}" target="_blank" rel="noopener">Get ${esc(f)} (free)</a>`).join('');
 }
 function copyText(){
   const r=curRec();
   return `On-screen text: ${r.name} (${window.CATNAMES[st.cat]})\nDaVinci Resolve, Text+, timeline 1080 x 1920. One Text+ per line.\n`+[...$('dv').children].map(e=>e.tagName==='H3'?'\n== '+e.textContent+' ==\n':e.tagName==='DIV'?e.textContent+'\n':e.tagName==='DT'?e.textContent+': ':e.textContent+'\n').join('')+'\nFonts are free on Google Fonts. Install them, then restart Resolve.';
+}
+/* A line with an accent word, several lines, or a background per line: each run of text is drawn where the preview
+   puts it (measured from the page), in its own font and color, with the look's backgrounds, outline and shadow. */
+function richLine(x,sp,opt){
+  const p=sp._spec,C=k=>col(k,scNow),Tr=$('txt').getBoundingClientRect(),s=$('layer').getBoundingClientRect().width/1080,px=parseFloat(sp.style.fontSize),o=n=>Math.max(1,Math.round(px*n));
+  const rel=b=>({x:(b.left-Tr.left)/s,y:(b.top-Tr.top)/s,w:b.width/s,h:b.height/s});
+  if(!opt.mask){
+    const L=[...sp.querySelectorAll('.ln')];
+    L.forEach(l=>{const b=rel(l.getBoundingClientRect());x.fillStyle=getComputedStyle(l).backgroundColor;x.beginPath();x.roundRect(b.x,b.y,b.w,b.h,parseFloat(l.style.borderRadius)||0);x.fill()});
+    if(!L.length&&p.box){const b=rel(sp.getBoundingClientRect());x.fillStyle=C(p.box);x.beginPath();x.roundRect(b.x,b.y,b.w,b.h,parseFloat(sp.style.borderRadius)||0);x.fill()}
+    if(p.acc&&p.acc.hl)sp.querySelectorAll('.acc').forEach(a=>{const b=rel(a.getBoundingClientRect());x.fillStyle=C(p.acc.hl);x.beginPath();x.roundRect(b.x,b.y+b.h*.12,b.w,b.h*.84,parseFloat(a.style.borderRadius)||0);x.fill()})}
+  const runs=[];const walk=n=>{if(n.nodeType===3){let off=0;n.data.split('\n').forEach(seg=>{if(seg.trim()){const rg=document.createRange();rg.setStart(n,off);rg.setEnd(n,off+seg.length);runs.push({t:seg,el:n.parentElement,b:rel(rg.getBoundingClientRect())})}off+=seg.length+1})}else n.childNodes.forEach(walk)};walk(sp);
+  runs.forEach(R=>{const cs=getComputedStyle(R.el),acc=R.el.classList.contains('acc'),noEdge=acc&&/^0/.test(R.el.style.webkitTextStroke||'');
+    x.save();x.font=`${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize)}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='middle';
+    if('letterSpacing' in x)x.letterSpacing=cs.letterSpacing==='normal'?'0px':cs.letterSpacing;
+    const t=cs.textTransform==='uppercase'?R.t.toUpperCase():R.t,X=R.b.x+R.b.w/2,Y=R.b.y+R.b.h/2;
+    if(opt.mask){x.fillStyle='#fff';x.fillText(t,X,Y);x.restore();return}
+    if(p.stroke&&!noEdge){x.lineJoin='round';x.lineWidth=Math.round(px*(p.strokeW||.08))*2;x.strokeStyle=C(p.stroke);x.strokeText(t,X,Y)}
+    if(noEdge&&p.stroke){x.shadowColor='#1d1915';x.shadowBlur=o(.16)}
+    else if(has(p,'glow')){x.shadowColor=C(p.shc||p.fxc);x.shadowBlur=o(.3*(p.shk||1));x.fillStyle=cs.color;x.fillText(t,X,Y);x.shadowBlur=o(.12*(p.shk||1))}
+    else if(p.shadow&&!(acc&&p.acc&&p.acc.hl)){x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=o(.22*(p.shk||1));x.shadowOffsetY=o(.06*(p.shk||1))}
+    x.fillStyle=cs.color;x.fillText(t,X,Y);x.restore()});
 }
 /* reference image: the text alone on a clear 1080 x 1920 PNG */
 function refPng(opt){opt=opt||{};
@@ -989,6 +1075,7 @@ function refPng(opt){opt=opt||{};
   {const pw=t.querySelector('.panel');if(pw&&!opt.mask){x.fillStyle=pw.style.backgroundColor;x.beginPath();x.roundRect(pw.offsetLeft,pw.offsetTop,pw.offsetWidth,pw.offsetHeight,parseFloat(pw.style.borderRadius)||0);x.fill()}}
   spans.forEach((sp,si)=>{
     if(opt.only!=null&&si!==opt.only)return;
+    if(sp.querySelector('.acc,.ln')||sp._text.includes('\n')){richLine(x,sp,opt);return}
     const p=sp._spec,px=parseFloat(sp.style.fontSize),C=k=>col(k,scNow),x0=sp.offsetLeft,y0=sp.offsetTop,w=sp.offsetWidth,h=sp.offsetHeight,o=n=>Math.max(1,Math.round(px*n));
     x.save();
     if(opt.mask){x.font=`${p.i?'italic ':''}${p.w} ${px}px "${p.font}"`;x.textAlign='center';x.textBaseline='middle';if('letterSpacing' in x)x.letterSpacing=((p.track||0)*px)+'px';x.fillStyle='#fff';
@@ -1095,7 +1182,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&vid.src&&!e.target.
 /* fonts for the current category */
 const loaded=new Set();
 function loadFonts(){
-  const fams={};[...allLooks()].forEach(r=>[r.title,r.sub].forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w)}));
+  const fams={};[...allLooks(),{title:{font:'Yellowtail',w:400},sub:{font:'Yellowtail',w:400}}].forEach(r=>[r.title,r.sub,r.title.acc&&r.title.acc.font?Object.assign({w:400},r.title.acc):null].filter(Boolean).forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w)}));
   const need=Object.entries(fams).filter(([f])=>!loaded.has(f));if(!need.length)return;
   need.forEach(([f])=>loaded.add(f));
   const ln=document.createElement('link');ln.rel='stylesheet';
