@@ -11,7 +11,7 @@ Open `index.html` in a browser (Chrome works best). It loads the files in `looks
 ## Files
 
 - `index.html`: the app. The `TUNING` object at the top of its script holds the numbers that decide how it behaves.
-- `looks/*.js`: the look recipes for each category (`LOOKS`: the 6 shown first, `MORE` and `EXTRA`: behind Show more looks).
+- `looks/library.js`: the shared look library (24 looks reused across categories, plus a few one-niche specials) and which looks each category uses, with its own sample words. The first 6 per category are its recommended set.
 - `looks/render.js`: draws a look; shared by the app and the review board.
 - `looks/caps.js`: each font's capital height, for the letter-size rule.
 - `looks/categories.js`: category names and the stand-in footage used without a video.

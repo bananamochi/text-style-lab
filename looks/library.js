@@ -1,0 +1,198 @@
+/* Shared look library. One design per look, reused across categories.
+   Each category picks the looks that fit it (CATLOOKS) and gives them its own sample words; a few looks
+   belong to one niche only (SPECIALS). The first 6 in a category's list are its recommended set.
+
+   Recipe fields are described in docs/design/03-look-recipes.md:
+   font, w (weight), i (italic), px (size on a 1080 x 1920 frame), caps / lower, track (letter spacing, em),
+   color, box, round (pill box), pad, stroke + strokeW (outline), shadow (soft shadow), bold,
+   fx (several allowed, space separated: hollow, sticker, hard, long, glow, double, marker, wave),
+   fxc (effect color role), align, rotate, light / busy (own versions for light or busy footage).
+   Color roles: white, ink, cream, plus accent, tint and deep taken from the creator's video.
+   Boxes are a design choice (a label, tag or card), not a default: 6 of the 24 shared looks use one. */
+(() => {
+  const SUB = (o = {}) => Object.assign({ font: 'Inter', w: 600, px: 56, color: 'white', shadow: true }, o);
+  const CAPSUB = (o = {}) => SUB(Object.assign({ caps: 1, track: .2 }, o));
+
+  const LIB = [
+    /* Boxes & labels */
+    { id: 'label-card', name: 'Label card', direction: 'Card', alias: 'Typewriter', align: 'left', words: ["you'll need:", 'three things, one hour'],
+      title: { font: 'Courier Prime', w: 700, px: 88, color: 'ink', box: 'white' },
+      sub: { font: 'Inter', w: 400, px: 56, color: 'ink', box: 'white' },
+      light: { title: { color: 'white', box: 'ink' }, sub: { color: 'white', box: 'ink' } } },
+    { id: 'bold-label', name: 'Bold label', direction: 'Opinion', alias: 'Strong', words: ['HOT TAKE:', 'it was worth it'],
+      title: { font: 'Montserrat', w: 800, px: 92, caps: 1, color: 'ink', box: 'tint' },
+      sub: { font: 'EB Garamond', w: 400, i: 1, px: 80, color: 'white', shadow: true },
+      light: { sub: { color: 'ink', shadow: false } }, busy: { sub: { box: 'ink', color: 'cream', shadow: false } } },
+    { id: 'pill-tag', name: 'Pill tag', direction: 'Tag', alias: 'Pill', words: ['GLASS SKIN', 'my 4-step routine'],
+      title: { font: 'Montserrat', w: 800, px: 86, caps: 1, color: 'ink', box: 'tint', round: 1 },
+      sub: { font: 'Kalam', w: 700, px: 60, color: 'white', shadow: true } },
+    { id: 'highlighter', name: 'Highlighter', direction: 'Note', alias: 'Highlighter', words: ['remember this', 'it matters later'],
+      title: { font: 'Kalam', w: 700, px: 100, color: 'ink', fx: 'marker', fxc: 'tint' },
+      sub: SUB() },
+    { id: 'poster-tag', name: 'Poster tag', direction: 'Poster', alias: 'Poster', rotate: -3, words: ['best tacos in town', '$2.50 each'],
+      title: { font: 'Chela One', w: 400, px: 112, caps: 1, color: 'ink', box: 'accent' },
+      sub: { font: 'Inter', w: 600, px: 54, color: 'white', box: 'ink' } },
+    { id: 'sticky-note', name: 'Sticky note', direction: 'Note', alias: 'Marker', rotate: -3, words: ['thrift flip', '$12 and one weekend'],
+      title: { font: 'Permanent Marker', w: 400, px: 116, color: 'ink', box: 'tint' },
+      sub: { font: 'Inter', w: 600, px: 54, color: 'ink', box: 'white' } },
+
+    /* Outlines */
+    { id: 'bold-outline', name: 'Bold outline', direction: 'Step', alias: 'Directional', words: ['STEP 2', "don't skip this"],
+      title: { font: 'Anton', w: 400, px: 150, caps: 1, track: .1, color: 'tint', stroke: 'ink', strokeW: .06 },
+      sub: SUB({ px: 54 }), light: { sub: { color: 'ink', shadow: false } } },
+    { id: 'comic-outline', name: 'Comic outline', direction: 'Reaction', alias: 'Comic', rotate: -2, words: ['ZOOMIES!', 'every night at 9'],
+      title: { font: 'Bangers', w: 400, px: 140, track: .04, color: 'tint', stroke: 'ink', strokeW: .07 },
+      sub: SUB(), light: { sub: { color: 'ink', shadow: false } } },
+    { id: 'reverse-outline', name: 'Reverse outline', direction: 'Swatch', alias: 'Reverse outline', words: ['cherry red', 'on 3 skin tones'],
+      title: { font: 'Shrikhand', w: 400, px: 116, color: 'deep', stroke: 'cream', strokeW: .06 },
+      sub: SUB() },
+    { id: 'hollow', name: 'Hollow', direction: 'Statement', alias: 'Hollow outline', words: ['RESET', 'sunday edition'],
+      title: { font: 'Climate Crisis', w: 400, px: 104, color: 'white', fx: 'hollow', strokeW: .05 },
+      sub: SUB() },
+    { id: 'sticker', name: 'Sticker', direction: 'Win', alias: 'Sticker', rotate: -4, words: ['so good', '3 ingredients only'],
+      title: { font: 'Knewave', w: 400, px: 128, color: 'deep', stroke: 'white', strokeW: .1, fx: 'sticker' },
+      sub: SUB() },
+    { id: 'double-outline', name: 'Double outline', direction: 'Milestone', alias: 'Double outline', words: ['DONE', '30 days, every day'],
+      title: { font: 'Lilita One', w: 400, px: 136, color: 'white', stroke: 'ink', strokeW: .05, fx: 'double', fxc: 'accent' },
+      sub: SUB() },
+
+    /* Shadows & glows */
+    { id: 'big-number', name: 'Big number', direction: 'Count', alias: 'Bold', words: ['100 PUSH-UPS', 'day 12 of 30'],
+      title: { font: 'Bebas Neue', w: 400, px: 160, track: .02, color: 'white', shadow: true },
+      sub: CAPSUB({ px: 54, track: .18, color: 'tint' }), light: { title: { color: 'ink', shadow: false }, sub: { color: 'deep', shadow: false } } },
+    { id: 'strong-caps', name: 'Strong caps', direction: 'Question', alias: 'Strong', words: ['WORTH IT?', '3 months later'],
+      title: { font: 'Montserrat', w: 800, px: 120, caps: 1, color: 'white', fx: 'long', fxc: 'deep' },
+      sub: CAPSUB({ font: 'Montserrat', px: 56, color: 'tint' }) },
+    { id: 'editorial-serif', name: 'Editorial serif', direction: 'Editorial', alias: 'Elegant', words: ['5-minute snack plate', 'no stove needed'],
+      title: { font: 'Playfair Display', w: 500, i: 1, px: 96, color: 'white', shadow: true },
+      sub: CAPSUB({ px: 54 }), light: { title: { color: 'ink', shadow: false }, sub: { color: 'deep', shadow: false } } },
+    { id: 'magazine', name: 'Magazine', direction: 'Editorial', alias: 'Elegant', words: ['GET READY', 'with me'],
+      title: { font: 'Aboreto', w: 400, px: 96, caps: 1, track: .16, bold: .045, color: 'white', shadow: true },
+      sub: { font: 'Playfair Display', w: 500, i: 1, px: 72, color: 'white', shadow: true } },
+    { id: 'typewriter', name: 'Typewriter', direction: 'Story', alias: 'Typewriter', words: ['chapter 12. I gasped.', 'no spoilers, I promise'],
+      title: { font: 'Special Elite', w: 400, px: 88, color: 'white', shadow: true },
+      sub: { font: 'EB Garamond', w: 400, i: 1, px: 70, color: 'white', shadow: true } },
+    { id: 'script-signature', name: 'Script signature', direction: 'Soft', alias: 'Signature', words: ['so glowy', 'berry tint · $8'],
+      title: { font: 'Great Vibes', w: 400, px: 136, color: 'tint', shadow: true },
+      sub: CAPSUB({ font: 'Montserrat', w: 500, px: 57 }), light: { title: { color: 'deep', shadow: false }, sub: { color: 'ink', shadow: false } } },
+    { id: 'handwritten-note', name: 'Handwritten note', direction: 'Cozy', alias: 'Handwritten', words: ['the secret is the salt', 'trust me'],
+      title: { font: 'Caveat', w: 600, px: 128, color: 'tint', shadow: true },
+      sub: SUB({ w: 500 }), light: { title: { color: 'deep', shadow: false }, sub: { color: 'ink', shadow: false } },
+      busy: { title: { box: 'cream', color: 'deep', shadow: false }, sub: { box: 'cream', color: 'ink', shadow: false } } },
+    { id: 'soft-lowercase', name: 'Soft lowercase', direction: 'Calm', alias: 'Modern', align: 'left', words: ['sunday batch cook', '4 lunches, done'],
+      title: { font: 'Poppins', w: 400, px: 92, lower: 1, color: 'white', shadow: true },
+      sub: CAPSUB({ px: 54, track: .18, color: 'tint' }), light: { title: { color: 'deep', shadow: false }, sub: { color: 'ink', shadow: false } } },
+    { id: 'retro-shadow', name: 'Retro shadow', direction: 'Retro', alias: 'Retro', words: ['little treat', 'the cafe edition'],
+      title: { font: 'Shrikhand', w: 400, px: 112, color: 'cream', fx: 'hard', fxc: 'accent' },
+      sub: SUB() },
+    { id: 'long-shadow', name: 'Long shadow', direction: 'Milestone', alias: 'Long shadow', words: ['BUILD IT', 'a bench for $40'],
+      title: { font: 'Bungee', w: 400, px: 108, color: 'tint', fx: 'long', fxc: 'deep' },
+      sub: SUB() },
+    { id: 'glow', name: 'Neon glow', direction: 'Night', alias: 'Neon', words: ['SPICY', 'level 10 of 10'],
+      title: { font: 'Danfo', w: 400, px: 124, color: 'white', fx: 'glow', fxc: 'accent' },
+      sub: SUB() },
+
+    /* Fun */
+    { id: 'wave', name: 'Wave', direction: 'Playful', alias: 'Wave', words: ['good mood', 'small joys of today'],
+      title: { font: 'Lilita One', w: 400, px: 120, color: 'white', stroke: 'ink', strokeW: .06, fx: 'wave' },
+      sub: SUB() }
+  ];
+
+  /* Looks that only fit one niche. */
+  const SPECIALS = {
+    food: [{ id: 'menu-board', name: 'Menu board', direction: 'Fine dining', alias: 'Poster', words: ["the chef's table", '6 courses, 1 night'],
+      title: { font: 'Abril Fatface', w: 400, px: 100, color: 'cream', stroke: 'ink', strokeW: .04, shadow: true },
+      sub: CAPSUB({ w: 500, px: 55, track: .3, color: 'tint' }),
+      light: { title: { color: 'ink', stroke: null, shadow: false }, sub: { color: 'deep', shadow: false } } }],
+    beauty: [{ id: 'glam-glow', name: 'Glam glow', direction: 'Night out', alias: 'Neon script', words: ['night out glam', 'a 15 minute look'],
+      title: { font: 'Yellowtail', w: 400, px: 124, color: 'white', fx: 'glow', fxc: 'accent' }, sub: SUB() }],
+    books: [
+      { id: 'dark-academia', name: 'Dark academia', direction: 'Mood', alias: 'Blackletter', words: ['dark academia', '5 books for autumn'],
+        title: { font: 'Fruktur', w: 400, px: 112, color: 'cream', fx: 'hard', fxc: 'deep' }, sub: SUB() },
+      { id: 'too-scary', name: 'Too scary', direction: 'Horror', alias: 'Creepy', words: ['too scary to finish', '(I finished it)'],
+        title: { font: 'Creepster', w: 400, px: 120, track: .04, color: 'tint', stroke: 'ink', strokeW: .07 }, sub: SUB({ px: 54 }),
+        light: { sub: { color: 'ink', shadow: false } } }],
+    tech: [{ id: 'loading', name: 'Loading', direction: 'Setup', alias: 'Pixel glow', words: ['LOADING', 'new desk setup tour'],
+      title: { font: 'Doto', w: 900, px: 116, color: 'white', fx: 'glow', fxc: 'accent' }, sub: SUB() }]
+  };
+
+  /* Each category: the looks it uses (first 6 = recommended), with its own sample words [title, subtext]. */
+  const CATLOOKS = {
+    food: [['editorial-serif', '5-minute snack plate', 'no stove needed'], ['handwritten-note', 'the secret is the salt', 'trust me'],
+      ['bold-outline', 'STEP 2', "fold, don't stir"], ['strong-caps', '$3 VS $12', 'can you taste it?'], ['poster-tag', 'best tacos in town', '$2.50 each'],
+      ['retro-shadow', 'late night eats', 'open til 2am'], ['label-card', "you'll need:", 'yogurt, berries, honey'], ['sticker', 'so good', '3 ingredients only'],
+      ['glow', 'SPICY', 'level 10 of 10'], ['wave', 'noodle night', 'ready in 15 minutes'], ['script-signature', 'brown butter cookies', 'makes 12'],
+      ['soft-lowercase', 'sunday batch cook', '4 lunches, done']],
+    beauty: [['script-signature', 'so glowy', 'berry tint · $8'], ['magazine', 'GET READY', 'with me'], ['bold-label', '$8 VS $38', 'can you tell which?'],
+      ['soft-lowercase', 'no-heat curls', 'overnight, 3 pins'], ['highlighter', 'my holy grail', 'no, really'], ['reverse-outline', 'cherry red', 'on 3 skin tones'],
+      ['sticky-note', 'shade: everything', '(I bought two)'], ['pill-tag', 'GLASS SKIN', 'my 4-step routine'], ['editorial-serif', 'date night look', 'soft glam in 10 min'],
+      ['handwritten-note', 'honest review', '3 weeks in'], ['wave', 'hair day', 'no heat, no stress']],
+    fitness: [['big-number', '100 PUSH-UPS', 'day 12 of 30'], ['bold-outline', 'KNEES OVER TOES', 'not past them'], ['editorial-serif', 'breathe in', 'hold for 4'],
+      ['strong-caps', 'LEG DAY', 'no skipping'], ['long-shadow', 'PR DAY', '140 kg deadlift'], ['glow', '5 AM CLUB', 'the morning routine'],
+      ['hollow', 'NO EXCUSES', '5 sets, then stretch'], ['reverse-outline', 'no days off', 'week 12 of 12'], ['comic-outline', 'NEW PR!', 'by 5 kg'],
+      ['label-card', '5K · 34:12', 'new personal best'], ['double-outline', 'DONE', '30 days, every day'], ['pill-tag', 'REST DAY', 'stretch and walk']],
+    pets: [['handwritten-note', 'pet diary', 'day 1 at home'], ['comic-outline', 'ZOOMIES!', 'every night at 9'], ['strong-caps', 'DAY 3', 'teaching Max to spin'],
+      ['sticky-note', 'TRICK #1', 'sit, then wait'], ['sticker', 'good boy', 'first time off leash'], ['soft-lowercase', "adopt, don't shop", 'olive · 8 months'],
+      ['double-outline', 'CHAOS', 'week one with the puppy'], ['retro-shadow', 'sofa glow-up', 'she approves'], ['pill-tag', 'MEET LUNA', '3 years old, loves socks'],
+      ['wave', 'happy dance', 'dinner is ready'], ['label-card', 'vet checklist:', 'shots, chip, check-up']],
+    home: [['editorial-serif', 'move-in day', 'apartment 4b'], ['label-card', 'price tags:', 'rug $40 · lamp $25'], ['big-number', 'QUICK FIX', '10 minutes, no tools'],
+      ['handwritten-note', 'plant note', 'water on sundays'], ['pill-tag', 'SMALL SPACE', 'big storage ideas'], ['retro-shadow', 'cozy corner', 'under $100'],
+      ['sticker', 'clean with me', '30 minutes, whole flat'], ['highlighter', 'the reveal', 'before vs after'], ['soft-lowercase', 'small apartment wins', 'all under $100'],
+      ['magazine', 'GALLERY WALL', 'in 3 steps'], ['script-signature', 'sunday reset', 'clean · cook · rest']],
+    books: [['editorial-serif', 'currently reading', 'page 112 of 380'], ['big-number', 'TOP 5 ALBUMS', '#3 surprised me'], ['bold-label', 'UNPOPULAR OPINION:', 'the sequel was better'],
+      ['typewriter', 'chapter 12. I gasped.', 'no spoilers, I promise'], ['poster-tag', 'NEW ALBUM', 'first listen, no skips'], ['highlighter', 'five stars', 'would reread'],
+      ['retro-shadow', 'cozy reads', 'for a rainy day'], ['soft-lowercase', 'on repeat this week', 'track 4, every time'], ['magazine', 'BOOK CLUB', 'the march pick']],
+    gardening: [['handwritten-note', 'thriving', 'after 3 months'], ['big-number', 'GROWTH LOG', 'week 6'], ['editorial-serif', 'first harvest', 'from 2 seeds'],
+      ['label-card', 'BASIL', 'sow in spring · full sun'], ['sticker', 'first tomato', 'day 64'], ['reverse-outline', 'weed wars', 'round 3'],
+      ['retro-shadow', 'grow with me', 'balcony garden'], ['pill-tag', 'HARVEST DAY', 'zucchini again'], ['script-signature', 'slow repot', 'sunday morning'],
+      ['wave', 'sprouted!', 'day 5'], ['soft-lowercase', 'root check', 'before repotting']],
+    diy: [['label-card', "you'll need:", 'glue, clamps, 1 hour'], ['comic-outline', 'STEP 01', 'sand it smooth first'], ['editorial-serif', 'a slow sunday project', 'for the hallway'],
+      ['sticky-note', 'thrift flip', '$12 and one weekend'], ['bold-label', 'BEFORE & AFTER', 'same dresser, new life'], ['long-shadow', 'BUILD IT', 'a bench for $40'],
+      ['hollow', 'BEFORE', 'the after is at the end'], ['double-outline', 'it worked!', 'first try, somehow'], ['highlighter', 'tools you need', 'just these 4'],
+      ['typewriter', 'measure twice', '(I measured once)'], ['big-number', 'TOTAL: $12', 'worth every minute']],
+    outdoor: [['editorial-serif', 'worth the early start', 'sedona, az'], ['big-number', 'SUMMIT', '3,200 m'], ['script-signature', 'postcard from Lisbon', 'day 2'],
+      ['retro-shadow', 'greetings from', 'the coast'], ['wave', 'beach day', 'sun, snacks, no plans'], ['glow', 'night market', 'best stall: #12'],
+      ['hollow', 'ROAD TRIP', '800 miles, 3 states'], ['poster-tag', 'TRAIL SIGN', '2.4 miles to the lake'], ['handwritten-note', 'travel diary', 'day 4, rain again'],
+      ['bold-label', 'HIDDEN GEM', 'no crowds at 7am'], ['typewriter', 'train ticket', 'platform 9, 7:40']],
+    tech: [['big-number', '4K · 60 FPS', 'on a $200 phone'], ['bold-label', 'UNBOXING', 'day one impressions'], ['strong-caps', 'WORTH IT?', '3 months later'],
+      ['label-card', 'setup in 3 steps', 'no extra apps needed'], ['pill-tag', 'HONEST REVIEW', 'after 30 days'], ['reverse-outline', 'hidden feature', "you've never used"],
+      ['long-shadow', 'UPGRADE', 'old vs new'], ['editorial-serif', 'battery test', '12 hours later'], ['comic-outline', 'VS', 'which one wins?'],
+      ['soft-lowercase', 'my desk setup', 'wfh edition']],
+    education: [['label-card', 'note to self:', 'review in 24 hours'], ['comic-outline', 'MYTH VS FACT', "you don't need to memorize it"], ['handwritten-note', 'the 10-second trick', 'nobody tells you'],
+      ['bold-label', "DON'T SKIP THIS", 'it changes the result'], ['big-number', 'STEP 1', 'fold the corners in'], ['highlighter', 'remember this', "it's on the test"],
+      ['editorial-serif', 'why it works', 'the short version'], ['pill-tag', 'FUN FACT', 'an octopus has 3 hearts'], ['retro-shadow', 'study with me', '2 hours, no phone'],
+      ['wave', 'easy mode', 'learn it in 60 seconds'], ['magazine', 'LESSON 4', 'the history part']],
+    work: [['big-number', '5 MIN', 'before every meeting'], ['editorial-serif', 'how I plan my week', '15 min · every sunday'], ['soft-lowercase', 'a day in my 9-to-5', 'marketing · nyc'],
+      ['label-card', 'clock in:', '9:02 am, coffee first'], ['pill-tag', 'DAY IN THE LIFE', 'remote edition'], ['long-shadow', 'PROMOTED', 'after 2 years'],
+      ['highlighter', 'first raise', 'how I asked'], ['bold-label', 'OUT OF OFFICE', 'see you monday'], ['comic-outline', 'GRAD TIPS', 'what I wish I knew'],
+      ['magazine', 'SMALL HABITS', 'big week'], ['script-signature', 'new job', 'first day']],
+    money: [['big-number', 'NET WORTH', '+12% this year'], ['label-card', 'receipt:', '$43.17, all groceries'], ['strong-caps', 'PRICE DROP', 'now $19'],
+      ['editorial-serif', 'money diary', 'week 3'], ['double-outline', 'PAID OFF', 'the last loan payment'], ['sticker', 'budget win', 'under by $80'],
+      ['glow', 'NO SPEND', 'challenge day 4'], ['bold-label', 'MY BUDGET', '50 / 30 / 20'], ['retro-shadow', 'saved 5k', 'without a side hustle'],
+      ['comic-outline', 'RULE #1', 'pay yourself first'], ['soft-lowercase', 'cash stuffing', 'april envelopes']],
+    relationships: [['script-signature', 'the setup', 'how we met'], ['editorial-serif', "my sister's big day", '(she cried)'], ['big-number', 'COUNTDOWN', '12 days to go'],
+      ['soft-lowercase', 'our first apartment', 'year one'], ['sticker', 'how we met', 'a group chat accident'], ['glow', 'date glow', 'dinner at 8'],
+      ['retro-shadow', 'bestie test', 'who knows me better?'], ['comic-outline', 'GAME NIGHT', 'loser cooks'], ['pill-tag', 'SURPRISE!', 'she had no idea'],
+      ['wave', 'first date', 'a year ago today'], ['reverse-outline', 'party time', '30 and thriving'], ['handwritten-note', 'love notes', 'week 4']],
+    daily: [['big-number', 'A DAY IN MY LIFE', 'as a lab researcher'], ['handwritten-note', '6:30am, again', 'small wins today'], ['editorial-serif', 'romanticizing my errands', 'part 3'],
+      ['label-card', '7:15 AM', 'journal, then the walk'], ['script-signature', 'a slow start', 'no plans till noon'], ['pill-tag', 'SLOW MORNING', '6 am, no phone'],
+      ['retro-shadow', 'little treat', 'the cafe edition'], ['hollow', 'RESET', 'sunday edition'], ['wave', 'good mood', 'small joys of today'],
+      ['soft-lowercase', '3 things that made today', '#2 was a nap'], ['typewriter', 'dear diary,', 'today was a good one']]
+  };
+
+  /* Where text sits by default in each category: away from where the subject usually is
+     (faces sit high in beauty videos, so text goes low; most other subjects sit in the middle or below). */
+  const PLACE = { food: 'top', beauty: 'bottom', fitness: 'top', pets: 'top', home: 'middle', books: 'top', gardening: 'top', diy: 'top',
+    outdoor: 'top', tech: 'top', education: 'top', work: 'top', money: 'top', relationships: 'top', daily: 'top' };
+
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const byId = Object.fromEntries(LIB.map(r => [r.id, r]));
+  window.LIB = LIB; window.SPECIALS = SPECIALS; window.CATLOOKS = CATLOOKS;
+  window.LOOKS = {}; window.MORE = {}; window.EXTRA = {}; window.BENCH = {}; window.PLACE = Object.assign(window.PLACE || {}, PLACE);
+  for (const c in CATLOOKS) {
+    const list = CATLOOKS[c].map(([id, t, s]) => { if (!byId[id]) throw new Error('No look ' + id); return Object.assign(clone(byId[id]), { words: [t, s], shared: 1 }) });
+    window.LOOKS[c] = list.slice(0, 6);
+    window.MORE[c] = list.slice(6).concat(clone(SPECIALS[c] || []));
+    window.EXTRA[c] = []; window.BENCH[c] = [];
+  }
+})();

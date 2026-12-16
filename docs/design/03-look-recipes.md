@@ -1,5 +1,13 @@
 # Look recipes
 
+> **Update: shared library.** The per-category files are replaced by one shared library, `looks/library.js`. Grouping all 185 looks by how they're built (font type, background, edge, shadow, motion, capitals, subtext style) showed only 48 distinct designs, with the biggest groups repeated across 5 to 11 categories. They are now **24 shared looks**, each the strongest approved version of its group with the box-round rules applied, plus **5 specials** that fit one niche (Menu board, Glam glow, Dark academia, Too scary, Loading).
+>
+> - Each category uses 9 to 12 shared looks, and gives each its own sample words, so it still feels like its own. The first 6 are its recommended set; the app still ranks them for the creator's video.
+> - Boxes are a design choice: 6 of the 24 use a box or tag (Label card, Bold label, Pill tag, Poster tag, Sticky note) or a highlighter band. On busy footage, looks without a box get an outline and soft shadow; handwritten, hollow and thin italic lines get a small box.
+> - A font swap is not a new look: other fonts for a design are offered in the app's Font tab.
+> - The sections below describe how the original sets were made; the old files are in the repository history.
+
+
 There is an existing set of 6 approved looks per category, 90 in total (kept outside this repo). They are the starting point for the recipe library. This doc checks them against the brief, sets out what a full recipe needs, and drafts Food & Cooking as the first category.
 
 ## How the 90 approved looks hold up

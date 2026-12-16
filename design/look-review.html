@@ -55,7 +55,7 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 <body>
 <div class="wrap">
   <h1 id="h"></h1>
-  <p class="lead">The 6 looks creators see first for this category, then the ones behind <b>Show more looks</b>. Each is shown on stand-in footage for the category (light, dark and busy) and as title only. On light and busy footage a look switches to its readable alternative. The tag in each corner is the weakest contrast; red means under 3:1. Use <b>Phone size</b> to see the previews at the size they appear on a phone. Mark each look <b>Approve</b> or <b>Change</b> and add a note, then copy your feedback.</p>
+  <p class="lead" id="intro">The 6 looks creators see first for this category, then the ones behind <b>Show more looks</b>. Each is shown on stand-in footage for the category (light, dark and busy) and as title only. On light and busy footage a look switches to its readable alternative. The tag in each corner is the weakest contrast; red means under 3:1. Use <b>Phone size</b> to see the previews at the size they appear on a phone. Mark each look <b>Approve</b> or <b>Change</b> and add a note, then copy your feedback.</p>
   <div class="bar">
     <label for="catPick" style="font-weight:600">Category</label>
     <select id="catPick" style="font:inherit;padding:7px 10px;border:1.5px solid #141414;border-radius:8px;background:#fff"></select>
@@ -96,27 +96,16 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 <script src="../looks/caps.js"></script>
 <script src="../looks/render.js"></script>
 <script src="../looks/categories.js"></script>
-<script src="../looks/food.js"></script>
-<script src="../looks/beauty.js"></script>
-<script src="../looks/pets.js"></script>
-<script src="../looks/fitness.js"></script>
-<script src="../looks/home.js"></script>
-<script src="../looks/books.js"></script>
-<script src="../looks/gardening.js"></script>
-<script src="../looks/diy.js"></script>
-<script src="../looks/outdoor.js"></script>
-<script src="../looks/tech.js"></script>
-<script src="../looks/education.js"></script>
-<script src="../looks/work.js"></script>
-<script src="../looks/money.js"></script>
-<script src="../looks/relationships.js"></script>
-<script src="../looks/daily.js"></script>
-<script src="box-round.js"></script>
+<script src="../looks/library.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const CATS=Object.keys(window.LOOKS);
+let NAMESX={};const NAMES=new Proxy({},{get:(o,k)=>NAMESX[k]||(window.CATNAMES||{})[k]});
+const CATS=['library',...Object.keys(window.LOOKS)];
+/* The shared library view: every shared look once, with its default words, then the one-niche specials. */
+window.LOOKS.library=window.LIB.map(r=>Object.assign({},r,{shared:1}));window.MORE.library=Object.values(window.SPECIALS).flat();
+NAMESX={library:'Shared library'};
+const usedIn=id=>Object.keys(window.CATLOOKS).filter(c=>window.CATLOOKS[c].some(x=>x[0]===id));
 let CAT=new URLSearchParams(location.search).get('cat');if(!CATS.includes(CAT))CAT=CATS[0];
-const NAMES=window.CATNAMES||{};
 const TOPS={top:330,middle:640,bottom:860};
 const listOf=(o,c)=>(o||{})[c]||[];
 /* category picker */
@@ -166,6 +155,7 @@ const meta=r=>{const m=document.createElement('div');m.className='meta';
   m.querySelector('b').textContent=r.name;m.querySelector('.d').textContent=`${r.direction} · app-style name: ${r.alias}`;
   m.querySelector('.f').textContent=r.title.font===r.sub.font?r.title.font:`${r.title.font} + ${r.sub.font}`;
   if(r.note)m.querySelector('.note').textContent=r.note;
+  if(r.shared){const u=usedIn(r.id),s=document.createElement('span');s.className='tag';s.textContent=`Shared look · used in ${u.length} categor${u.length===1?'y':'ies'}`;s.title=u.map(c=>(window.CATNAMES||{})[c]||c).join(', ');m.appendChild(s)}
   const cap=f=>Math.round(f.px*(CAPS[f.font]||.7));const f=document.createElement('span');f.textContent=`Capitals: title ${cap(r.title)} px, subtext ${cap(r.sub)} px tall (min 38.4)`;m.appendChild(f);return m};
 const addRows=(list,el,start)=>list.forEach((r,i)=>{const row=document.createElement('div');row.className='row';
   const m=meta(r);m.querySelector('b').textContent=`${start+i+1}. ${r.name}`;row.appendChild(m);
@@ -184,6 +174,10 @@ function build(c){
       ['light','dark','busy'].forEach(k=>row.appendChild(tile(rec,k)));row.appendChild(tile(rec,'dark',true));
       if(note){const key='box:'+id;const tmp={id:key,name:rec.name};row.appendChild(controls(tmp,[['ok','Approve','ok'],['chg','Change','chg']]))}else row.appendChild(document.createElement('div'));
       $('boxrows').appendChild(row)})});$('out').style.display='none';$('copied').textContent='';
+  if(!$('intro')._t)$('intro')._t=$('intro').innerHTML;
+  $('intro').innerHTML=c==='library'?'<b>The shared library:</b> 24 looks reused across categories, each shown once with sample words. Approve a look here and it is approved everywhere it is used; pick a category to see which looks it gets and its own words. Light, dark and busy columns show the readable versions; red tags mean under 3:1.':$('intro')._t;
+  $('moreWrap').querySelector('h2').textContent=c==='library'?'Specials: one niche only':'More looks';
+  $('moreWrap').querySelector('.lead').innerHTML=c==='library'?'Looks that belong to a single category, such as blackletter for Books or pixel glow for Tech.':'Shown when a creator taps <b>Show more looks</b>. Shared looks carry the same name in every category.';
   addRows(looks,$('rows'),0);addRows(more,$('more'),looks.length);$('moreWrap').hidden=!more.length;
   addRows(extra,$('extra'),looks.length+more.length);$('extraWrap').hidden=!extra.length;
   $('benchWrap').hidden=!bench.length;
