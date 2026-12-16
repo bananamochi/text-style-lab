@@ -26,6 +26,8 @@ window.TSL = (() => {
      thinner fonts a soft dark halo, and handwritten or hollow letters a box. */
   function adapt(r, line, kind) {
     const base = r[line], own = (r[kind] || {})[line];
+    /* A panel behind both lines is the background, so the footage doesn't change the text. */
+    if (r.panel) return base;
     if (own) return Object.assign({}, base, own);
     if (base.box || base.stroke || kind === 'dark') return base;
     const lc = isLight(base.color);

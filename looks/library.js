@@ -187,6 +187,44 @@
 
   const clone = o => JSON.parse(JSON.stringify(o));
   const byId = Object.fromEntries(LIB.map(r => [r.id, r]));
+  /* Candidates from template research: structures common in title and cover templates (condensed caps with a
+     handwritten line, color strips, paper cards and panels), rebuilt with our own words and sizes.
+     They show on the review board under "New candidates" and join categories only once approved.
+     panel: a solid panel behind both lines. subFirst: the subtext sits above the title. */
+  const PINK = '#f4d6d0';
+  const CANDIDATES = [
+    { id: 'caps-script', name: 'Caps + script', direction: 'Destination', alias: 'Postcard', place: 'middle', words: ['WEEKEND IN', 'Porto'],
+      title: { font: 'Bebas Neue', w: 400, px: 150, caps: 1, track: .035, color: 'white' },
+      sub: { font: 'Caveat', w: 500, px: 126, color: PINK } },
+    { id: 'script-lead', name: 'Script lead-in', direction: 'Destination', alias: 'Postcard', place: 'middle', subFirst: 1, words: ['SANTORINI', 'golden hour in'],
+      title: { font: 'Bebas Neue', w: 400, px: 160, caps: 1, track: .03, color: 'white' },
+      sub: { font: 'Caveat', w: 500, px: 104, lower: 1, color: PINK } },
+    { id: 'city-guide', name: 'City guide', direction: 'Guide', alias: 'Guide', place: 'middle', words: ['WHERE TO EAT IN', 'Mexico City'],
+      title: { font: 'Oswald', w: 600, px: 118, caps: 1, track: .025, color: 'white' },
+      sub: { font: 'Caveat', w: 600, px: 128, color: PINK } },
+    { id: 'color-strip', name: 'Color strip', direction: 'Challenge', alias: 'Strip', place: 'top', words: ['LEG DAY', 'WITH A FRIEND'],
+      title: { font: 'Montserrat', w: 900, px: 118, caps: 1, track: -.025, color: 'white', shadow: true },
+      sub: { font: 'Montserrat', w: 800, px: 76, caps: 1, color: 'white', box: '#c43132', pad: .9 } },
+    { id: 'big-result', name: 'Big result', direction: 'Count', alias: 'Bold', place: 'top', subFirst: 1, words: ['STRETCH', 'after every run'],
+      title: { font: 'Bebas Neue', w: 400, px: 210, caps: 1, color: '#df4942' },
+      sub: { font: 'Barlow Condensed', w: 700, px: 78, caps: 1, track: .025, color: 'white' } },
+    { id: 'punchline-strip', name: 'Punchline strip', direction: 'Challenge', alias: 'Strip', place: 'middle', subFirst: 1, words: ['15 MIN ABS', 'for busy days'],
+      title: { font: 'Montserrat', w: 900, px: 104, caps: 1, track: -.025, color: '#111111', box: 'white', pad: .9 },
+      sub: { font: 'Barlow Condensed', w: 600, px: 72, caps: 1, track: .02, color: 'white', shadow: true } },
+    { id: 'recipe-card', name: 'Recipe card', direction: 'Recipe', alias: 'Card', place: 'middle', panel: { color: 'white', px: 56, py: 34, r: 6 }, words: ['Red lentil soup', 'weeknight dinners'],
+      title: { font: 'Caveat', w: 500, px: 140, color: '#af3936' },
+      sub: { font: 'Montserrat', w: 500, px: 58, caps: 1, track: .06, color: '#242424' } },
+    { id: 'butter-panel', name: 'Butter panel', direction: 'Recipe', alias: 'Card', place: 'middle', subFirst: 1, panel: { color: '#ffed95', px: 56, py: 30 }, words: ['PEACH GALETTE', 'how to make'],
+      title: { font: 'Anton', w: 400, px: 104, caps: 1, track: .005, color: '#151310' },
+      sub: { font: 'Caveat', w: 500, px: 100, color: '#493e32' } },
+    { id: 'menu-plaque', name: 'Menu plaque', direction: 'Editorial', alias: 'Elegant', place: 'middle', panel: { color: '#ad9d7c', px: 60, py: 34 }, words: ['Five-minute', 'dinner sides'],
+      title: { font: 'Playfair Display', w: 700, px: 112, track: -.015, color: '#19150f' },
+      sub: { font: 'Montserrat', w: 500, px: 58, caps: 1, track: .12, color: '#201b15' } },
+    { id: 'slab-badge', name: 'Slab badge', direction: 'Recipe', alias: 'Card', place: 'middle', subFirst: 1, panel: { color: '#d6ab89', px: 56, py: 32, r: 14 }, words: ['GINGER SOUP', '5 recipes for'],
+      title: { font: 'Roboto Slab', w: 900, px: 108, caps: 1, track: -.02, color: '#84291f' },
+      sub: { font: 'Nunito', w: 800, px: 80, color: '#42342b' } }
+  ];
+  window.CANDIDATES = CANDIDATES;
   window.LIB = LIB; window.SPECIALS = SPECIALS; window.CATLOOKS = CATLOOKS;
   window.LOOKS = {}; window.MORE = {}; window.EXTRA = {}; window.BENCH = {}; window.PLACE = Object.assign(window.PLACE || {}, PLACE);
   for (const c in CATLOOKS) {

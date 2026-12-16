@@ -334,6 +334,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,'0')).join('');
 const clone=o=>JSON.parse(JSON.stringify(o));
+const rgbHex=c=>{const m=c.match(/\d+/g);return m?hex(+m[0],+m[1],+m[2]):c};
 const capOf=f=>(window.CAPS[f]||.7);
 const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
@@ -551,11 +552,15 @@ function tuned(r){
 /* Before anything is typed, each look shows its own sample words. Once the creator types, every look shows the same words. */
 const wordsFor=r=>{const t=st.wT.trim(),s=st.wS.trim();if(!t&&!s)return r.words;const d=(firstSix()[0]||r).words;return[t||d[0],s||d[1]]};
 /* Builds the text block for a recipe into box el. Returns the line spans. */
+/* A look's lines. A look can have a panel behind both lines (r.panel) and can put the subtext above the title (r.subFirst). */
 function build(el,r,sc){
   el.innerHTML='';const W=wordsFor(r);
   const T=adapt(r,'title',sc.kind),S=adapt(r,'sub',sc.kind);
-  const a=lineEl(T,sc);a._set(W[0]);a._spec=T;a._role='Title';a._text=W[0];el.appendChild(a);const out=[a];
-  if(st.mode==='two'&&W[1]){const b=lineEl(S,sc);b._set(W[1]);b._spec=S;b._role='Subtext';b._text=W[1];b.style.marginTop=(T.box||S.box)?'18px':T.stroke?Math.round(T.px*(T.strokeW||.08)*2+10)+'px':'6px';el.appendChild(b);out.push(b)}
+  let host=el,s2=sc;
+  if(r.panel){const pc=col(r.panel.color,sc);host=document.createElement('div');host.className='panel';host.style.cssText=`display:flex;flex-direction:column;align-items:center;background:${pc};padding:${r.panel.py||36}px ${r.panel.px||56}px;border-radius:${r.panel.r||0}px`;el.appendChild(host);s2=Object.assign({},sc,{bg:[pc]})}
+  const a=lineEl(T,s2);a._set(W[0]);a._spec=T;a._role='Title';a._text=W[0];host.appendChild(a);const out=[a];
+  if(st.mode==='two'&&W[1]){const b=lineEl(S,s2);b._set(W[1]);b._spec=S;b._role='Subtext';b._text=W[1];const gap=(T.box||S.box)?'18px':T.stroke?Math.round(T.px*(T.strokeW||.08)*2+10)+'px':'6px';
+    if(r.subFirst){host.insertBefore(b,a);a.style.marginTop=gap}else{b.style.marginTop=gap;host.appendChild(b)}out.push(b)}
   return out;
 }
 function fitLines(spans){spans.forEach(sp=>{const w=sp.offsetWidth;if(w>TUNING.maxLine){const f=TUNING.maxLine/w;sp.style.fontSize=parseFloat(sp.style.fontSize)*f+'px';sp._shrunk=f}})}
@@ -796,6 +801,7 @@ const FACE=s=>{const n=WN[s.w]||s.w;return s.i?(n==='Regular'?'Italic':n+' Itali
 const sw=h=>`<span class="dot" style="background:${h}"></span>${h.toUpperCase()}`;
 function dvRows(r){
   const rows=[],Lr=$('layer').getBoundingClientRect(),s=Lr.width/1080;
+  {const pw=$('txt').querySelector('.panel');if(pw){const B=bbox(pw);rows.push(['h','Panel behind both lines'],['How','On a track under the text, add a Solid Color (Effects, Generators). In the Inspector, crop or scale it to the size below and move it to the center below.'],['Color',sw(rgbHex(pw.style.backgroundColor))],['Size',`About ${Math.round(B.x1-B.x0)} x ${Math.round(B.y1-B.y0)} px`],['Center',`X ${((B.x0+B.x1)/2/1080).toFixed(3)}, Y ${(1-(B.y0+B.y1)/2/1920).toFixed(3)}`])}}
   spans.forEach(sp=>{
     const p=sp._spec,px=Math.round(parseFloat(sp.style.fontSize)),c=k=>col(k,scNow),B=bbox(sp);
     const cxp=(B.x0+B.x1)/2,cyp=(B.y0+B.y1)/2,text=p.caps?sp._text.toUpperCase():sp._text;
@@ -837,6 +843,7 @@ function refPng(opt){opt=opt||{};
   const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
   const t=$('txt'),r=tuned(curRec()),W=t.offsetWidth,H=t.offsetHeight;
   x.translate(st.x,st.y+H/2);if(r.rotate)x.rotate(r.rotate*Math.PI/180);x.translate(-W/2,-H/2);
+  {const pw=t.querySelector('.panel');if(pw&&!opt.mask){x.fillStyle=pw.style.backgroundColor;x.beginPath();x.roundRect(pw.offsetLeft,pw.offsetTop,pw.offsetWidth,pw.offsetHeight,parseFloat(pw.style.borderRadius)||0);x.fill()}}
   spans.forEach((sp,si)=>{
     if(opt.only!=null&&si!==opt.only)return;
     const p=sp._spec,px=parseFloat(sp.style.fontSize),C=k=>col(k,scNow),x0=sp.offsetLeft,y0=sp.offsetTop,w=sp.offsetWidth,h=sp.offsetHeight,o=n=>Math.max(1,Math.round(px*n));
