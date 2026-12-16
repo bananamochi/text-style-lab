@@ -18,8 +18,7 @@ window.LOOKS.food = [
     id: 'recipe-title', name: 'Recipe title', direction: 'Fine dining', alias: 'Elegant', words: ['5-minute snack plate', 'NO STOVE NEEDED'],
     title: { font: 'Playfair Display', w: 500, i: 1, px: 96, color: 'white', shadow: true },
     sub: { font: 'Inter', w: 600, px: 54, caps: 1, track: .2, color: 'white', shadow: true },
-    light: { title: { color: 'ink', shadow: false }, sub: { color: 'deep', shadow: false } },
-    busy: { title: { box: 'ink', color: 'cream', shadow: false }, sub: { box: 'ink', color: 'cream', shadow: false } }
+    light: { title: { color: 'ink', shadow: false }, sub: { color: 'deep', shadow: false } }
   },
   {
     id: 'handwritten-note', name: 'Handwritten note', direction: 'Cozy kitchen', alias: 'Signature', words: ['the secret is the salt', 'trust me'],
@@ -30,21 +29,19 @@ window.LOOKS.food = [
   },
   {
     id: 'ingredient-list', name: 'Ingredient list', direction: 'Recipe card', alias: 'Classic', align: 'left', words: ["you'll need:", 'yogurt, berries, honey'],
-    title: { font: 'Inter', w: 600, px: 76, color: 'ink', box: 'white' },
-    sub: { font: 'Inter', w: 400, px: 54, color: 'ink', box: 'white' },
-    light: { title: { color: 'white', box: 'ink' }, sub: { color: 'white', box: 'ink' } }
+    title: { font: 'Inter', w: 800, px: 80, caps: 1, track: .06, color: 'white', fx: 'hard', fxc: 'accent' },
+    sub: { font: 'Inter', w: 500, px: 56, color: 'white', shadow: true }
   },
   {
     id: 'step-number', name: 'Step number', direction: 'Recipe card', alias: 'Directional', words: ['STEP 2', "fold, don't stir"],
     title: { font: 'Anton', w: 400, px: 150, caps: 1, track: .1, color: 'tint', stroke: 'ink', strokeW: .06 },
     sub: { font: 'Inter', w: 600, px: 54, color: 'white', shadow: true },
-    light: { sub: { color: 'ink', shadow: false } },
-    busy: { sub: { box: 'ink', color: 'white', shadow: false } }
+    light: { sub: { color: 'ink', shadow: false } }
   },
   {
     id: 'taste-test', name: 'Taste test', direction: 'Quick hack', alias: 'Strong', words: ['$3 vs $12', 'can you taste it?'],
-    title: { font: 'Montserrat', w: 800, px: 100, caps: 1, color: 'ink', box: 'tint' },
-    sub: { font: 'Montserrat', w: 500, px: 57, color: 'ink', box: 'tint' }
+    title: { font: 'Montserrat', w: 800, px: 104, caps: 1, color: 'white', fx: 'long', fxc: 'deep' },
+    sub: { font: 'Montserrat', w: 600, px: 56, caps: 1, track: .2, color: 'tint', shadow: true }
   },
   {
     id: 'street-food', name: 'Street food', direction: 'Street food', alias: 'Poster', isNew: 1, rotate: -3, words: ['best tacos in town', '$2.50 each'],
@@ -74,19 +71,19 @@ window.MORE.food = [
   {
     id: 'snack-attack', name: 'Snack attack', direction: 'Quick hack', alias: 'Bubble', isNew: 1, words: ['snack attack!', '3 ingredients'],
     title: { font: 'Fredoka', w: 700, px: 112, color: 'ink', stroke: 'tint' },
-    sub: { font: 'Poppins', w: 400, px: 57, color: 'ink', box: 'tint' }
+    sub: { font: 'Poppins', w: 600, px: 56, caps: 1, track: .14, color: 'tint', shadow: true }
   },
   {
     id: 'menu-board', name: 'Menu board', direction: 'Fine dining', alias: 'Poster', isNew: 1, words: ["the chef's table", '6 courses, 1 night'],
-    title: { font: 'Abril Fatface', w: 400, px: 96, color: 'cream', box: 'ink' },
-    sub: { font: 'Inter', w: 400, px: 54, caps: 1, track: .16, color: 'cream', box: 'ink' }
+    title: { font: 'Abril Fatface', w: 400, px: 100, color: 'cream', stroke: 'ink', strokeW: .04, shadow: true },
+    sub: { font: 'Inter', w: 500, px: 55, caps: 1, track: .3, color: 'tint', shadow: true },
+    light: { title: { color: 'ink', stroke: null, shadow: false }, sub: { color: 'deep', shadow: false } }
   },
   {
     id: 'cozy-lowercase', name: 'Cozy lowercase', direction: 'Clean & healthy', alias: 'Modern', align: 'left', words: ['sunday batch cook', '4 lunches, done'],
     title: { font: 'Poppins', w: 400, px: 88, lower: 1, color: 'tint', shadow: true },
     sub: { font: 'Inter', w: 600, px: 54, caps: 1, track: .18, color: 'white', shadow: true },
-    light: { title: { color: 'deep', shadow: false }, sub: { color: 'ink', shadow: false } },
-    busy: { title: { box: 'tint', color: 'ink', shadow: false }, sub: { box: 'tint', color: 'ink', shadow: false } }
+    light: { title: { color: 'deep', shadow: false }, sub: { color: 'ink', shadow: false } }
   }
 ];
 
@@ -97,9 +94,9 @@ window.PLACE.food = 'top';
 /* New stylish looks to review (fx: hollow, sticker, hard, long, glow, double, marker, wave; round: pill box). */
 window.EXTRA = window.EXTRA || {};
 window.EXTRA.food = [
-  {id: "diner-sign", name: "Diner sign", direction: "Late night", alias: "Retro", isNew: 1, words: ["late night eats", "open til 2am"], title: {font: "Gorditas", w: 700, px: 120, color: "cream", fx: "hard", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "ink", shadow: false, box: "cream"}},
+  {id: "diner-sign", name: "Diner sign", direction: "Late night", alias: "Retro", isNew: 1, words: ["late night eats", "open til 2am"], title: {font: "Gorditas", w: 700, px: 120, color: "cream", fx: "hard", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, caps: 1, track: .16, color: "tint", shadow: true}},
   {id: "so-good", name: "So good", direction: "Taste test", alias: "Sticker", isNew: 1, words: ["so good", "3 ingredients only"], title: {font: "Knewave", w: 400, px: 132, color: "deep", stroke: "white", strokeW: .1, fx: "sticker"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}, rotate: -4},
   {id: "spicy", name: "Spicy", direction: "Challenge", alias: "Neon", isNew: 1, words: ["SPICY", "level 10 of 10"], title: {font: "Danfo", w: 400, px: 130, color: "white", fx: "glow", fxc: "accent"}, sub: {font: "Inter", w: 600, px: 56, color: "white", shadow: true}},
-  {id: "noodle-night", name: "Noodle night", direction: "Quick meal", alias: "Wave", isNew: 1, words: ["noodle night", "ready in 15 minutes"], title: {font: "Lilita One", w: 400, px: 112, color: "ink", box: "cream", fx: "wave"}, sub: {font: "Kalam", w: 700, px: 60, color: "white", shadow: true}}
+  {id: "noodle-night", name: "Noodle night", direction: "Quick meal", alias: "Wave", isNew: 1, words: ["noodle night", "ready in 15 minutes"], title: {font: "Lilita One", w: 400, px: 116, color: "tint", stroke: "ink", strokeW: .06, fx: "wave"}, sub: {font: "Kalam", w: 700, px: 60, color: "white", shadow: true}}
 ];
 /* stylish:end */

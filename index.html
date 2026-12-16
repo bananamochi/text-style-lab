@@ -336,7 +336,7 @@ const list=k=>((window[k]||{})[st.cat]||[]);
 const firstSix=()=>list('LOOKS');
 const rest=()=>list('MORE').concat(list('EXTRA'));
 const allLooks=()=>(sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
-const SCRIPT=['Caveat','Great Vibes','Yellowtail','Petit Formal Script','Aguafina Script','Kalam','Permanent Marker','Dr Sugiyama','Engagement'];
+const SCRIPT=TSL.SCRIPT;
 /* Style families for the filter in Pick a look. A look can be in more than one. */
 const FAM=[['box','Boxes & labels'],['outline','Outlines'],['shadow','Shadows & glows'],['script','Handwritten'],['fun','Fun effects']];
 function famsOf(r){const t=r.title,L=layersOf(t),f=new Set();if(L.bg)f.add('box');if(L.edge)f.add('outline');if(L.sh)f.add('shadow');if(SCRIPT.includes(t.font))f.add('script');if(L.mo||['sticker','double'].includes(L.edge)||['glow','long'].includes(L.sh)||r.rotate)f.add('fun');return f}
@@ -351,7 +351,7 @@ function ranked(pool){
   const S=pool.map(x=>{
     const t=x.title,L=layersOf(t),sc=sceneFor(TOPS[place(x)],300),k=sc.kind,why=[];let v=six.has(x.id)?1:.4;
     const own=!!(L.bg||['outline','routline','sticker','double'].includes(L.edge)),darkText=!isLight(t.color);
-    if(k==='busy'){if(own){v+=2;why.push('Has its own '+(L.bg?'background':'outline')+', so it stays clear on busy footage.')}else v-=1}
+    if(k==='busy'){if(own){v+=L.bg?1.2:2;why.push('Has its own '+(L.bg?'background':'outline')+', so it stays clear on busy footage.')}else{v+=.3;why.push('Gets an outline and soft shadow to stay clear on busy footage.')}}
     if(k==='light'){if(own||darkText){v+=1.5;why.push(darkText&&!L.bg?'Dark letters, made for light footage like yours.':'Its '+(L.bg?'background':'outline')+' keeps it clear on light footage.')}else v-=1}
     if(k==='dark'){if(!L.bg&&!darkText){v+=1;why.push(L.sh==='glow'?'A glow look, made for dark footage like yours.':'Light letters that stand out on dark footage like yours.')}if(darkText&&!L.bg)v-=1}
     if(calm&&place(x)===calm){v+=1;why.push(`Sits in the calmest part of your video (${calm==='bottom'?'lower':calm}).`)}
@@ -361,7 +361,8 @@ function ranked(pool){
   });
   const out=[],left=S.slice();
   while(left.length){
-    left.forEach(c=>{c.adj=c.v;out.forEach(o=>{if(o.font===c.font)c.adj-=1.2;['bg','edge','sh'].forEach(g=>{if(c.L[g]&&c.L[g]===o.L[g])c.adj-=.35})})});
+    const boxes=out.filter(o=>o.L.bg&&o.L.bg!=='marker').length;
+    left.forEach(c=>{c.adj=c.v;if(c.L.bg&&c.L.bg!=='marker')c.adj-=boxes>=2?4:boxes*1.2;out.forEach(o=>{if(o.font===c.font)c.adj-=1.2;['bg','edge','sh'].forEach(g=>{if(c.L[g]&&c.L[g]===o.L[g])c.adj-=.35})})});
     left.sort((a,b)=>b.adj-a.adj||pool.indexOf(a.r)-pool.indexOf(b.r));out.push(left.shift());
   }
   return out.map(c=>({r:c.r,score:c.v,why:c.why[0]||(frames.length?'A designed look for this category.':whyDefault())}));

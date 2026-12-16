@@ -49,6 +49,7 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 .phone .wrap{max-width:none}
 .small{display:block;color:#bb3643!important;font-weight:600;margin-top:5px}
 .foot{margin-top:28px;color:#5c5a52;font-size:13px;max-width:90ch}
+.row.before{opacity:.8}.row.before .meta b{color:#6b6b6b}
 </style>
 </head>
 <body>
@@ -66,6 +67,13 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
   </div>
   <p class="rulebar" id="rules"></p>
   <textarea id="out" aria-label="Your feedback, ready to copy"></textarea>
+  <div id="boxWrap" hidden>
+  <h2>Box round: fewer backgrounds</h2>
+  <p class="lead">Boxes are now a design choice (a label, tag or card), not the default. These looks lost their box; each pair shows the approved version, then the new one. On busy footage, text now gets an outline and soft shadow instead of a dark box (handwritten and hollow letters still get a box). Approve the new version, or ask for a change.</p>
+  <div class="colh"><div></div><div>Light footage</div><div>Dark footage</div><div>Busy footage</div><div>Title only</div><div>Your call</div></div>
+  <div id="boxrows"></div>
+  <h2>All looks</h2>
+  </div>
   <div class="colh"><div></div><div>Light footage</div><div>Dark footage</div><div>Busy footage</div><div>Title only</div><div>Your call</div></div>
   <div id="rows"></div>
   <div id="moreWrap">
@@ -103,6 +111,7 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 <script src="../looks/money.js"></script>
 <script src="../looks/relationships.js"></script>
 <script src="../looks/daily.js"></script>
+<script src="box-round.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const CATS=Object.keys(window.LOOKS);
@@ -167,7 +176,14 @@ function build(c){
   looks=listOf(LOOKS,c);more=listOf(window.MORE,c);extra=listOf(window.EXTRA,c);bench=listOf(window.BENCH,c);place=(window.PLACE||{})[c]||'middle';
   KEY='tsl-review-'+c;fb={};try{fb=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
   $('h').textContent=`${NAMES[c]||c}: look review`;document.title=`${NAMES[c]||c} look review`;
-  ['rows','more','extra','bench'].forEach(id=>$(id).innerHTML='');$('out').style.display='none';$('copied').textContent='';
+  ['rows','more','extra','bench','boxrows'].forEach(id=>$(id).innerHTML='');
+  const BR=(window.BOXROUND||{})[c]||{},all=[...looks,...more,...extra];$('boxWrap').hidden=!Object.keys(BR).length;
+  Object.entries(BR).forEach(([id,x])=>{const now=all.find(r=>r.id===id);if(!now)return;
+    [['Before (approved)',x.before,null],['After',now,x.note]].forEach(([lab,rec,note])=>{const row=document.createElement('div');row.className='row'+(note?'':' before');
+      const m=meta(rec);m.querySelector('b').textContent=`${rec.name}: ${lab}`;if(note){const n=document.createElement('span');n.className='note';n.textContent=note;m.appendChild(n)}row.appendChild(m);
+      ['light','dark','busy'].forEach(k=>row.appendChild(tile(rec,k)));row.appendChild(tile(rec,'dark',true));
+      if(note){const key='box:'+id;const tmp={id:key,name:rec.name};row.appendChild(controls(tmp,[['ok','Approve','ok'],['chg','Change','chg']]))}else row.appendChild(document.createElement('div'));
+      $('boxrows').appendChild(row)})});$('out').style.display='none';$('copied').textContent='';
   addRows(looks,$('rows'),0);addRows(more,$('more'),looks.length);$('moreWrap').hidden=!more.length;
   addRows(extra,$('extra'),looks.length+more.length);$('extraWrap').hidden=!extra.length;
   $('benchWrap').hidden=!bench.length;
@@ -180,6 +196,7 @@ $('phoneBtn').onclick=e=>{const on=document.body.classList.toggle('phone');e.tar
 $('safeBtn').onclick=e=>{const on=document.body.classList.toggle('show-safe');e.target.setAttribute('aria-pressed',on)};
 $('copy').onclick=async()=>{
   const L=[`${NAMES[CAT]||CAT} look review`];
+  const BR=(window.BOXROUND||{})[CAT]||{};if(Object.keys(BR).length){L.push('Box round:');Object.keys(BR).forEach(id=>{const s=fb['box:'+id]||{},r=[...looks,...more,...extra].find(x=>x.id===id);L.push(`- ${r?r.name:id}: ${s.v==='ok'?'Approve':s.v==='chg'?'Change':'No call'}${s.note?' - '+s.note:''}`)});L.push('All looks:')}
   [...looks,...more,...extra].forEach((r,i)=>{const s=fb[r.id]||{};L.push(`${i+1}. ${r.name}: ${s.v==='ok'?'Approve':s.v==='chg'?'Change':'No call'}${s.note?' - '+s.note:''}`)});
   const sw=bench.filter(r=>(fb[r.id]||{}).v==='swap'||(fb[r.id]||{}).note);
   if(sw.length){L.push('Bench:');sw.forEach(r=>{const s=fb[r.id];L.push(`- ${r.name}: ${s.v==='swap'?'Swap in':'Note'}${s.note?' - '+s.note:''}`)})}

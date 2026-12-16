@@ -3,6 +3,8 @@
 window.TSL = (() => {
   const FIXED = { white: '#ffffff', ink: '#1d1915', cream: '#f6efe3' };
   const LIGHT = ['white', 'cream', 'tint'];
+  /* Handwritten and script fonts: outlines fill in their thin joins. */
+  const SCRIPT = ['Caveat', 'Great Vibes', 'Yellowtail', 'Petit Formal Script', 'Aguafina Script', 'Kalam', 'Permanent Marker', 'Dr Sugiyama', 'Engagement'];
   const lum = h => { const n = parseInt(h.slice(1), 16); const c = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
   /* A color is a role (white, ink, cream, accent, tint, deep) or a hex color the creator picked. */
@@ -16,7 +18,7 @@ window.TSL = (() => {
   const isLight = c => c && (c[0] === '#' ? lum(c) > .45 : LIGHT.includes(c));
 
   /* The version of a line for light, dark or busy footage. A look can give its own; otherwise a line with
-     no box or outline turns dark on light footage, and sits on an ink box on busy footage. */
+     no box or outline turns dark on light footage, and gets an outline and a soft shadow on busy footage (a box for handwritten or hollow letters). */
   function adapt(r, line, kind) {
     const base = r[line], own = (r[kind] || {})[line];
     if (own) return Object.assign({}, base, own);
@@ -30,7 +32,10 @@ window.TSL = (() => {
     }
     if (kind === 'busy') {
       if (has(base, 'marker')) return Object.assign({}, base, { fx: swapFx(base, 'marker', ''), box: 'tint', color: 'ink', shadow: false });
-      return Object.assign({}, base, { box: 'ink', color: lc ? base.color : 'cream', shadow: false });
+      /* Busy footage: an outline plus a soft shadow keeps letters clear without a box. Handwritten fonts and
+         hollow letters can't take an outline (it fills them in), so they sit on an ink box instead. */
+      if (SCRIPT.includes(base.font) || has(base, 'hollow')) return Object.assign({}, base, { box: 'ink', color: lc ? base.color : 'cream', shadow: false });
+      return Object.assign({}, base, { stroke: 'ink', strokeW: .05, color: lc ? base.color : 'white', shadow: true });
     }
     return base;
   }
@@ -67,5 +72,5 @@ window.TSL = (() => {
     };
     return el;
   }
-  return { FIXED, LIGHT, lum, ratio, col, isLight, adapt, lineEl, fxs, has };
+  return { FIXED, LIGHT, SCRIPT, lum, ratio, col, isLight, adapt, lineEl, fxs, has };
 })();
