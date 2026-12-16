@@ -289,6 +289,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
               <div class="sw" id="cSub"></div>
               <div id="subFontW"><span class="lbl">Subtext font</span>
               <div class="fdd" id="subFonts"></div></div>
+              <p class="small hint hidden" id="subTwo">The subtext uses the title font: with the script accent, that keeps the video to 2 fonts. Pick <b>Same font</b> or <b>Highlight</b> for the accent to choose a subtext font.</p>
               <span class="lbl">Effects</span>
               <p class="small" style="margin-top:0">Pick one from each group to stack them. Its color and strength show right under it.</p>
               <div id="trts"></div>
@@ -747,8 +748,10 @@ const wordsFor=r=>{const t=st.wT.trim(),s=st.wS.trim();if(!t&&!s)return r.words;
 /* A look's lines. A look can have a panel behind both lines (r.panel) and can put the subtext above the title (r.subFirst). */
 function build(el,r,sc){
   el.innerHTML='';const W=wordsFor(r);
-  let T=adapt(r,'title',sc.kind);const S=adapt(r,'sub',sc.kind);
+  let T=adapt(r,'title',sc.kind);
   T=withAcc(T,W[0]);
+  /* At most 2 fonts per video: with an accent in its own font, the subtext uses the title's font. */
+  const S=TSL.twoFonts(T,adapt(r,'sub',sc.kind));
   let host=el,s2=sc;
   if(r.panel){const pc=col(r.panel.color,sc);host=document.createElement('div');host.className='panel';host.style.cssText=`display:flex;flex-direction:column;align-items:center;background:${pc};padding:${r.panel.py||36}px ${r.panel.px||56}px;border-radius:${r.panel.r??32}px`;el.appendChild(host);s2=Object.assign({},sc,{bg:[pc]})}
   const a=lineEl(T,s2);a._set(W[0]);a._spec=T;a._role='Title';a._text=W[0];a._accText=T.acc&&T.acc.text;host.appendChild(a);const out=[a];
@@ -1005,6 +1008,8 @@ function renderTune(r){
     if(name){rg[0].querySelector('label').textContent=name;const inp=$('rng_'+g);if(document.activeElement!==inp)inp.value=st.tune[key]||100;rg[1].querySelector('output').textContent=(st.tune[key]||100)+'%'}});
   /* Subtext settings show once the creator has typed a subtext. */
   const subOn=!!r.sub&&st.mode==='two'&&!!st.wS.trim();['cSubL','cSub','subFontW','subPos'].forEach(id=>$(id).classList.toggle('hidden',!subOn));
+  /* At most 2 fonts: with an accent in its own font, the subtext follows the title font, so its font picker steps aside. */
+  const two=subOn&&!!(spans[1]&&spans[1]._spec&&spans[1]._spec._two);$('subFontW').classList.toggle('hidden',!subOn||two);$('subTwo').classList.toggle('hidden',!two);
   if(subOn)sw($('cSub'),r.sub.color,c=>{st.tune.subColor=c;st.tune.mine=1;delete st.tune.subAuto},textVs(DS));
   $('fxWarn').textContent=SCRIPT.includes(T.font)?'Locked for script fonts: All caps, Spaced out, Outline, Reverse outline, Hollow and Wave. They make joined letters hard to read.':'';
   $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color. A line through a swatch means that color would be hard to read on the footage behind the title'+(haloOf(D)||D.box||D.stroke?'.':'; a soft dark halo, a box or an outline fixes that.');

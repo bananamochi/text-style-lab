@@ -29,9 +29,6 @@
     { id: 'highlighter', name: 'Highlighter', direction: 'Note', alias: 'Highlighter', words: ['remember this', 'it matters later'],
       title: { font: 'Kalam', w: 700, px: 100, color: 'ink', fx: 'marker', fxc: 'tint' },
       sub: SUB() },
-    { id: 'poster-tag', name: 'Poster tag', direction: 'Poster', alias: 'Poster', rotate: -3, words: ['best tacos in town', '$2.50 each'],
-      title: { font: 'Chela One', w: 400, px: 112, caps: 1, track: .03, color: 'ink', box: 'accent' },
-      sub: { font: 'Inter', w: 600, px: 54, color: 'white', box: 'ink' } },
     { id: 'sticky-note', name: 'Sticky note', direction: 'Note', alias: 'Marker', rotate: -3, words: ['thrift flip', '$12 and one weekend'],
       title: { font: 'Permanent Marker', w: 400, px: 116, color: 'ink', box: 'tint' },
       sub: { font: 'Inter', w: 600, px: 54, color: 'ink', box: 'white' } },
@@ -87,9 +84,6 @@
       sub: SUB() },
     { id: 'long-shadow', name: 'Long shadow', direction: 'Milestone', alias: 'Long shadow', words: ['BUILD IT', 'a bench for $40'],
       title: { font: 'Bungee', w: 400, px: 108, color: 'tint', fx: 'long', fxc: 'deep' },
-      sub: SUB() },
-    { id: 'glow', name: 'Neon glow', direction: 'Night', alias: 'Neon', words: ['SPICY', 'level 10 of 10'],
-      title: { font: 'Danfo', w: 400, px: 124, color: 'white', fx: 'glow', fxc: 'accent' },
       sub: SUB() },
 
     /* Fun */
@@ -217,12 +211,12 @@
      serif, typewriter, handwritten, soft or fun). The rest of its list is its library. Looks that are near-copies of one
      of the six are sidelined for now (kept in LIB, out of the category). */
   const KIND = {
-    box: ['label-card', 'bold-label', 'pill-tag', 'poster-tag', 'sticky-note', 'butter-panel'], marker: ['highlighter'],
+    box: ['label-card', 'bold-label', 'pill-tag', 'sticky-note', 'butter-panel'], marker: ['highlighter'],
     outline: ['bold-outline', 'comic-outline', 'reverse-outline', 'hollow', 'sticker', 'double-outline', 'wave'],
     caps: ['big-number', 'strong-caps', 'long-shadow', 'slab-badge', 'sport-italic', 'mono-step'],
     serif: ['editorial-serif', 'menu-plaque', 'magazine', 'serif-mono'], typed: ['typewriter'],
     hand: ['script-signature', 'handwritten-note', 'recipe-card', 'date-script'],
-    soft: ['soft-lowercase', 'playful-pet', 'retro-shadow', 'glow'] };
+    soft: ['soft-lowercase', 'playful-pet', 'retro-shadow'] };
   const SIX = {
     food: ['menu-plaque', 'recipe-card', 'butter-panel', 'sticker', 'slab-badge', 'retro-shadow'],
     beauty: ['magazine', 'date-script', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
@@ -232,7 +226,7 @@
     books: ['editorial-serif', 'typewriter', 'big-number', 'bold-label', 'highlighter', 'retro-shadow'],
     gardening: ['recipe-card', 'big-number', 'editorial-serif', 'label-card', 'sticker', 'retro-shadow'],
     diy: ['mono-step', 'label-card', 'comic-outline', 'editorial-serif', 'highlighter', 'retro-shadow'],
-    outdoor: ['editorial-serif', 'sport-italic', 'date-script', 'wave', 'glow', 'poster-tag'],
+    outdoor: ['editorial-serif', 'sport-italic', 'date-script', 'wave', 'retro-shadow', 'bold-label'],
     tech: ['serif-mono', 'big-number', 'bold-label', 'reverse-outline', 'soft-lowercase', 'highlighter'],
     education: ['mono-step', 'label-card', 'comic-outline', 'recipe-card', 'highlighter', 'editorial-serif'],
     work: ['serif-mono', 'big-number', 'soft-lowercase', 'label-card', 'highlighter', 'comic-outline'],
@@ -241,8 +235,8 @@
     daily: ['big-number', 'recipe-card', 'editorial-serif', 'label-card', 'hollow', 'soft-lowercase'] };
   const SIMILAR = [['handwritten-note', 'recipe-card'], ['script-signature', 'date-script'], ['editorial-serif', 'menu-plaque']];
   CATLOOKS.money.push(['highlighter', 'budget win', 'under by $80']); CATLOOKS.fitness.push(['highlighter', 'rest day', 'stretch and walk'], ['recipe-card', 'stretch with me', '10 minutes, after the run']);
-  /* Neon glow is a night look: only where night scenes are common. */
-  ['food', 'fitness', 'money'].forEach(c => { CATLOOKS[c] = CATLOOKS[c].filter(e => e[0] !== 'glow') });
+  /* Retired: Neon glow (its font was hard to read on video) and Poster tag. */
+  for (const c in CATLOOKS) CATLOOKS[c] = CATLOOKS[c].filter(e => !['glow', 'poster-tag'].includes(e[0]));
   /* The wave is playful: only for upbeat, casual categories. */
   ['food', 'beauty', 'gardening', 'education', 'relationships'].forEach(c => { CATLOOKS[c] = CATLOOKS[c].filter(e => e[0] !== 'wave') });
   CATLOOKS.pets.push(['highlighter', 'good boy', 'first time off leash']); CATLOOKS.diy.push(['retro-shadow', 'weekend build', 'a bench for $40']);
@@ -315,19 +309,19 @@
   const STYLES = [
     { id: 's-serif-script', name: 'Serif + script word', direction: 'Statement', alias: 'Elegant', words: ['Postcards\nfrom Japan', 'day 2, Kamakura'],
       title: { font: 'Instrument Serif', w: 400, px: 170, color: 'white', shadow: true, lh: .98, acc: { text: 'Japan', font: 'Yellowtail', w: 400, i: 0, color: BUTTER, scale: 1.1 } },
-      sub: { font: 'Inter', w: 500, px: 70, caps: 1, track: .12, color: 'white', shadow: true } },
+      sub: { font: 'Instrument Serif', w: 400, px: 70, caps: 1, track: .12, color: 'white', shadow: true } },
     { id: 's-lead-big', name: 'Lead-in + big word', direction: 'Reveal', alias: 'Big word', subFirst: 1, gap: -4, words: ['Porto', 'hidden gem in'],
       title: { font: 'DM Serif Display', w: 400, px: 250, track: -.01, color: 'white', shadow: true },
       sub: { font: 'Inter', w: 600, px: 76, color: 'white', shadow: true } },
     { id: 's-rounded', name: 'Heavy rounded', direction: 'List', alias: 'Bold', words: ['5 best budget\ntravel tips', 'save this for later'],
       title: { font: 'Poppins', w: 800, px: 130, track: -.015, color: 'white', shadow: true, lh: 1.02, acc: { text: 'travel tips', font: 'Yellowtail', w: 400, i: 0, color: BUTTER, scale: 1.35 } },
-      sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
+      sub: { font: 'Poppins', w: 600, px: 72, color: 'white', shadow: true } },
     { id: 's-condensed', name: 'Condensed caps', direction: 'Workout', alias: 'Sporty', words: ['Full body\n30 minutes', 'no equipment'],
       title: { font: 'Anton', w: 400, px: 190, caps: 1, track: .01, color: 'white', shadow: true, lh: 1, acc: { text: 'Full body', font: 'Yellowtail', w: 400, i: 0, color: BUTTER, scale: 1 } },
-      sub: { font: 'Barlow Condensed', w: 600, px: 80, caps: 1, track: .06, color: 'white', shadow: true } },
+      sub: { font: 'Anton', w: 400, px: 64, caps: 1, track: .06, color: 'white', shadow: true } },
     { id: 's-marker', name: 'Marker handwriting', direction: 'Notes', alias: 'Handwritten', words: ['how to\nlearn faster', 'the best free resources'],
       title: { font: 'Caveat Brush', w: 400, px: 170, color: 'white', shadow: true, lh: .98, acc: { text: 'learn faster', font: 'Yellowtail', w: 400, i: 0, color: BUTTER, scale: 1.2 } },
-      sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
+      sub: { font: 'Caveat Brush', w: 400, px: 76, color: 'white', shadow: true } },
     { id: 's-caption', name: 'Caption box', direction: 'Talking', alias: 'Caption', words: ['All of psychology\nin 1 minute', 'part 1'],
       title: { font: 'Inter', w: 700, px: 92, track: -.01, color: 'ink', box: 'white', perLine: 1 },
       sub: { font: 'Inter', w: 600, px: 70, color: 'ink', box: 'white' } },
@@ -368,6 +362,8 @@
     daily: [['s-serif-script', 'a slow\nmorning', 'no plans till noon', 'morning'], ['s-rounded', 'late night\nstudy vlog', 'with snacks', 'study vlog'],
       ['s-marker', 'a day\nin Kyoto', 'slow travel', 'Kyoto'], ['s-caption', '3 things that\nmade today', '#2 was a nap']]
   };
+  /* At most 2 fonts per video: title, accent and subtext together. */
+  STYLES.forEach(r => { if (window.TSL.fontsOf(r.title, r.sub).length > 2) throw new Error(r.id + ' uses more than 2 fonts') });
   window.STYLES = STYLES; window.SIMPLE = {};
   const styleBy = Object.fromEntries(STYLES.map(r => [r.id, r]));
   for (const c in SIMPLE_CATS) window.SIMPLE[c] = SIMPLE_CATS[c].map(([id, t, sw, a]) => {

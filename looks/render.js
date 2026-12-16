@@ -120,5 +120,13 @@ window.TSL = (() => {
     };
     return el;
   }
-  return { HEAVY, heavy, FIXED, LIGHT, SCRIPT, lum, ratio, col, isLight, adapt, lineEl, fxs, has };
+  /* At most 2 fonts per video. A title with an accent in its own font (the script accent) already uses 2,
+     so the subtext switches to the title's font, at the title's weight (always loaded), with capitals at least 50 px. */
+  const fontsOf = (T, S) => [...new Set([T.font, T.acc && T.acc.font, S && S.font].filter(Boolean))];
+  const twoFonts = (T, S) => {
+    if (!S || fontsOf(T, S).length <= 2) return S;
+    const cap = (window.CAPS || {})[T.font] || .7;
+    return Object.assign({}, S, { font: T.font, w: T.w, i: T.i || 0, px: Math.max(S.px, Math.ceil(50 / cap)), caps: SCRIPT.includes(T.font) ? 0 : S.caps, track: SCRIPT.includes(T.font) ? 0 : S.track, _two: 1 });
+  };
+  return { HEAVY, heavy, FIXED, LIGHT, SCRIPT, lum, ratio, col, isLight, adapt, lineEl, fxs, has, fontsOf, twoFonts };
 })();

@@ -3,7 +3,7 @@
 > **Update: shared library.** The per-category files are replaced by one shared library, `looks/library.js`. Grouping all 185 looks by how they're built (font type, background, edge, shadow, motion, capitals, subtext style) showed only 48 distinct designs, with the biggest groups repeated across 5 to 11 categories. They are now **24 shared looks**, each the strongest approved version of its group with the box-round rules applied, plus **5 specials** that fit one niche (Menu board, Glam glow, Dark academia, Too scary, Loading).
 >
 > - Each category uses 9 to 12 shared looks, and gives each its own sample words, so it still feels like its own. The first 6 are its recommended set; the app still ranks them for the creator's video.
-> - Boxes are a design choice: 6 of the 24 use a box or tag (Label card, Bold label, Pill tag, Poster tag, Sticky note) or a highlighter band. On busy footage, looks without a box get an outline and soft shadow; handwritten, hollow and thin italic lines get a small box.
+> - Boxes are a design choice: 6 of the 24 use a box or tag (Label card, Bold label, Pill tag, Sticky note) or a highlighter band. On busy footage, looks without a box get an outline and soft shadow; handwritten, hollow and thin italic lines get a small box.
 > - A font swap is not a new look: other fonts for a design are offered in the app's Font tab.
 > - The sections below describe how the original sets were made; the old files are in the repository history.
 
@@ -227,3 +227,17 @@ earlier presets.
 In Resolve: Enter starts a new line in Text+; the accent uses Character Level Styling (font, color, size of the
 selected letters); a highlight is a Solid Color with a rectangle mask behind the word; the caption look is
 Element 4 Background at Level Line.
+
+### At most 2 fonts per video
+
+A video uses at most 2 fonts across the title, the accent and the subtext. The styles with a script accent set
+their subtext in the title's font (Serif + script word: Instrument Serif caps; Heavy rounded: Poppins 600;
+Condensed caps: Anton; Marker handwriting: Caveat Brush), sized so its capitals stay at least 50 px.
+`library.js` throws if a style uses 3. In the app, when the script accent would add a third font to any look
+(library looks included), the subtext switches to the title's font (`TSL.twoFonts`) and Customize swaps the
+subtext font picker for a note: pick Same font or Highlight for the accent to choose a subtext font again.
+
+### Retired
+
+Neon glow (its display font was hard to read on video) and Poster tag. Outdoor's library takes Retro shadow
+and Bold label in their places.
