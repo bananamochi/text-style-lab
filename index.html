@@ -148,7 +148,7 @@ ol.steps{margin:0 0 14px;padding-left:20px;font-size:14px}
 .dirs{margin-bottom:14px}
 .dirs button{min-height:36px;border-radius:999px;border-width:1px;border-color:var(--line);font-size:13px;font-weight:500;padding:0 14px}
 .dirs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+details.all{margin-top:6px}h4.way{margin:16px 0 6px;font-size:15px}details.all summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}details.all summary{list-style:none;gap:8px}details.all summary::-webkit-details-marker{display:none}details.all summary::before{content:'▸';font-size:14px;transition:transform .15s}details.all[open] summary::before{transform:rotate(90deg)}
 .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}.top .stages{margin:0}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:12px 16px}.bar .small{margin:0;flex:1 1 200px}
 .catw{display:flex;align-items:center;gap:10px;flex:0 0 auto}.catw .lbl{margin:0;white-space:nowrap}.catw select{width:220px}
@@ -162,6 +162,10 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
 .pickgrid{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
 /* The 4 recommended looks sit 2 by 2, big enough to judge. */
 #looks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ol.steps{margin:6px 0 14px;padding-left:22px;display:flex;flex-direction:column;gap:14px;font-size:15px;line-height:1.5}
+ol.steps li::marker{font-weight:700}
+.path{display:flex;gap:8px;align-items:center;margin-top:8px;background:#f6f3ec;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 12px}
+.path code{flex:1;font-size:12.5px;word-break:break-all;line-height:1.45}
 .ntime{justify-content:flex-start;gap:8px;margin-top:6px}.ntime input{width:72px;box-sizing:border-box}
 .lookcol{flex:999 1 340px;min-width:0}.lookcol h2{font-size:18px;font-weight:650;margin:0 0 4px}.lookcol .sub{font-size:13.5px;color:var(--muted);margin:0 0 12px}
 .cust{flex:1 1 300px;max-width:380px;margin:0}.cust .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
@@ -321,23 +325,36 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
 
       <div id="st1" class="stg card">
         <h2>Export to DaVinci Resolve</h2>
-        <p class="sub">Works in the free version. Set your timeline to 1080 x 1920 (Timeline settings, vertical).</p>
-        <div class="prow" style="justify-content:flex-start;margin-bottom:12px">
-          <button class="primary big" id="copy">Copy for DaVinci</button>
-          <button class="mini" id="setBtn">Download Resolve title (.setting)</button>
-          <button class="mini" id="refBtn">Download reference image</button>
-          <a class="btn mini" id="packBtn" href="resolve-presets/text-style-lab-resolve-presets.zip" download>All presets (.zip)</a>
-        </div>
+        <p class="sub">Works in the free version. Five steps, about two minutes the first time.</p>
+        <ol class="steps">
+          <li><b>Download your title.</b> A file with your words, colors and position.
+            <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download title file</button></div></li>
+          <li><b>Install the free fonts</b>, if you don't have them: <span id="fontLinks"></span></li>
+          <li><b>Move the file into Resolve's Titles folder.</b>
+            <div class="seg" role="group" aria-label="Your computer" id="osPick" style="margin-top:8px"><button data-os="mac">Mac</button><button data-os="win">Windows</button></div>
+            <div class="path"><code id="osPath"></code><button class="mini" id="pathCopy">Copy</button></div>
+            <p class="small" id="osHow"></p></li>
+          <li><b>Restart Resolve</b> and set your timeline to 1080 x 1920 (vertical).</li>
+          <li><b>Add it to your video.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Find it under Fusion Titles and drag it onto a track above your video. Change the words in the Inspector.</li>
+          <li id="noteStep" class="hidden"><span id="noteStepT"></span></li>
+        </ol>
         <p class="small" id="copied" aria-live="polite" style="margin:0 0 10px"></p>
-        <span class="lbl">Then in Resolve</span>
-        <ul class="todo">
-          <li><label><input type="checkbox"> <span>Install the free fonts, then restart Resolve: <span id="fontLinks"></span></span></label></li>
-          <li><label><input type="checkbox"> <span>Fastest: put the downloaded <b>.setting</b> file in Resolve's Titles folder (Mac: Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles; Windows: %AppData%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\Edit\Titles), restart, and drag it from Effects, Titles onto a track above your video. Or build it by hand:</span></label></li>
-          <li><label><input type="checkbox"> <span>Put the reference image on the top track. Add a <b>Text+</b> title under it for each line, with the values from <b>Show all settings</b>.</span></label></li>
-          <li><label><input type="checkbox"> <span>Line your text up with the reference, then turn the reference off.</span></label></li>
-          <li id="noteStep" class="hidden"><label><input type="checkbox"> <span id="noteStepT"></span></label></li>
-        </ul>
-        <details class="all"><summary>Show all settings</summary><dl class="facts" id="dv"></dl><p class="small">Text+ Size depends on your timeline, so the numbers are a starting point measured on 1080 x 1920.</p></details>
+        <details class="all"><summary>Other ways to add it</summary>
+          <h4 class="way">Paste it into one video (no folder, no restart)</h4>
+          <ol class="steps">
+            <li><button class="mini" id="copy">Copy title</button></li>
+            <li>In Resolve's Edit page, open <b>Effects</b>, then <b>Effects</b> again, and drag <b>Fusion Composition</b> onto a track above your video.</li>
+            <li>With that clip selected, go to the <b>Fusion</b> page, click the empty node area and paste (Command + V on Mac, Ctrl + V on Windows).</li>
+            <li>Drag from the right edge of the new node to <b>MediaOut1</b>. Your title shows on the video.</li>
+          </ol>
+          <p class="small">Good for a one-off. To reuse the title in other videos, use steps 1 to 5 above.</p>
+          <h4 class="way">Every look at once</h4>
+          <p class="small" style="margin:0 0 8px">A .zip with all the titles and notes, sorted by category. Unzip it into the Titles folder from step 3.</p>
+          <a class="btn mini" id="packBtn" href="resolve-presets/text-style-lab-resolve-presets.zip" download>Download all presets (.zip)</a>
+          <h4 class="way">Build it by hand</h4>
+          <p class="small" style="margin:0 0 8px">Put the reference image on the top track, add a <b>Text+</b> title under it for each line with the settings below, line them up with the reference, then turn the reference off.</p>
+          <button class="mini" id="refBtn">Download reference image</button>
+          <dl class="facts" id="dv"></dl><p class="small">Text+ Size depends on your timeline, so the numbers are a starting point measured on 1080 x 1920.</p></details>
         <div class="prow" style="justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><button class="mini" id="back">Back to looks</button><span><button class="linkb" id="saveSig">Save as my signature look</button> <span class="small" id="sigNote" style="margin:0" aria-live="polite"></span></span></div>
       </div>
     </div>
@@ -881,7 +898,7 @@ function tmUI(){
   const d=noteDur(),w=noteWords();$('nAt').textContent=tfmt(st.nAt||0);$('nAtSet').disabled=!frames.length;
   if(document.activeElement!==$('nDur'))$('nDur').value=d;
   $('nHint').textContent=(frames.length?'Move the video to the moment, then use the current frame. ':'Load your video to pick the moment. ')+`Suggested: ${noteSugg()} seconds for ${w} word${w===1?'':'s'}, long enough to read twice. Press Play to see it come and go.`;
-  $('noteStepT').textContent=`Put the Text+ clip at ${tfmt(st.nAt||0)} on the timeline and make it ${d} seconds long.`;
+  $('noteStepT').textContent=`For your note: place it at ${tfmt(st.nAt||0)} on the timeline and trim it to ${d} seconds.`;
 }
 /* keep the text inside the safe zone: x 65-1015, y 269-1249, and out of the buttons corner (x>853, y>1152) */
 function lock(){
@@ -1132,10 +1149,6 @@ function dv(r){
   const fams=[...new Set(spans.flatMap(sp=>[sp._spec.font,sp.querySelector('.acc')&&sp._spec.acc&&sp._spec.acc.font].filter(Boolean)))];
   $('fontLinks').innerHTML=fams.map(f=>`<a class="btn mini" href="https://fonts.google.com/specimen/${f.replace(/ /g,'+')}" target="_blank" rel="noopener">Get ${esc(f)} (free)</a>`).join('');
 }
-function copyText(){
-  const r=curRec();
-  return `On-screen text: ${r.name} (${window.CATNAMES[st.cat]})\nDaVinci Resolve, Text+, timeline 1080 x 1920. One Text+ per line.\n`+[...$('dv').children].map(e=>e.tagName==='H3'?'\n== '+e.textContent+' ==\n':e.tagName==='DIV'?e.textContent+'\n':e.tagName==='DT'?e.textContent+': ':e.textContent+'\n').join('')+'\nFonts are free on Google Fonts. Install them, then restart Resolve.';
-}
 /* A line with an accent word, several lines, or a background per line: each run of text is drawn where the preview
    puts it (measured from the page), in its own font and color, with the look's backgrounds, outline and shadow. */
 function richLine(x,sp,opt){
@@ -1274,13 +1287,20 @@ function settingFile(name){
 async function saveBlob(name,bl,msg){
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
   const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent=msg||'Downloading.'}
+/* Where Resolve looks for title files, and how to get there, for the creator's computer. */
+const OS={mac:{path:'~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles',how:'In Finder, press Shift + Command + G, paste the folder and press Return. Move the downloaded file into it. If the Titles folder is not there, make one with that name.'},
+  win:{path:'%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles',how:'Open File Explorer, paste the folder into the address bar and press Enter. Move the downloaded file into it. If the Titles folder is not there, make one with that name.'}};
+let osNow=/Win/i.test(navigator.platform||navigator.userAgent)?'win':'mac';
+function showOS(){$('osPath').textContent=OS[osNow].path;$('osHow').textContent=OS[osNow].how;$('osPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===osNow))}
+$('osPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{osNow=b.dataset.os;showOS()});showOS();
+$('pathCopy').onclick=()=>navigator.clipboard.writeText(OS[osNow].path).then(()=>$('pathCopy').textContent='Copied',()=>$('pathCopy').textContent='Select it to copy');
 $('packBtn').onclick=e=>{e.preventDefault();fetch($('packBtn').getAttribute('href')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>saveBlob('text-style-lab-resolve-presets.zip',bl,'Downloading. Unzip it and follow README.txt.'),()=>{$('copied').textContent="Couldn't get the presets here. Open the page in a browser on a computer to download them."})};
-$('setBtn').onclick=()=>{const r=curRec(),nm=(isNote()?'Note ':'')+r.name;saveBlob(nm.replace(/[^A-Za-z0-9 +-]/g,'')+'.setting',new Blob([settingFile(nm)],{type:'text/plain'}),'Downloading. In Resolve, put it in the Titles folder (see below), restart, and find it under Effects, Titles.')};
+$('setBtn').onclick=()=>{const r=curRec(),nm=(isNote()?'Note ':'')+r.name;saveBlob(nm.replace(/[^A-Za-z0-9 +-]/g,'')+'.setting',new Blob([settingFile(nm)],{type:'text/plain'}),'Downloading. Next: steps 2 to 5 below.')};
 $('refBtn').onclick=()=>{refPng().toBlob(async bl=>{
   const name='text-reference-1080x1920.png';
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
   const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent='Downloading.'},'image/png')};
-$('copy').onclick=()=>{navigator.clipboard.writeText(copyText()).then(()=>$('copied').textContent='Copied. Paste it into your notes next to Resolve.',()=>$('copied').textContent='Copying was blocked here. Select the settings below and copy them by hand.')};
+$('copy').onclick=()=>{const r=curRec(),nm=(isNote()?'Note ':'')+r.name;navigator.clipboard.writeText(settingFile(nm)).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy title',2000)},()=>{$('copy').textContent='Copying was blocked here. Use Download title file instead.'})};
 
 /* drag */
 let drag=null;
