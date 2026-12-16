@@ -324,12 +324,15 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
         <p class="sub">Works in the free version. Set your timeline to 1080 x 1920 (Timeline settings, vertical).</p>
         <div class="prow" style="justify-content:flex-start;margin-bottom:12px">
           <button class="primary big" id="copy">Copy for DaVinci</button>
+          <button class="mini" id="setBtn">Download Resolve title (.setting)</button>
           <button class="mini" id="refBtn">Download reference image</button>
+          <a class="btn mini" id="packBtn" href="resolve-presets/text-style-lab-resolve-presets.zip" download>All presets (.zip)</a>
         </div>
         <p class="small" id="copied" aria-live="polite" style="margin:0 0 10px"></p>
         <span class="lbl">Then in Resolve</span>
         <ul class="todo">
           <li><label><input type="checkbox"> <span>Install the free fonts, then restart Resolve: <span id="fontLinks"></span></span></label></li>
+          <li><label><input type="checkbox"> <span>Fastest: put the downloaded <b>.setting</b> file in Resolve's Titles folder (Mac: Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles; Windows: %AppData%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\Edit\Titles), restart, and drag it from Effects, Titles onto a track above your video. Or build it by hand:</span></label></li>
           <li><label><input type="checkbox"> <span>Put the reference image on the top track. Add a <b>Text+</b> title under it for each line, with the values from <b>Show all settings</b>.</span></label></li>
           <li><label><input type="checkbox"> <span>Line your text up with the reference, then turn the reference off.</span></label></li>
           <li id="noteStep" class="hidden"><label><input type="checkbox"> <span id="noteStepT"></span></label></li>
@@ -1226,6 +1229,53 @@ $('saveSig').onclick=()=>{
   $('sigYes').onclick=saveSig;$('sigNo').onclick=()=>{$('sigNote').textContent='Kept your old signature look.'};$('sigYes').focus()};
 /* Inside the Claude artifact viewer, files are saved through its downloads capability; opened as a plain file, a normal download link works. */
 let dl=null;if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
+/* ---------- Resolve title file (.setting) ----------
+   A Fusion macro of Text+ nodes, one per run of text: each line, with the accent word split out so it keeps its own
+   font, color and size (Text+ can't do that inside one node without Character Level Styling). Each run sits where the
+   preview has it, so the file matches the preview on a 1080 x 1920 timeline. Free Resolve: put it in the Titles folder
+   (Fusion/Templates/Edit/Titles) and it shows under Effects, Titles; or drag it onto the Fusion page. */
+function textRuns(sp){
+  const out=[],walk=(n,acc)=>{if(n.nodeType===3){for(let i=0;i<n.data.length;i++){const ch=n.data[i];if(ch==='\n')continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const q=r.getClientRects()[0];if(!q)continue;out.push({ch,acc,q})}}else n.childNodes.forEach(c=>walk(c,acc||(c.classList&&c.classList.contains('acc'))))};
+  walk(sp,false);
+  const runs=[];out.forEach(o=>{const L=runs[runs.length-1];if(L&&L.acc===o.acc&&Math.abs(L.top-o.q.top)<o.q.height*.5){L.t+=o.ch;L.x1=Math.max(L.x1,o.q.right);L.y0=Math.min(L.y0,o.q.top);L.y1=Math.max(L.y1,o.q.bottom)}else runs.push({t:o.ch,acc:o.acc,top:o.q.top,x0:o.q.left,x1:o.q.right,y0:o.q.top,y1:o.q.bottom})});
+  const Lr=$('layer').getBoundingClientRect(),k=1080/Lr.width;
+  return runs.map(r=>{const t=r.t.trim();return t?{t,acc:r.acc,cx:((r.x0+r.x1)/2-Lr.left)*k,cy:((r.y0+r.y1)/2-Lr.top)*k}:null}).filter(Boolean);
+}
+const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');return[0,2,4].map(i=>+(parseInt(h.slice(i,i+2),16)/255).toFixed(4))};
+const luaStr=t=>'"'+t.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+function settingFile(name){
+  const nodes=[],inputs=[];let n=0;const c=k=>col(k,scNow);
+  spans.forEach(sp=>{
+    const p=sp._spec,px=parseFloat(sp.style.fontSize);
+    textRuns(sp).forEach(run=>{
+      n++;const id='T'+n,A=run.acc?p.acc:null,f=A&&A.font?A:p,size=px*(A&&A.scale?A.scale:1)*TUNING.dvSize;
+      const text=(A?(A.font?run.t:(p.caps?run.t.toUpperCase():run.t)):(p.caps?run.t.toUpperCase():run.t));
+      const fill=rgb(c(A?(A.hl?(A.color||'ink'):(A.color||p.color)):p.color)),I=[];
+      const put=(k,v)=>I.push(`\t\t\t\t\t\t${k} = Input { Value = ${v}, },`);
+      put('UseFrameFormatSettings',1);put('Width',1080);put('Height',1920);
+      put('StyledText',luaStr(text));put('Font',luaStr(f.font));put('Style',luaStr(FACE(f)));put('Size',size.toFixed(4));
+      if(p.track&&!(A&&A.font))put('CharacterSpacing',(1+p.track).toFixed(3));
+      put('Center',`{ ${(run.cx/1080).toFixed(4)}, ${(1-run.cy/1920).toFixed(4)} }`);
+      put('VerticalJustificationNew',3);put('HorizontalJustificationNew',3);
+      put('Red1',fill[0]);put('Green1',fill[1]);put('Blue1',fill[2]);
+      if(p.stroke&&!(A&&A.font&&SCRIPT.includes(A.font))){const o=rgb(c(p.stroke));put('Enabled2',1);put('Thickness2',(p.strokeW||.08).toFixed(3));put('Red2',o[0]);put('Green2',o[1]);put('Blue2',o[2])}
+      const sh=p.shadow||has(p,'hard')||has(p,'long')||has(p,'glow');
+      if(sh){const sc=p.shadow?[0,0,0]:rgb(c(p.shc||p.fxc||'ink'));put('Enabled3',1);put('Red3',sc[0]);put('Green3',sc[1]);put('Blue3',sc[2]);put('Opacity3',p.shadow?0.6:1);put('Softness3',has(p,'hard')||has(p,'long')?0:has(p,'glow')?8:2)}
+      const bg=A&&A.hl?A.hl:p.box||(has(p,'marker')?(p.hl||p.fxc):null);
+      if(bg){const b=rgb(c(bg));put('Enabled4',1);put('Level4',A&&A.hl?0:1);put('Red4',b[0]);put('Green4',b[1]);put('Blue4',b[2]);put('Round4',p.round?1:.3);put('ExtendHorizontal4',(A&&A.hl?.06:p.round?.5:.25).toFixed(2));put('ExtendVertical4',(A&&A.hl?0:.12).toFixed(2))}
+      nodes.push(`\t\t\t\t${id} = TextPlus {\n\t\t\t\t\tNameSet = true,\n\t\t\t\t\tInputs = {\n${I.join('\n')}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 0, ${n*60} } },\n\t\t\t\t},`);
+      inputs.push(`\t\t\t\tInput${n} = InstanceInput {\n\t\t\t\t\tSourceOp = "${id}",\n\t\t\t\t\tSource = "StyledText",\n\t\t\t\t\tName = ${luaStr((sp._role==='Subtext'?'Subtext':sp._role)+(run.acc?' accent':'')+' '+n)},\n\t\t\t\t},`);
+    });
+  });
+  let last='T1';for(let i=2;i<=n;i++){const m='Merge'+i;nodes.push(`\t\t\t\t${m} = Merge {\n\t\t\t\t\tInputs = {\n\t\t\t\t\t\tBackground = Input { SourceOp = "${last}", Source = "Output", },\n\t\t\t\t\t\tForeground = Input { SourceOp = "T${i}", Source = "Output", },\n\t\t\t\t\t\tPerformDepthMerge = Input { Value = 0, },\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 160, ${i*60} } },\n\t\t\t\t},`);last=m}
+  const mac=name.replace(/[^A-Za-z0-9]/g,'')||'TextStyle';
+  return `{\n\tTools = ordered() {\n\t\t${mac} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tInputs = ordered() {\n${inputs.join('\n')}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput {\n\t\t\t\t\tSourceOp = "${last}",\n\t\t\t\t\tSource = "Output",\n\t\t\t\t},\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = "${mac}"\n}\n`;
+}
+async function saveBlob(name,bl,msg){
+  if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
+  const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent=msg||'Downloading.'}
+$('packBtn').onclick=e=>{e.preventDefault();fetch($('packBtn').getAttribute('href')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>saveBlob('text-style-lab-resolve-presets.zip',bl,'Downloading. Unzip it and follow README.txt.'),()=>{$('copied').textContent="Couldn't get the presets here. Open the page in a browser on a computer to download them."})};
+$('setBtn').onclick=()=>{const r=curRec(),nm=(isNote()?'Note ':'')+r.name;saveBlob(nm.replace(/[^A-Za-z0-9 +-]/g,'')+'.setting',new Blob([settingFile(nm)],{type:'text/plain'}),'Downloading. In Resolve, put it in the Titles folder (see below), restart, and find it under Effects, Titles.')};
 $('refBtn').onclick=()=>{refPng().toBlob(async bl=>{
   const name='text-reference-1080x1920.png';
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}

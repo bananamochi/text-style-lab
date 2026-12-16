@@ -271,3 +271,14 @@ The **Adding a: Title / Note** switch at the top of Customize. A note is quiet c
   which shows them in each of the 7 styles' fonts.
 - The "Looks plain" check is skipped for notes. Export adds the start time and length, and a Resolve step to place
   the Text+ clip there.
+
+## Resolve title files (.setting)
+
+Export's **Download Resolve title (.setting)** writes a Fusion macro of Text+ nodes, one per run of text: each line,
+with the accent word split out so it keeps its own font, color and size (Text+ can only do that inside one node
+through Character Level Styling, which is hard to write into a file reliably). Each run sits where the preview has
+it, so the file matches the preview on a 1080 x 1920 timeline; the macro exposes each run's words in the Inspector.
+Shading: Element 2 outline, 3 shadow, 4 background (Level Line for boxes and per-line caption boxes, Level Text for
+a highlighted word). Shadows and outline thickness are approximate. `resolve-presets/` holds the generated pack (every
+category's 4 looks, and the 3 note styles in each style's font) with install steps in its README.txt. Not yet checked
+inside Resolve itself: open one file there before sharing the pack widely.
