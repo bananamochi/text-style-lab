@@ -267,5 +267,7 @@ The **Adding a: Title / Note** switch at the top of Customize. A note is quiet c
 - The title and the note each keep their own words, look, accent, edits and position; switching back loses nothing.
 - Timing: "Starts at" takes the current video frame; "On screen for" defaults to about 1 second per 3 words plus 1
   (never under 2), long enough to read twice. While the video plays, the note shows only in that window.
+- The note styles live in `library.js` (`window.noteLooks`), shared by the app and the review board's Notes tab,
+  which shows them in each of the 7 styles' fonts.
 - The "Looks plain" check is skipped for notes. Export adds the start time and length, and a Resolve step to place
   the Text+ clip there.

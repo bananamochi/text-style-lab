@@ -176,7 +176,9 @@ details.all{margin-top:6px}details.all summary{cursor:pointer;font-weight:600;mi
 .morefx>summary:hover{background:#eceae2}
 .morefx>summary:focus-visible{outline:3px solid #3d6bff;outline-offset:2px}
 .morefx[open]>summary{margin-bottom:6px}
-.nextrow{display:flex;justify-content:flex-start;margin-top:22px}.nextrow.mob{display:none}
+.nextrow{display:flex;justify-content:flex-start;margin-top:22px}
+/* Next: Export sits at the bottom of Customize, the last step on the right. */
+.cust .nextrow .big{width:100%}
 button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
 .todo{list-style:none;margin:6px 0 14px;padding:0;display:flex;flex-direction:column;gap:10px;font-size:14.5px}
 .todo label{display:flex;gap:10px;align-items:flex-start}.todo input{width:20px;height:20px;flex:0 0 20px;margin:1px 0 0;accent-color:#141414}
@@ -185,7 +187,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}
   .stage{position:sticky;top:0;z-index:5;background:var(--bg);max-width:none;display:grid;grid-template-columns:132px minmax(0,1fr);gap:4px 12px;align-items:start;padding:8px 0;border-bottom:1px solid var(--line)}
   .stage .phone{grid-row:1 / span 3;box-shadow:3px 3px 0 var(--shadow)}.stage .hint,#sampleRow,.player input[type=range]{display:none}
-  .cust{max-width:none}.nextrow.mob{display:flex}.lookcol .nextrow{display:none}}
+  .cust{max-width:none}}
 @media(max-width:520px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -254,7 +256,6 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
             <p class="why" id="whyLine" aria-live="polite"></p>
             <div class="prow" style="justify-content:flex-start;margin-top:12px"><button class="mini" id="moreBtn"></button><button class="mini" id="useSig">Use my signature look</button></div>
             <div class="looks more hidden" id="moreLooks"></div>
-            <div class="nextrow"><button class="primary big" id="next">Next: Export</button></div>
           </section>
           <section class="card cust" aria-labelledby="custH">
             <div class="hd"><h2 id="custH">Customize</h2><button class="linkb" id="reset">Reset look</button></div>
@@ -313,7 +314,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
               <div class="seg" role="group" aria-label="Footage behind the text" id="kindPick"><button data-k="auto">Auto</button><button data-k="light">Light</button><button data-k="dark">Dark</button><button data-k="busy">Busy</button></div>
               <p class="small" id="kindNote"></p>
             </details>
-            <div class="nextrow mob"><button class="primary big" id="next2">Next: Export</button></div>
+            <div class="nextrow"><button class="primary big" id="next">Next: Export</button></div>
           </section>
         </div>
       </div>
@@ -393,12 +394,7 @@ const list=k=>((window[k]||{})[st.cat]||[]);
 /* Note mode: a short note partway through the video. Its 3 quiet styles use the title look's font,
    so the video stays at 2 fonts. Words, look and position are kept separately for the title and the note. */
 const isNote=()=>st.tm==='note';
-function noteLooks(){
-  const F=st.noteFont||{font:'Inter',w:600,i:0},px=Math.max(minPx(F.font),Math.ceil(50/capOf(F.font)));
-  const base=o=>Object.assign({font:F.font,w:F.w,i:F.i||0,px,lh:1.08},o),sub=base({color:'white',shadow:true}),W=['the step most people skip',''];
-  return[{id:'n-plain',name:'Plain note',simple:1,place:'bottom',words:W,title:base({color:'white',shadow:true}),sub},
-    {id:'n-caption',name:'Caption box',simple:1,place:'bottom',words:W,title:base({color:'ink',box:'white',perLine:1}),sub},
-    {id:'n-highlight',name:'Highlight one word',simple:1,place:'bottom',words:W,title:base({color:'white',shadow:true,acc:{text:'skip',color:'ink',hl:BUTTER}}),sub}]}
+const noteLooks=()=>window.noteLooks(st.noteFont||{font:'Inter',w:600,i:0});
 const firstSix=()=>isNote()?noteLooks():list('LOOKS');
 const rest=()=>isNote()?[]:list('MORE').concat(list('EXTRA'));
 const allLooks=()=>(!isNote()&&sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
@@ -1207,7 +1203,7 @@ let rl=null;const renderLooksSoon=()=>{clearTimeout(rl);rl=setTimeout(renderLook
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;draw();renderLooks()});
 const goStage=n=>{st.stage=Math.max(0,Math.min(1,n));draw();if(st.stage===0)renderLooks();const top=document.querySelector('.stages').getBoundingClientRect().top;if(top<0)scrollTo({top:scrollY+top-10,behavior:'smooth'})};
 document.querySelectorAll('#stages button').forEach(b=>b.onclick=()=>goStage(+b.dataset.s));
-$('back').onclick=()=>goStage(st.stage-1);$('next').onclick=()=>goStage(st.stage+1);$('next2').onclick=()=>goStage(1);
+$('back').onclick=()=>goStage(st.stage-1);$('next').onclick=()=>goStage(1);
 
 $('useSig').onclick=()=>{if(sig[st.cat])pick(sig[st.cat])};
 $('spaced').onchange=e=>{st.tune.spaced=e.target.checked;draw()};

@@ -343,6 +343,16 @@
   };
   /* At most 2 fonts per video: title, accent and subtext together. */
   STYLES.forEach(r => { if (window.TSL.fontsOf(r.title, r.sub).length > 2) throw new Error(r.id + ' uses more than 2 fonts') });
+  /* Note styles: quiet text partway through a video, in the title look's font (F: {font, w, i}) so the video
+     stays at 2 fonts. Capitals about 50 px tall; placed in the lower middle. Shared by the app and the review board. */
+  window.noteLooks = (F, tag) => {
+    const cap = (window.CAPS || {})[F.font] || .7, px = Math.ceil(50 / cap), W = ['the step most people skip', ''], sfx = tag ? '-' + tag : '';
+    const base = o => Object.assign({ font: F.font, w: F.w, i: F.i || 0, px, lh: 1.08 }, o), sub = base({ color: 'white', shadow: true });
+    return [
+      { id: 'n-plain' + sfx, name: 'Plain note', direction: 'Note', alias: 'Plain', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true }), sub },
+      { id: 'n-caption' + sfx, name: 'Caption box', direction: 'Note', alias: 'Caption box', simple: 1, place: 'bottom', words: W, title: base({ color: 'ink', box: 'white', perLine: 1 }), sub },
+      { id: 'n-highlight' + sfx, name: 'Highlight one word', direction: 'Note', alias: 'Highlight', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true, acc: { text: 'skip', color: 'ink', hl: BUTTER } }), sub }];
+  };
   window.STYLES = STYLES; window.SIMPLE = {};
   const styleBy = Object.fromEntries(STYLES.map(r => [r.id, r]));
   for (const c in SIMPLE_CATS) window.SIMPLE[c] = SIMPLE_CATS[c].map(([id, t, sw, a]) => {
