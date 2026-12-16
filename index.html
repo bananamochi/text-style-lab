@@ -361,9 +361,8 @@ const ORDER=['food','beauty','fitness','pets','home','books','gardening','diy','
 const TOPS={top:330,middle:640,bottom:860};
 /* Style layers: pick up to one from each group and stack them. */
 const GROUPS=[['bg','Background',[['box','Box'],['pill','Pill'],['marker','Highlighter']]],
-  ['edge','Edge',[['outline','Outline'],['routline','Reverse outline'],['hollow','Hollow']]],
-  ['sh','Shadow',[['shadow','Soft shadow'],['hard','Retro shadow'],['long','Long shadow']]],
-  ['mo','Motion',[['wave','Wave']]]];
+  ['edge','Edge',[['outline','Outline']]],
+  ['sh','Shadow',[['shadow','Soft shadow'],['hard','Retro shadow'],['long','Long shadow']]]];
 const ROLES=[['white','White'],['cream','Cream'],['ink','Ink'],['accent','Bold color from your video'],['tint','Soft color from your video'],['deep','Dark color from your video']];
 const WN={300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
 const {lum,ratio,col,isLight,adapt,lineEl,fxs,has}=TSL;
@@ -1009,7 +1008,7 @@ function renderTune(r){
   /* At most 2 fonts: with an accent in its own font, the subtext follows the title font, so its font picker steps aside. */
   const two=subOn&&!!(spans[1]&&spans[1]._spec&&spans[1]._spec._two);$('subFontW').classList.toggle('hidden',!subOn||two);$('subTwo').classList.toggle('hidden',!two);
   if(subOn)sw($('cSub'),r.sub.color,c=>{st.tune.subColor=c;st.tune.mine=1;delete st.tune.subAuto},textVs(DS));
-  $('fxWarn').textContent=SCRIPT.includes(T.font)?'Locked for script fonts: All caps, Spaced out, Outline, Reverse outline, Hollow and Wave. They make joined letters hard to read.':'';
+  $('fxWarn').textContent=SCRIPT.includes(T.font)?'Locked for script fonts: All caps, Spaced out and Outline. They make joined letters hard to read.':'';
   $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color. A line through a swatch means that color would be hard to read on the footage behind the title'+(haloOf(D)||D.box||D.stroke?'.':'; a soft dark halo, a box or an outline fixes that.');
   $('size').value=st.tune.size||100;$('sizeV').textContent=(st.tune.size||100)+'%';$('caps').checked=!!T.caps;
   {const scr=SCRIPT.includes(T.font),why='Locked for script fonts: their letters join up, so all caps and spacing read badly.';

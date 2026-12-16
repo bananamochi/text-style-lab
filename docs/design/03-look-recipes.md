@@ -246,3 +246,11 @@ serif; Home, Gardening, Work and Daily take Pill tag; DIY, Education and Money t
 Sticker's places go to Comic outline (Food, Gardening) and Reverse outline (Relationships). Customize no
 longer offers the Sticker and Glow effects. The renderer still supports both fields, and the soft dark halo
 (a readability fix) still uses a dark glow behind the letters.
+
+### Trimmed for fewer choices
+
+Rare effects (Hollow, Double outline, Long shadow, Wave, Bold outline, Reverse outline) and one-offs (Sticky
+note, Typewriter, Warm slab, Menu board, Dark academia, Too scary) are out of the library (`TRIMMED` in
+`library.js`). Each category's library now holds 6 to 9 looks after its 4 recommended ones, 16 looks in all.
+Customize drops the effects no remaining look uses: Reverse outline, Hollow and Wave. Long shadow stays
+(Strong caps uses it).

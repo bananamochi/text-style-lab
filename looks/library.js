@@ -106,20 +106,14 @@
       title: { font: 'Barlow Condensed', w: 800, i: 1, px: 210, caps: 1, track: .02, color: 'white', shadow: true },
       sub: { font: 'Barlow Condensed', w: 600, px: 80, caps: 1, track: .08, color: '#ffd166', shadow: true } }
   ];
+  /* Trimmed for fewer choices: rare effects (Hollow, Double outline, Long shadow, Wave, Bold outline, Reverse outline)
+     and one-offs (Sticky note, Typewriter, Warm slab). The renderer still supports their effects. */
+  const TRIMMED = ['hollow', 'double-outline', 'long-shadow', 'wave', 'bold-outline', 'reverse-outline', 'sticky-note', 'typewriter', 'slab-badge'];
+  for (let k = LIB.length - 1; k >= 0; k--) if (TRIMMED.includes(LIB[k].id)) LIB.splice(k, 1);
 
   /* Looks that only fit one niche. */
-  const SPECIALS = {
-    food: [{ id: 'menu-board', name: 'Menu board', direction: 'Fine dining', alias: 'Poster', words: ["the chef's table", '6 courses, 1 night'],
-      title: { font: 'Abril Fatface', w: 400, px: 100, color: 'cream', stroke: 'ink', strokeW: .04, shadow: true },
-      sub: CAPSUB({ w: 500, px: 55, track: .3, color: 'tint' }),
-      light: { title: { color: 'ink', stroke: null, shadow: false }, sub: { color: 'deep', shadow: false } } }],
-    books: [
-      { id: 'dark-academia', name: 'Dark academia', direction: 'Mood', alias: 'Blackletter', words: ['dark academia', '5 books for autumn'],
-        title: { font: 'Fruktur', w: 400, px: 112, color: 'cream', fx: 'hard', fxc: 'deep' }, sub: SUB() },
-      { id: 'too-scary', name: 'Too scary', direction: 'Horror', alias: 'Creepy', words: ['too scary to finish', '(I finished it)'],
-        title: { font: 'Creepster', w: 400, px: 120, track: .04, color: 'tint', stroke: 'ink', strokeW: .07 }, sub: SUB({ px: 54 }),
-        light: { sub: { color: 'ink', shadow: false } } }]
-  };
+  /* One-category looks (Menu board, Dark academia, Too scary) were trimmed for fewer choices. */
+  const SPECIALS = {};
 
   /* Each category: the looks it uses (first 6 = recommended), with its own sample words [title, subtext]. */
   const CATLOOKS = {
@@ -216,10 +210,11 @@
     money: ['big-number', 'bold-label', 'editorial-serif', 'double-outline', 'retro-shadow', 'highlighter'],
     relationships: ['date-script', 'editorial-serif', 'big-number', 'soft-lowercase', 'reverse-outline', 'pill-tag'],
     daily: ['big-number', 'recipe-card', 'editorial-serif', 'pill-tag', 'hollow', 'soft-lowercase'] };
+  for (const c in SIX) SIX[c] = SIX[c].filter(id => !TRIMMED.includes(id));
   const SIMILAR = [['handwritten-note', 'recipe-card'], ['script-signature', 'date-script'], ['editorial-serif', 'menu-plaque']];
   CATLOOKS.money.push(['highlighter', 'budget win', 'under by $80']); CATLOOKS.fitness.push(['highlighter', 'rest day', 'stretch and walk'], ['recipe-card', 'stretch with me', '10 minutes, after the run']);
   /* Retired: Neon glow (its font was hard to read on video), Poster tag, Label card, Magazine, Sticker, the glow looks (Glam glow, Loading) and Butter panel. */
-  for (const c in CATLOOKS) CATLOOKS[c] = CATLOOKS[c].filter(e => !['glow', 'poster-tag', 'label-card', 'magazine', 'sticker', 'butter-panel'].includes(e[0]));
+  for (const c in CATLOOKS) CATLOOKS[c] = CATLOOKS[c].filter(e => !['glow', 'poster-tag', 'label-card', 'magazine', 'sticker', 'butter-panel'].includes(e[0]) && !TRIMMED.includes(e[0]));
   CATLOOKS.food.push(['pill-tag', 'WEEKNIGHT DINNER', 'ready in 20 minutes']); CATLOOKS.food.push(['comic-outline', 'SO GOOD', '3 ingredients only']); CATLOOKS.gardening.push(['comic-outline', 'FIRST TOMATO', 'day 64']);
   /* The wave is playful: only for upbeat, casual categories. */
   ['food', 'beauty', 'gardening', 'education', 'relationships'].forEach(c => { CATLOOKS[c] = CATLOOKS[c].filter(e => e[0] !== 'wave') });
@@ -237,9 +232,9 @@
     SIDELINED[c] = rest.filter(e => near(e[0])).map(e => e[0]);
     CATLOOKS[c] = six.concat(rest.filter(e => !near(e[0])));
   }
-  for (const c in SIX) { const k = SIX[c].map(id => Object.keys(KIND).find(x => KIND[x].includes(id))); if (new Set(k).size !== 6) throw new Error(c + ' repeats a kind') }
-  /* No title font twice in a category's six (checked once LIB is final, below). */
-  const checkFonts = () => { for (const c in SIX) { const f = SIX[c].map(id => byIdAll[id].title.font); if (new Set(f).size !== 6) throw new Error(c + ' uses a title font twice') } };
+  for (const c in SIX) { const k = SIX[c].map(id => Object.keys(KIND).find(x => KIND[x].includes(id))); if (new Set(k).size !== k.length) throw new Error(c + ' repeats a kind') }
+  /* No title font twice in a category's first looks (checked once LIB is final, below). */
+  const checkFonts = () => { for (const c in SIX) { const f = SIX[c].map(id => byIdAll[id].title.font); if (new Set(f).size !== f.length) throw new Error(c + ' uses a title font twice') } };
 
   /* Where text sits by default in each category: away from where the subject usually is
      (faces sit high in beauty videos, so text goes low; most other subjects sit in the middle or below). */
