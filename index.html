@@ -695,7 +695,7 @@ function tuned(r){
   if(T.spaced!=null)o.title.track=T.spaced?Math.max(o.title.track||0,.12):0;
   if(T.subPos)o.subFirst=T.subPos==='above'?1:0;
   /* Accent word: which words (acc), its style (accS: color, script or hl) and its color (accC). */
-  if(T.acc!=null){if(T.acc==='')delete o.title.acc;else o.title.acc=Object.assign({color:BUTTER},o.title.acc||{},{text:T.acc})}
+  if(T.acc!=null){if(T.acc==='')delete o.title.acc;else o.title.acc=Object.assign({color:BUTTER,font:'Yellowtail',w:400,i:0,scale:1.1},o.title.acc||{},{text:T.acc})}
   {const A=o.title.acc;
    if(A&&T.accS){if(T.accS==='script'){A.font='Yellowtail';A.w=400;A.i=0;A.scale=A.scale>1?A.scale:1.1;if(A.hl){A.color=A.hl;delete A.hl}if(!A.color||A.color==='ink')A.color=BUTTER}
      else if(T.accS==='hl'){A.hl=A.hl||(A.color&&!['ink','deep'].includes(A.color)?A.color:BUTTER);A.color='ink';delete A.font;delete A.w;delete A.i;A.scale=1}
