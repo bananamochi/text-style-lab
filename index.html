@@ -17,7 +17,8 @@ h1{font-size:clamp(30px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .lead{font-size:16px;margin:0;max-width:66ch;color:var(--muted)}
 .grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:32px;align-items:start}
 .stage{display:flex;flex-direction:column;align-items:center;gap:12px;position:sticky;top:16px;width:100%;max-width:320px}
-.phone{position:relative;width:100%;aspect-ratio:9/16;background:#0d0d0d;overflow:hidden;border:2px solid var(--shadow);box-shadow:5px 5px 0 var(--shadow);touch-action:none;border-radius:6px}
+/* Exactly 9:16 inside: the frame is drawn with a ring shadow, not a border, so it takes no room from the video. */
+.phone{position:relative;width:100%;aspect-ratio:9/16;background:#0d0d0d;overflow:hidden;box-shadow:0 0 0 2px var(--shadow),5px 5px 0 2px var(--shadow);touch-action:none;border-radius:6px}
 .phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .scene{position:absolute;inset:0}
 .layer{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
@@ -475,6 +476,33 @@ const PRESETS={
   caps:[['Clean','#ffffff','#141414','#ffd23f'],['Sunny','#ffd23f','#141414','#ffffff'],['Ember','#ff5a36','#141414','#ffffff']],
   serif:[['Cream','#f6efe3','#141414','#e9c9a0'],['Blush','#ffd6dc','#141414','#ffffff'],['Gold','#f3c969','#141414','#f6efe3']],
   soft:[['Peach','#fff3e6','#141414','#ffb58a'],['Lilac','#e3d6ff','#141414','#ffffff'],['Sunny','#ffd23f','#141414','#ffffff']]};
+/* Category colors: 3 per category, matched to its mood (bright and athletic for fitness, warm and earthy for food and home).
+   fromCat() turns one color into a full preset for the kind of look, following the color rules: on a box it is the fill,
+   on an outline look it is the letters with a dark shade of it as the outline, on thin letters it is softened. */
+const CATCOL={
+  food:[['Tomato','#e8452c'],['Butter','#ffd166'],['Basil','#2f7d4a']],
+  beauty:[['Blush','#f6b6c4'],['Berry','#b0306a'],['Champagne','#f1d7a8']],
+  fitness:[['Volt','#d7ff3a'],['Electric','#2f6bff'],['Blaze','#ff4a1c']],
+  pets:[['Sunny','#ffc93c'],['Sky','#7cc6fe'],['Bubblegum','#ff8fb1']],
+  home:[['Sage','#a3b899'],['Terracotta','#c8643b'],['Oat','#eadfc8']],
+  books:[['Burgundy','#7a1f2b'],['Ivory','#f4ecd8'],['Forest','#2d4a3a']],
+  gardening:[['Leaf','#6fbf4a'],['Bloom','#f28cb1'],['Soil','#7a5230']],
+  diy:[['Safety','#ff7a00'],['Steel','#4a6fa5'],['Plywood','#e2c290']],
+  outdoor:[['Pine','#1f4d3a'],['Sunset','#ff8a3d'],['Lake','#3d8fc6']],
+  tech:[['Cyan','#22d3ee'],['Violet','#8b5cf6'],['Signal','#a3e635']],
+  education:[['Marker','#ffe14d'],['Ink blue','#2448a8'],['Coral','#ff7a6b']],
+  work:[['Navy','#1b2a6b'],['Sky','#9cc3ff'],['Mustard','#e0b43a']],
+  money:[['Mint','#2fbf71'],['Gold','#e5b73b'],['Deep green','#0f4d32']],
+  relationships:[['Rose','#ff6b8b'],['Wine','#8e2040'],['Peach','#ffc4a8']],
+  daily:[['Coral','#ff7a6b'],['Lemon','#fff176'],['Lavender','#c9b6ff']]};
+function fromCat(c,kind){const q=hsv(c),dark=lum(c)<.18,pale=fromHsv(q.h,.2,1),deep=fromHsv(q.h,Math.min(1,q.s+.1),.22),ink='#141414';
+  const on=x=>ratio(ink,x)>=4.5?ink:'#ffffff';
+  if(kind==='box')return[on(c),c,'#ffffff'];
+  if(kind==='marker')return dark?[c,fromHsv(q.h,.18,1),'#ffffff']:[deep,fromHsv(q.h,.35,1),'#ffffff'];
+  if(kind==='outline')return dark?['#ffffff',c,'#ffffff']:[c,deep,'#ffffff'];
+  if(kind==='caps')return dark?['#f6efe3',c,pale]:[c,ink,'#ffffff'];
+  /* Thin letters: a strong color is softened so it doesn't buzz (rule 7). */
+  return dark?['#f6efe3',c,pale]:[q.s>.5?fromHsv(q.h,.32,1):c,ink,'#ffffff']}
 const SERIFS=['Playfair Display','Instrument Serif','EB Garamond','Aboreto','Special Elite','Roboto Slab','Fraunces','DM Serif Display','Courier Prime'];
 function lookKind(r){const t=r.title,L=layersOf(t);if(L.bg==='marker')return'marker';if(L.bg||r.panel)return'box';if(L.edge&&L.edge!=='hollow')return'outline';
   if(SCRIPT.includes(t.font)||SERIFS.includes(t.font))return'serif';if(TSL.heavy(t)&&(t.caps||['Bebas Neue','Anton','Bungee'].includes(t.font)))return'caps';return'soft'}
@@ -503,12 +531,15 @@ function presetsFor(r,D0,DS0,sc){let D;
     const vt=Z.onT(f);if(vt!==foot||!foot.length||vt.every(b=>ratio(t,b)>=needT)){}
     else{const lightFoot=foot.reduce((a,b)=>a+lum(b),0)/foot.length>.45;const t2=lightFoot&&hsv(t).s<.25?'#1d1915':shiftTo(t,foot,needT);
       if(t2&&(!lightFoot||t2==='#1d1915'||hsv(t2).v>.15))t=t2;else if(!D.box&&!D.stroke&&ratio(t,C('ink'))>=TUNING.minContrast)halo=true;else return null}
-    let s2=null;if(subOn){const vs=halo?[C('ink')]:Z.onS;s2=vs.every(b=>ratio(sub,b)>=TUNING.minContrast)?sub:quietSub(t,vs)}
+    let s2=null;if(subOn){const vs=halo?[C('ink')]:base.panel?[f]:Z.onS;s2=vs.every(b=>ratio(sub,b)>=TUNING.minContrast)?sub:quietSub(t,vs)}
     return{name,t,f:Z.key?f:null,s:s2,halo,dots:[t,Z.key?f:null,s2].filter(Boolean)}};
   const v=colorPairs(hsv(C('accent')).h,Z.k,foot,false,!TSL.heavy(D))[0];
   /* On a halo, a pale version of the video's color reads best (pastels at full strength blur into light footage). */
   if(v&&frames.length){const vt=haloOf(B)&&!B.box&&!B.stroke&&lum(v.t)>.3?fromHsv(hsv(v.t).h,.1,1):v.t;const x=make('Your video',vt,v.f,quietSub(vt,Z.onS)||'#ffffff');if(x)out.push(x)}
-  for(const [n,t,f,sub] of PRESETS[lookKind(base)]){const x=make(n,t,f,sub);if(x)out.push(x)}
+  const lk=lookKind(base),sets=CATCOL[st.cat]?CATCOL[st.cat].map(([n,c])=>[n,...fromCat(c,lk)]):PRESETS[lk];
+  for(const [n,t,f,sub] of sets){const x=make(n,t,f,sub);if(x)out.push(x)}
+  /* If the footage rules out a category color, fill in from the designed sets for this kind of look. */
+  for(const [n,t,f,sub] of PRESETS[lk]){if(out.length>=5)break;if(out.some(o=>o.name===n))continue;const x=make(n,t,f,sub);if(x)out.push(x)}
   return out.slice(0,5)}
 function applyPreset(x){const T=st.tune;['color','subColor','panelColor','cBg','cEdge','cSh','cDbl','mine','subAuto'].forEach(k=>delete T[k]);
   if(x.orig){delete T.preset;delete T.halo;return}

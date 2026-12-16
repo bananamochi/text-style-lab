@@ -195,3 +195,9 @@ Color pairs are replaced by **color presets**, the way template tools offer a fe
 Each preset sets the title color, the look's second color (box, highlighter, outline, shadow, glow or panel) and a quiet subtext color. Before it is offered it is checked on the footage: the second color shifts lighter or darker until the text reaches 4.5:1 on a box or highlighter or 3:1 against an outline; bare text must reach 3:1 against the footage (4.5:1 for thin letters). If it can't, the title shifts darker (light footage) or a soft dark halo is added; if neither works the preset is not shown. A preset changes only the look you are on.
 
 **Matching:** the single colors live under More. Change the title color and the box, outline or shadow shifts to stay readable against it; change the second color and the title shifts instead. The subtext follows as a pale tint of the title's hue, or white or ink, until you pick a subtext color yourself. "Reset to preset" puts the preset back.
+
+### Category colors
+
+The three designed presets come from the category's own colors (`CATCOL` in `index.html`): bright and athletic for fitness (Volt, Electric, Blaze), warm for food (Tomato, Butter, Basil), soft for beauty (Blush, Berry, Champagne), and so on for all 15 categories. `fromCat()` turns one color into a full preset for the kind of look: the fill on a box, a pale fill with dark letters on a highlighter, the letters with a dark shade as the outline on outline looks, the title on bold caps, and a softened version on thin serif or handwritten letters. Very dark colors (Navy, Pine, Burgundy) flip to cream letters with the dark color behind or around them. If the footage rules a category color out, a designed set for the kind of look fills the gap.
+
+The preview frame is exactly 9:16 inside: its outline is drawn outside the video area.
