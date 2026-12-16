@@ -271,6 +271,14 @@ html,body{min-width:1024px}
 @media all{body{overflow-x:auto}.wrap{min-width:1024px}}
 .fsnote{display:none;font-size:12.5px;color:var(--muted);white-space:nowrap}
 @media(max-width:1279px){.fsnote{display:inline}}
+
+/* Simpler color rows: only readable swatches, the + picker for your own; no hex box or eyedropper button. */
+.sw .hexin,.sw .eye{display:none!important}
+.weak{opacity:1;background-image:none!important}
+.trt[aria-pressed=true]{outline:0}
+input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;min-height:40px}
+#nDur{width:84px}
+#checks[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -607,6 +615,9 @@ const noteSugg=()=>sugg(noteWords(),!isNote());
 /* Reading time: at most 6 words a second on screen, so a text never shows for less than its words / 6 seconds
    (and never under half a second). Trims, the length box and splits stop there. */
 const READ_WPS=6;
+/* The warnings under "Edit title" (too small, shrunk, too quick to read, safe zone) are turned off while their wording
+   is refined; they are still worked out, so turning this on shows them again. */
+const SHOW_CHECKS=false;
 const wordsOf=it=>it.id===st.cur?noteWords():((it.wT||'')+' '+(it.tm!=='note'&&it.mode!=='one'?it.wS||'':'')).trim().split(/\s+/).filter(Boolean).length||3;
 const minDur=it=>Math.max(.5,Math.ceil(wordsOf(it)/READ_WPS*10)/10);
 const noteDur=()=>st.nDur||noteSugg();
@@ -1290,6 +1301,7 @@ function checks(){
   const bad=out.filter(o=>o[0]!=='ok'&&!/^<b>(Hard to read|Looks plain)/.test(o[1]));
   /* Quiet when everything passes: only a problem is worth the space. */
   $('checks').innerHTML=bad.map(([k,h])=>`<li class="${k}">${h}</li>`).join('');
+  $('checks').hidden=!SHOW_CHECKS;
 }
 
 /* ---------- fine-tune controls ---------- */
@@ -1363,7 +1375,7 @@ function renderTune(r){
   const sw=(el,cur,on,vs)=>{if(el.contains(document.activeElement)&&document.activeElement.type==='color')return;
     const weak=h=>vs&&vs.length&&Math.min(...vs.map(b=>ratio(h,b)))<TUNING.minContrast;const opts=ROLES.map(([k,n])=>[k,n,col(k,sc)]).concat(vids.map(h=>[h,'Color from your video '+h,h]));
     const known=opts.some(o=>o[0]===cur),own=cur&&cur[0]==='#'&&!known?cur:'';
-    el.innerHTML=opts.map(([k,n,h])=>{const w=weak(h);return `<button class="chip${w?' weak':''}" style="background:${h}" data-c="${k}" aria-label="${esc(n)}${w?', hard to read here':''}" title="${esc(n)}${w?' (hard to read here)':''}" aria-pressed="${k===cur}"></button>`}).join('')
+    el.innerHTML=opts.filter(([k,n,h])=>!weak(h)||k===cur).map(([k,n,h])=>{const w=weak(h);return `<button class="chip${w?' weak':''}" style="background:${h}" data-c="${k}" aria-label="${esc(n)}${w?', hard to read here':''}" title="${esc(n)}${w?' (hard to read here)':''}" aria-pressed="${k===cur}"></button>`}).join('')
       +`<label class="own" title="Pick your own color" aria-pressed="${!!own}" style="${own?'background:'+own:''}"><span aria-hidden="true">${own?'':'+'}</span><input type="color" aria-label="Pick your own color" value="${own||'#ff5a5f'}"></label>`
       +`<input class="hexin" type="text" maxlength="7" placeholder="#hex" aria-label="Your own color as a hex code" value="${own}">`
       +(window.EyeDropper?`<button class="mini eye" type="button" style="min-height:36px;padding:0 12px" title="Pick a color from anywhere on the screen">Eyedropper</button>`:'');
@@ -1418,7 +1430,7 @@ function renderTune(r){
   const two=subOn&&!!(spans[1]&&spans[1]._spec&&spans[1]._spec._two);$('subFontW').classList.toggle('hidden',!subOn||two);$('subTwo').classList.toggle('hidden',!two);
   if(subOn)sw($('cSub'),r.sub.color,c=>{st.tune.subColor=c;st.tune.mine=1;delete st.tune.subAuto},textVs(DS));
   $('fxWarn').textContent=SCRIPT.includes(T.font)?'Locked for script fonts: All caps, Spaced out and Outline. They make joined letters hard to read.':'';
-  $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color. A line through a swatch means that color would be hard to read on the footage behind the title'+(haloOf(D)||D.box||D.stroke?'.':'; a soft dark halo, a box or an outline fixes that.');
+  $('colNote').textContent=(frames.length?'Includes colors from your video. ':'')+'Only colors that read well here are shown. Use + for your own.';
   $('size').value=st.tune.size||100;$('sizeV').textContent=(st.tune.size||100)+'%';$('caps').checked=!!T.caps;
   {const scr=SCRIPT.includes(T.font),why='Locked for script fonts: their letters join up, so all caps and spacing read badly.';
    ['caps','spaced'].forEach(id=>{const i=$(id);i.disabled=scr;i.parentElement.classList.toggle('locked',scr);i.parentElement.title=scr?why:''});
