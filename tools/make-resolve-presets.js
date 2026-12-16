@@ -1,6 +1,6 @@
 /* Rebuilds resolve-presets/: every category's 4 recommended looks and the 3 note styles in each style's font,
    generated through the app's own "Download Resolve title (.setting)" button so they match the preview.
-   Run: node tools/make-resolve-presets.js  (needs Playwright), then zip README.txt, Titles and Notes. */
+   Run: node tools/make-resolve-presets.js  (needs Playwright), then zip README.txt, Titles, Notes and Fonts (the files the presets use, from fonts/). */
 const OUT=require('path').resolve(__dirname,'../resolve-presets');
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1440,height:1000},acceptDownloads:true});const errs=[];p.on('pageerror',e=>errs.push(e.message));

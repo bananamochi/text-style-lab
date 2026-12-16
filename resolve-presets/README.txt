@@ -7,10 +7,11 @@ What's inside
   in each title style's font, for text partway through a video. Use the notes that match
   your title's style, so the video stays at 2 fonts.
 
-1. Install the free fonts (Google Fonts), then restart Resolve:
-   Anton, Caveat Brush, DM Serif Display, Instrument Serif, Inter, Montserrat, Poppins, Yellowtail
+1. Install the fonts in the Fonts folder (all free; licenses in Fonts/licenses):
+   Mac: double-click each font, then click Install Font.
+   Windows: right-click each font and choose Install.
 
-2. Copy the folders into Resolve's Titles folder:
+2. Copy the Titles and Notes folders into Resolve's Titles folder:
    Mac:     ~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles
    Windows: %AppData%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\Edit\Titles
    Linux:   ~/.local/share/DaVinciResolve/Fusion/Templates/Edit/Titles

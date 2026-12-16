@@ -274,7 +274,9 @@ The **Adding a: Title / Note** switch at the top of Customize. A note is quiet c
 
 ## Resolve title files (.setting)
 
-Export's **Download Resolve title (.setting)** writes a Fusion macro of Text+ nodes, one per run of text: each line,
+Export's **Download title + fonts** zips the title file with the font files it uses (from `fonts/`, static TTFs
+so Resolve finds each weight by its style name; families without typographic names get them added) and a
+"How to install.txt". **Copy title** puts the same file on the clipboard to paste on Resolve's Fusion page. The title file is a Fusion macro of Text+ nodes, one per run of text: each line,
 with the accent word split out so it keeps its own font, color and size (Text+ can only do that inside one node
 through Character Level Styling, which is hard to write into a file reliably). Each run sits where the preview has
 it, so the file matches the preview on a 1080 x 1920 timeline; the macro exposes each run's words in the Inspector.

@@ -326,12 +326,13 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
       <div id="st1" class="stg card">
         <h2>Export to DaVinci Resolve</h2>
         <p class="sub">Works in the free version. Five steps, about two minutes the first time.</p>
+        <div class="prow" style="justify-content:flex-start;margin:4px 0 6px"><span class="small" style="margin:0">Your computer:</span><div class="seg" role="group" aria-label="Your computer" id="osPick"><button data-os="mac">Mac</button><button data-os="win">Windows</button></div></div>
         <ol class="steps">
-          <li><b>Download your title.</b> A file with your words, colors and position.
-            <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download title file</button></div></li>
-          <li><b>Install the free fonts</b>, if you don't have them: <span id="fontLinks"></span></li>
-          <li><b>Move the file into Resolve's Titles folder.</b>
-            <div class="seg" role="group" aria-label="Your computer" id="osPick" style="margin-top:8px"><button data-os="mac">Mac</button><button data-os="win">Windows</button></div>
+          <li><b>Download your title and its fonts.</b> One .zip with the title file, the free fonts it uses and these steps.
+            <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download title + fonts</button></div></li>
+          <li><b>Open the zip and install the fonts</b> in its Fonts folder. <span id="osFont"></span>
+            <span class="small" style="display:block;margin-top:4px">Already have them? Skip this step.</span></li>
+          <li><b>Move the .setting file into Resolve's Titles folder.</b>
             <div class="path"><code id="osPath"></code><button class="mini" id="pathCopy">Copy</button></div>
             <p class="small" id="osHow"></p></li>
           <li><b>Restart Resolve</b> and set your timeline to 1080 x 1920 (vertical).</li>
@@ -349,11 +350,12 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
           </ol>
           <p class="small">Good for a one-off. To reuse the title in other videos, use steps 1 to 5 above.</p>
           <h4 class="way">Every look at once</h4>
-          <p class="small" style="margin:0 0 8px">A .zip with all the titles and notes, sorted by category. Unzip it into the Titles folder from step 3.</p>
+          <p class="small" style="margin:0 0 8px">A .zip with all the titles and notes, sorted by category, and their fonts. Install the fonts, then move the Titles and Notes folders into the Titles folder from step 3.</p>
           <a class="btn mini" id="packBtn" href="resolve-presets/text-style-lab-resolve-presets.zip" download>Download all presets (.zip)</a>
           <h4 class="way">Build it by hand</h4>
           <p class="small" style="margin:0 0 8px">Put the reference image on the top track, add a <b>Text+</b> title under it for each line with the settings below, line them up with the reference, then turn the reference off.</p>
           <button class="mini" id="refBtn">Download reference image</button>
+          <p class="small" style="margin:10px 0 0">Fonts on Google Fonts: <span id="fontLinks"></span></p>
           <dl class="facts" id="dv"></dl><p class="small">Text+ Size depends on your timeline, so the numbers are a starting point measured on 1080 x 1920.</p></details>
         <div class="prow" style="justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><button class="mini" id="back">Back to looks</button><span><button class="linkb" id="saveSig">Save as my signature look</button> <span class="small" id="sigNote" style="margin:0" aria-live="polite"></span></span></div>
       </div>
@@ -365,6 +367,7 @@ button.big{min-height:52px;padding:0 26px;font-size:16px;border-radius:999px}
 <script src="looks/render.js"></script>
 <script src="looks/categories.js"></script>
 <script src="looks/library.js"></script>
+<script src="fonts/fonts.js"></script>
 <script>
 {
 /* ==========================================================================
@@ -1284,18 +1287,51 @@ function settingFile(name){
   const mac=name.replace(/[^A-Za-z0-9]/g,'')||'TextStyle';
   return `{\n\tTools = ordered() {\n\t\t${mac} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tInputs = ordered() {\n${inputs.join('\n')}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput {\n\t\t\t\t\tSourceOp = "${last}",\n\t\t\t\t\tSource = "Output",\n\t\t\t\t},\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = "${mac}"\n}\n`;
 }
+/* A plain .zip (stored, no compression: fonts are already compressed) made in the browser. */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  files.forEach(f=>{const nm=enc.encode(f.name),d=typeof f.data==='string'?enc.encode(f.data):new Uint8Array(f.data),c=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(12,33,true);h.setUint16(26,nm.length,true);
+    const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x800,true);e.setUint32(16,c,true);e.setUint32(20,d.length,true);e.setUint32(24,d.length,true);e.setUint16(14,33,true);e.setUint16(28,nm.length,true);e.setUint32(42,off,true);
+    parts.push(h,nm,d);cen.push(e,nm);off+=30+nm.length+d.length});
+  const size=cen.reduce((a,x)=>a+(x.byteLength),0),end=new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,size,true);end.setUint32(16,off,true);
+  return new Blob([...parts,...cen,end],{type:'application/zip'});
+}
+/* The font files this title needs (from fonts/, made by tools/fetch-fonts.py). A weight that isn't there falls back to the nearest one. */
+function titleFonts(){
+  const F=(window.FONTFILES||{files:{}}).files,want=new Map();
+  spans.forEach(sp=>{const p=sp._spec;want.set(p.font,[...(want.get(p.font)||[]),[p.w||400,p.i?1:0]]);const A=p.acc;if(A&&A.font&&sp.querySelector('.acc'))want.set(A.font,[...(want.get(A.font)||[]),[A.w||400,A.i?1:0]])});
+  const files=new Set(),missing=[];
+  want.forEach((vs,fam)=>{const have=Object.keys(F).filter(k=>k.startsWith(fam+'|'));if(!have.length){missing.push(fam);return}
+    vs.forEach(([w,i])=>{const k=fam+'|'+w+'|'+i;files.add(F[k]||F[have.map(h=>h.split('|')).sort((a,b)=>(a[2]!=i)-(b[2]!=i)||Math.abs(a[1]-w)-Math.abs(b[1]-w))[0].join('|')])})});
+  return {files:[...files],fams:[...want.keys()],missing};
+}
+const readMe=(nm,fams)=>`${nm}: a title for DaVinci Resolve (free version)\r\n\r\n1. Install the fonts in the Fonts folder.\r\n   Mac: double-click each font, then click Install Font.\r\n   Windows: right-click each font and choose Install.\r\n2. Move "${nm}.setting" into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n   If the Titles folder is not there, make one with that name.\r\n3. Restart Resolve. Set your timeline to 1080 x 1920 (vertical).\r\n4. Edit page > Effects > Titles. Find it under Fusion Titles and drag it onto a track above your video.\r\n   Change the words in the Inspector.\r\n\r\nFonts: ${fams.join(', ')}. They are free and come with their licenses in Fonts/licenses.\r\n`;
+async function titleZip(nm){
+  const fn=nm.replace(/[^A-Za-z0-9 +-]/g,'').trim()||'Title',tf=titleFonts(),L=(window.FONTFILES||{licenses:{}}).licenses;
+  const files=[{name:fn+'.setting',data:settingFile(nm)}];
+  const got=await Promise.all(tf.files.map(f=>fetch('fonts/'+f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
+  got.forEach((d,i)=>{if(d)files.push({name:'Fonts/'+tf.files[i],data:d})});
+  const lic=[...new Set(tf.fams.map(f=>L[f]).filter(Boolean))],ld=await Promise.all(lic.map(l=>fetch('fonts/'+l).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
+  ld.forEach((d,i)=>{if(d)files.push({name:'Fonts/'+lic[i],data:d})});
+  files.push({name:'How to install.txt',data:readMe(fn,tf.fams)});
+  return {blob:makeZip(files),name:fn+'.zip',fonts:got.filter(Boolean).length,need:tf.files.length+tf.missing.length};
+}
 async function saveBlob(name,bl,msg){
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
   const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent=msg||'Downloading.'}
 /* Where Resolve looks for title files, and how to get there, for the creator's computer. */
-const OS={mac:{path:'~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles',how:'In Finder, press Shift + Command + G, paste the folder and press Return. Move the downloaded file into it. If the Titles folder is not there, make one with that name.'},
-  win:{path:'%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles',how:'Open File Explorer, paste the folder into the address bar and press Enter. Move the downloaded file into it. If the Titles folder is not there, make one with that name.'}};
+const OS={mac:{path:'~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles',font:'Double-click each font, then click Install Font.',how:'In Finder, press Shift + Command + G, paste the folder and press Return. Move the .setting file into it. If the Titles folder is not there, make one with that name.'},
+  win:{path:'%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles',font:'Right-click each font and choose Install.',how:'Open File Explorer, paste the folder into the address bar and press Enter. Move the .setting file into it. If the Titles folder is not there, make one with that name.'}};
 let osNow=/Win/i.test(navigator.platform||navigator.userAgent)?'win':'mac';
-function showOS(){$('osPath').textContent=OS[osNow].path;$('osHow').textContent=OS[osNow].how;$('osPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===osNow))}
+function showOS(){$('osPath').textContent=OS[osNow].path;$('osFont').textContent=OS[osNow].font;$('osHow').textContent=OS[osNow].how;$('osPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===osNow))}
 $('osPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{osNow=b.dataset.os;showOS()});showOS();
 $('pathCopy').onclick=()=>navigator.clipboard.writeText(OS[osNow].path).then(()=>$('pathCopy').textContent='Copied',()=>$('pathCopy').textContent='Select it to copy');
 $('packBtn').onclick=e=>{e.preventDefault();fetch($('packBtn').getAttribute('href')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>saveBlob('text-style-lab-resolve-presets.zip',bl,'Downloading. Unzip it and follow README.txt.'),()=>{$('copied').textContent="Couldn't get the presets here. Open the page in a browser on a computer to download them."})};
-$('setBtn').onclick=()=>{const r=curRec(),nm=(isNote()?'Note ':'')+r.name;saveBlob(nm.replace(/[^A-Za-z0-9 +-]/g,'')+'.setting',new Blob([settingFile(nm)],{type:'text/plain'}),'Downloading. Next: steps 2 to 5 below.')};
+$('setBtn').onclick=async()=>{const r=curRec(),nm=(isNote()?'Note ':'')+r.name,z=await titleZip(nm);saveBlob(z.name,z.blob,z.fonts<z.need?'Downloading. Some fonts could not be added: get them with the buttons in step 2.':'Downloading. Next: open the zip and follow steps 2 to 5.')};
 $('refBtn').onclick=()=>{refPng().toBlob(async bl=>{
   const name='text-reference-1080x1920.png';
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
