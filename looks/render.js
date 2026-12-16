@@ -5,6 +5,10 @@ window.TSL = (() => {
   const LIGHT = ['white', 'cream', 'tint'];
   /* Handwritten and script fonts: outlines fill in their thin joins. */
   const SCRIPT = ['Caveat', 'Great Vibes', 'Yellowtail', 'Petit Formal Script', 'Aguafina Script', 'Kalam', 'Permanent Marker', 'Dr Sugiyama', 'Engagement'];
+  /* Heavy display fonts can take an outline. Thinner or elegant letters (serifs, italics, light weights) look
+     cheap with one, so on busy footage they get a soft dark halo instead. */
+  const HEAVY = ['Anton', 'Bangers', 'Bebas Neue', 'Bungee', 'Chela One', 'Climate Crisis', 'Danfo', 'Lilita One', 'Shrikhand', 'Knewave', 'Abril Fatface', 'Creepster', 'Fruktur', 'Doto'];
+  const heavy = sp => HEAVY.includes(sp.font) || (sp.w >= 700 && !sp.i);
   const lum = h => { const n = parseInt(h.slice(1), 16); const c = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
   /* A color is a role (white, ink, cream, accent, tint, deep) or a hex color the creator picked. */
@@ -18,7 +22,8 @@ window.TSL = (() => {
   const isLight = c => c && (c[0] === '#' ? lum(c) > .45 : LIGHT.includes(c));
 
   /* The version of a line for light, dark or busy footage. A look can give its own; otherwise a line with
-     no box or outline turns dark on light footage, and gets an outline and a soft shadow on busy footage (a box for handwritten or hollow letters). */
+     no box or outline turns dark on light footage. On busy footage heavy fonts get an outline and a soft shadow,
+     thinner fonts a soft dark halo, and handwritten or hollow letters a box. */
   function adapt(r, line, kind) {
     const base = r[line], own = (r[kind] || {})[line];
     if (own) return Object.assign({}, base, own);
@@ -35,7 +40,8 @@ window.TSL = (() => {
       /* Busy footage: an outline plus a soft shadow keeps letters clear without a box. Handwritten fonts and
          hollow letters can't take an outline (it fills them in), so they sit on an ink box instead. */
       if (SCRIPT.includes(base.font) || has(base, 'hollow')) return Object.assign({}, base, { box: 'ink', color: lc ? base.color : 'cream', shadow: false });
-      return Object.assign({}, base, { stroke: 'ink', strokeW: .05, color: lc ? base.color : 'white', shadow: true });
+      if (heavy(base)) return Object.assign({}, base, { stroke: 'ink', strokeW: .05, color: lc ? base.color : 'white', shadow: true });
+      return Object.assign({}, base, { fx: [...fxs(base).filter(f => !['glow', 'hard', 'long'].includes(f)), 'glow'].join(' '), shc: 'ink', shk: .7, color: lc ? base.color : 'white', shadow: false });
     }
     return base;
   }
@@ -45,8 +51,10 @@ window.TSL = (() => {
   function lineEl(spec, s) {
     const el = document.createElement('span'), px = spec.px;
     el.style.fontFamily = `"${spec.font}"`; el.style.fontWeight = spec.w; el.style.fontStyle = spec.i ? 'italic' : 'normal'; el.style.fontSize = px + 'px';
-    el.style.color = col(spec.color, s); el.style.letterSpacing = (spec.track || 0) + 'em';
-    el.style.textTransform = spec.caps ? 'uppercase' : spec.lower ? 'lowercase' : 'none';
+    /* Locked: script letters join up, so they are never set in all caps or spaced out. */
+    const scr = SCRIPT.includes(spec.font);
+    el.style.color = col(spec.color, s); el.style.letterSpacing = (scr ? 0 : spec.track || 0) + 'em';
+    el.style.textTransform = spec.caps && !scr ? 'uppercase' : spec.lower ? 'lowercase' : 'none';
     const pd = spec.pad || 1;
     if (spec.box) { el.style.background = col(spec.box, s); el.style.padding = `${Math.round(px * .06 * pd)}px ${Math.round(px * .3 * pd)}px`; el.style.borderRadius = Math.round(px * .16 * pd) + 'px' }
     if (spec.stroke) { el.style.webkitTextStroke = `${Math.round(px * (spec.strokeW || .08)) * 2}px ${col(spec.stroke, s)}` }
@@ -62,8 +70,10 @@ window.TSL = (() => {
     if (F.includes('glow')) ts.push(`0 0 ${o(.05 * k)}px ${hc}`, `0 0 ${o(.16 * k)}px ${hc}`, `0 0 ${o(.3 * k)}px ${hc}`);
     if (ts.length) el.style.textShadow = ts.join(',');
     if (F.includes('marker')) { const t = ['ink', 'deep'].includes(spec.color) || (spec.color && spec.color[0] === '#' && lum(spec.color) < .2) ? 14 : 36; el.style.background = `linear-gradient(transparent 0 ${t}%,${mc} ${t}% 94%,transparent 94%)`; el.style.padding = `0 ${o(.14)}px` }
-    const fg = col(spec.color, s), behind = spec.box ? [col(spec.box, s)] : spec.stroke ? [col(spec.stroke, s)] : F.includes('marker') ? [mc] : s.bg;
-    el._cr = Math.min(...behind.map(b => ratio(fg, b))); el._font = spec.font; el._own = !!(spec.box || spec.stroke || F.includes('marker'));
+    /* A dark halo (an ink glow) wraps every letter, so it counts as the color behind the text. */
+    const halo = F.includes('glow') && spec.shc === 'ink';
+    const fg = col(spec.color, s), behind = spec.box ? [col(spec.box, s)] : spec.stroke ? [col(spec.stroke, s)] : F.includes('marker') ? [mc] : halo ? [hc] : s.bg;
+    el._cr = Math.min(...behind.map(b => ratio(fg, b))); el._font = spec.font; el._own = !!(spec.box || spec.stroke || F.includes('marker') || halo);
     el._set = t => {
       el.textContent = '';
       if (!F.includes('wave')) { el.textContent = t; return }
@@ -72,5 +82,5 @@ window.TSL = (() => {
     };
     return el;
   }
-  return { FIXED, LIGHT, SCRIPT, lum, ratio, col, isLight, adapt, lineEl, fxs, has };
+  return { HEAVY, heavy, FIXED, LIGHT, SCRIPT, lum, ratio, col, isLight, adapt, lineEl, fxs, has };
 })();

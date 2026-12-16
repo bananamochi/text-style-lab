@@ -160,3 +160,8 @@ Fixes made while drafting:
 
 1. Build each approved look as a DaVinci title, then test it in Resolve.
 2. Do the other 14 categories the same way: 6 looks first plus more, reducing repeats across categories.
+
+## Update: locked pairings and busy footage
+
+- **Script fonts are locked out of** All caps, Spaced out, Outline, Reverse outline and Hollow. Their letters join up, so these make them hard to read. The renderer ignores caps and spacing on a script font, the app drops those settings when you switch to one, and the controls show as locked with the reason.
+- **On busy footage only heavy fonts get the automatic outline** (display fonts such as Anton or Bebas Neue, or weight 700+ upright). Thinner or elegant letters (serifs, italics, light weights) get a soft dark halo instead, which looks cleaner and still wraps every letter. The halo counts toward the contrast check. Before and after: `busy-before-after.png`.

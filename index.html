@@ -81,7 +81,8 @@ input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
 .fnt .a{font-size:22px;line-height:1.1;white-space:nowrap}
 .fnt .n{font:500 11.5px/1.2 "Inter Tight",sans-serif;color:var(--muted)}
 .fnt[aria-pressed=true],.trt[aria-pressed=true]{border-color:var(--ink);box-shadow:3px 3px 0 var(--shadow)}
-.trt[aria-pressed=true]{outline:3px solid #d8f35a;outline-offset:2px}.trt[aria-pressed=true] .n::before{content:"\2713  "}
+.trt[aria-pressed=true]{outline:3px solid #d8f35a;outline-offset:2px}
+.trt.locked{opacity:.45;cursor:not-allowed}.trt.locked .n::after{content:" (locked)"}.toggle.locked{opacity:.5;cursor:not-allowed}.trt[aria-pressed=true] .n::before{content:"\2713  "}
 .grpL{display:block;font-size:13px;font-weight:650;margin:16px 0 6px}
 .lctl{margin:10px 0 4px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#faf8f3}.lctl .lbl{margin-top:0}.lctl .rng{display:flex;align-items:center;gap:10px;margin-top:10px}.lctl .rng input{flex:1}.lctl .rng output{min-width:44px;font-size:13px}
 .own{position:relative;width:36px;height:36px;border-radius:50%;border:2px dashed var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:20px;line-height:1;overflow:hidden;cursor:pointer}.own input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;padding:0;border:0}.own[aria-pressed=true]{border-style:solid;outline:3px solid var(--ink);outline-offset:2px}
@@ -473,6 +474,8 @@ function tuned(r){
   if(T.caps!=null)o.title.caps=T.caps?1:0;
   if(T.spaced!=null)o.title.track=T.spaced?Math.max(o.title.track||0,.12):0;
   if(T.subFont){o.sub.font=T.subFont[0];o.sub.w=T.subFont[1];o.sub.i=T.subFont[2]}
+  /* Locked pairings: script letters join up, so no all caps, no spacing and no outline. */
+  [o.title,o.sub].forEach(l=>{if(!SCRIPT.includes(l.font))return;l.caps=0;l.track=0;if(['outline','routline','hollow'].includes(layersOf(l).edge)){l.stroke=null;l.fx=fxs(l).filter(f=>f!=='hollow').join(' ')||null}});
   const k=(T.size||100)/100;
   o.title.px=Math.max(minPx(o.title.font),Math.round(o.title.px*k));o.sub.px=Math.max(minPx(o.sub.font),Math.round(o.sub.px*Math.min(1.15,Math.max(1,k))));
   return o;
@@ -645,9 +648,12 @@ function renderTune(r){
     if(name){rg[0].querySelector('label').textContent=name;const inp=$('rng_'+g);if(document.activeElement!==inp)inp.value=st.tune[key]||100;rg[1].querySelector('output').textContent=(st.tune[key]||100)+'%'}});
   const subOn=!!r.sub&&st.mode==='two';$('cSubL').classList.toggle('hidden',!subOn);$('cSub').classList.toggle('hidden',!subOn);
   if(subOn)sw($('cSub'),r.sub.color,c=>st.tune.subColor=c,textVs(DS));
-  $('fxWarn').textContent=SCRIPT.includes(T.font)&&['outline','routline','hollow','sticker'].includes(L.edge)?'Heads up: outlines can fill in the thin joins of a handwritten font. Check it at full size, or try a thinner outline or Soft shadow.':'';
+  $('fxWarn').textContent=SCRIPT.includes(T.font)?'Locked for script fonts: All caps, Spaced out, Outline, Reverse outline and Hollow. They make joined letters hard to read.':'';
   $('colNote').textContent=(frames.length?'The swatches after Ink come from your video. ':'Load your video to get its colors here. ')+'Use + or a hex code for your own color. Crossed-out swatches would be hard to read here.';
   $('size').value=st.tune.size||100;$('sizeV').textContent=(st.tune.size||100)+'%';$('caps').checked=!!T.caps;
+  {const scr=SCRIPT.includes(T.font),why='Locked for script fonts: their letters join up, so all caps and spacing read badly.';
+   ['caps','spaced'].forEach(id=>{const i=$(id);i.disabled=scr;i.parentElement.classList.toggle('locked',scr);i.parentElement.title=scr?why:''});
+   $('trts').querySelectorAll('.trt').forEach(b=>{const lk=scr&&b.dataset.g==='edge'&&['outline','routline','hollow'].includes(b.dataset.k);b.disabled=lk;b.classList.toggle('locked',lk);b.title=lk?'Locked for script fonts: an outline fills in their thin joins.':''})}
   document.querySelectorAll('#place button').forEach(b=>b.setAttribute('aria-pressed',TOPS[b.dataset.p]===Math.round(st.y)));
   document.querySelectorAll('#align button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.align));
   document.querySelectorAll('#kindPick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.kind));
