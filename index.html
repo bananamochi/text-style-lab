@@ -377,7 +377,7 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <button class="primary addbtn" id="addHere" type="button"></button>
             <div class="lempty hidden" id="lEmpty"></div>
             <div class="stylesbox">
-            <p class="lbl stylesL" id="stylesL"><span class="stepn">2</span>Pick a style <span class="small" style="font-weight:400">best fit for this category first</span></p>
+            <p class="lbl stylesL" id="stylesL"><span class="stepn">2</span>Pick a style <span class="small" style="font-weight:400">a fresh mix for this video</span></p>
             <div class="chips dirs hidden" id="dirs" role="group" aria-label="Directions"></div>
             <div class="looks" id="looks"></div>
             <p class="why" id="whyLine" aria-live="polite"></p>
@@ -601,7 +601,7 @@ function applyItem(it){
   const o=clone(it);Object.keys(o).forEach(k=>{if(o[k]===null)delete o[k]});
   Object.assign(st,ITEM_DEF,{tune:{}},o);
   if(st.tm==='note'){st.mode='one';const T=titleItem();if(T&&T.font)st.noteFont=T.font}
-  if(!st.look||!allLooks().some(r=>r.id===st.look))restore(ranked()[0].r);
+  if(!st.look||!allLooks().some(r=>r.id===st.look))restore(topPick());
   $('wT').value=st.wT||'';$('wS').value=st.wS||'';
 }
 function selectItem(id){st.ltab=null;if(id===st.cur){renderLooks();return}saveCur();st.cur=id;applyItem(curItem());loadFonts();renderLooks();draw()}
@@ -692,6 +692,32 @@ function ranked(pool){
   }
   return out.map(c=>({r:c.r,score:c.v,why:c.why[0]||(frames.length?'A designed look for this category.':whyDefault())}));
 }
+/* Variety across videos: the 4 cards are drawn from the category's whole set (its 4 recommended looks and its
+   library), weighted toward looks that fit this footage. Looks that fit it badly never show; the 4 keep the mix rules
+   above (at most 2 with a box, no two in the same font). The draw is seeded by the video (by the browser session
+   when there is none), so the cards stay put while you work and change with the next video. Styles this browser
+   downloaded recently come up less often. */
+const RECENT_KEY='tsl-recent',RECENT_MAX=8;
+const readRecent=()=>{try{return JSON.parse(localStorage.getItem(RECENT_KEY)||'[]')}catch(e){return[]}};
+const recent0=readRecent();/* read once, so the cards don't reshuffle right after a download */
+function noteRecent(ids){try{const r=readRecent().filter(x=>!ids.includes(x));localStorage.setItem(RECENT_KEY,JSON.stringify(ids.concat(r).slice(0,RECENT_MAX)))}catch(e){}}
+let sessSeed='';try{sessSeed=sessionStorage.getItem('tsl-seed')||'';if(!sessSeed){sessSeed=String(Math.random()).slice(2);sessionStorage.setItem('tsl-seed',sessSeed)}}catch(e){sessSeed=String(Math.random()).slice(2)}
+function seeded(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+  return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const drawKey=()=>(frames.length&&vid.duration?(vid.dataset.name||'')+'|'+Math.round(vid.duration*10):'s'+sessSeed)+'|'+st.cat;
+function picks(){
+  const S=ranked([...firstSix(),...rest()]);if(!S.length)return{four:[],more:[]};
+  const best=Math.max(...S.map(x=>x.score)),rng=seeded(drawKey());
+  const ok=S.filter(x=>x.score>=best-2),pool=ok.length>=6?ok:S.slice().sort((a,b)=>b.score-a.score).slice(0,Math.min(S.length,6)),left=pool.map(x=>Object.assign({},x,{w:x.score-(recent0.includes(x.r.id)?2.5:0)})),four=[];
+  const L=x=>layersOf(x.r.title),F=x=>x.r.title.font;
+  while(four.length<4&&left.length){
+    const boxes=four.filter(o=>{const l=L(o);return l.bg&&l.bg!=='marker'}).length;
+    const wt=left.map(c=>{const l=L(c);let a=c.w;if(l.bg&&l.bg!=='marker')a-=boxes>=2?6:boxes*1.2;four.forEach(o=>{if(F(o)===F(c))a-=3;const lo=L(o);['bg','edge','sh'].forEach(g=>{if(l[g]&&l[g]===lo[g])a-=.35})});return Math.exp(a)});
+    let r=rng()*wt.reduce((a,b)=>a+b,0),k=0;while(k<wt.length-1&&(r-=wt[k])>0)k++;four.push(left.splice(k,1)[0]);
+  }
+  const ids=new Set(four.map(x=>x.r.id));return{four,more:S.filter(x=>!ids.has(x.r.id))};
+}
+const topPick=()=>(isNote()?ranked()[0]:picks().four[0]||ranked()[0]).r;
 const whyDefault=()=>st.kind==='auto'?`Ranked for the ${st.sample} sample footage. Add your video to match it.`:`Ranked for ${st.kind} footage.`;
 const curRec=()=>allLooks().find(r=>r.id===st.look)||firstSix()[0];
 
@@ -1071,8 +1097,9 @@ function renderLooks(){
   $('dirs').innerHTML=[['all','All styles'],...used].map(([k,n])=>`<button data-d="${k}" aria-pressed="${k===st.dir}">${n}</button>`).join('');
   $('dirs').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.dir=b.dataset.d;renderLooks();save()});
   const filt=st.dir!=='all';
-  /* The category's 6 distinct treatments, ordered for this video; the rest of its list is its library. */
-  const R=ranked(filt?[...firstSix(),...rest()].filter(r=>famsOf(r).has(st.dir)):null),six=R,more=filt?[]:ranked(rest());
+  /* Titles: 4 cards drawn for this video (see picks); everything else is in the library. Notes: their 3 styles. */
+  const P=!filt&&!isNote()?picks():null;
+  const six=P?P.four:ranked(filt?[...firstSix(),...rest()].filter(r=>famsOf(r).has(st.dir)):null),more=P?P.more:filt?[]:ranked(rest());
   $('looks').innerHTML='';$('moreLooks').innerHTML='';
   six.forEach((x,i)=>$('looks').appendChild(card(x.r,i,x.why)));
   more.forEach((x,i)=>$('moreLooks').appendChild(card(x.r,i,x.why)));
@@ -1589,7 +1616,7 @@ function refPng(opt){opt=opt||{};
 }
 
 /* ---------- events ---------- */
-function setCat(c){stash();st.cat=c;restore(ranked()[0].r);$('feel').textContent=FEEL[c]||'';loadFonts();renderLooks();draw()}
+function setCat(c){stash();st.cat=c;restore(topPick());$('feel').textContent=FEEL[c]||'';loadFonts();renderLooks();draw()}
 $('cat').innerHTML=ORDER.filter(c=>window.LOOKS[c]).map(c=>`<option value="${c}">${esc(window.CATNAMES[c])}</option>`).join('');
 $('cat').onchange=e=>setCat(e.target.value);
 $('wT').oninput=e=>{st.wT=e.target.value;draw();renderLooksSoon()};
@@ -1875,7 +1902,7 @@ function showOS(){$('osRun').innerHTML=OS[osNow].run;$('osWarn').textContent=OS[
 $('osPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{osNow=b.dataset.os;showOS()});showOS();
 $('pathCopy').onclick=()=>navigator.clipboard.writeText(OS[osNow].path).then(()=>$('pathCopy').textContent='Copied',()=>$('pathCopy').textContent='Select it to copy');
 $('packBtn').onclick=e=>{e.preventDefault();fetch($('packBtn').getAttribute('href')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>saveBlob('text-style-lab-resolve-presets.zip',bl,'Downloading. Unzip it and follow README.txt.'),()=>{$('copied').textContent="Couldn't get the presets here. Open the page in a browser on a computer to download them."})};
-$('setBtn').onclick=async()=>{if(!st.items.some(i=>!isHidden(i))){$('copied').textContent='Every text is on a hidden track. Show a track in the timeline to download it.';return}$('setBtn').disabled=true;try{const z=await textsZip();saveBlob(z.name,z.blob,z.fonts<z.need?'Downloading. Some fonts could not be added: get them from Google Fonts, under Other ways.':'Downloading. Next: open the zip and follow the steps below.')}finally{$('setBtn').disabled=false}};
+$('setBtn').onclick=async()=>{if(!st.items.some(i=>!isHidden(i))){$('copied').textContent='Every text is on a hidden track. Show a track in the timeline to download it.';return}$('setBtn').disabled=true;try{noteRecent(st.items.filter(i=>!isHidden(i)&&i.tm!=='note').map(i=>i.id===st.cur?st.look:i.look).filter(Boolean));const z=await textsZip();saveBlob(z.name,z.blob,z.fonts<z.need?'Downloading. Some fonts could not be added: get them from Google Fonts, under Other ways.':'Downloading. Next: open the zip and follow the steps below.')}finally{$('setBtn').disabled=false}};
 $('refBtn').onclick=()=>{refPng().toBlob(async bl=>{
   const name='text-reference-1080x1920.png';
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
@@ -1904,7 +1931,7 @@ vid.addEventListener('loadeddata',async()=>{
   vid.classList.remove('hidden');$('empty').classList.add('hidden');$('tag').classList.add('hidden');$('clearVid').classList.remove('hidden');
   frames=await sampleFrames();const vc=videoColors(frames);vpal=vc.pal;vtop=vc.top;
   $('vidName').textContent=(vid.dataset.name||'Your video')+(vpal?'':' (few strong colors, so the looks use soft defaults)');
-  if(!Object.keys(st.tune).length&&!st.moved)restore(ranked()[0].r);renderLooks();draw();
+  if(!Object.keys(st.tune).length&&!st.moved)restore(topPick());renderLooks();draw();
 });
 const NOVID=$('vidName').textContent;
 function clearVid(){pauseAll();if(url)URL.revokeObjectURL(url);url=null;vid.removeAttribute('src');vid.load();delete vid.dataset.name;
@@ -1960,9 +1987,9 @@ const fitPhone=()=>{const w=$('phone').clientWidth;$('layer').style.transform=`s
 new ResizeObserver(fitPhone).observe($('phone'));
 new ResizeObserver(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fit())).observe($('looks'));
 itemsInit();$('cat').value=st.cat;$('feel').textContent=FEEL[st.cat]||'';$('wT').value=st.wT;$('wS').value=st.wS;
-if(!allLooks().some(r=>r.id===st.look)){st.look=ranked()[0].r.id;st.tune={};st.y=null}
+if(!allLooks().some(r=>r.id===st.look)){st.look=topPick().id;st.tune={};st.y=null}
 loadFonts();renderLooks();fitPhone();
-window.__lab={TUNING,lua:()=>{saveCur();return resolveScript(st.items.map(it=>({it,name:itemLabel(it)})))},spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,setting:()=>settingFile(clean((isNote()?'On-screen ':'')+curRec().name)),checks:()=>[...$('checks').children].map(l=>l.textContent)};
+window.__lab={TUNING,picks:()=>picks().four.map(x=>x.r.name),key:()=>drawKey(),lua:()=>{saveCur();return resolveScript(st.items.map(it=>({it,name:itemLabel(it)})))},spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,setting:()=>settingFile(clean((isNote()?'On-screen ':'')+curRec().name)),checks:()=>[...$('checks').children].map(l=>l.textContent)};
 }
 </script>
 </body>
