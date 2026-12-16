@@ -212,7 +212,7 @@ $('copy').onclick=async()=>{
   catch(e){out.select();$('copied').textContent='Select the text below and copy it.'}
 };
 /* shrink any line wider than the safe width (930 px) */
-function fit(){document.querySelectorAll('.txt span:not(.acc):not(.ch)').forEach(sp=>{const w=sp.offsetWidth;if(w>930)sp.style.fontSize=parseFloat(sp.style.fontSize)*930/w+'px'})}
+function fit(){document.querySelectorAll('.txt span:not(.acc):not(.ch):not(.ln)').forEach(sp=>{const w=sp.offsetWidth;if(w>930)sp.style.fontSize=parseFloat(sp.style.fontSize)*930/w+'px'})}
 /* rules: capitals at least 38.4 px tall; text inside x 65-1015, y 269-1249, not in the buttons notch x>853, y>1152 */
 function check(){let fails=0;document.querySelectorAll('.tile').forEach(t=>{
   const L=t.querySelector('.layer').getBoundingClientRect(),k=L.width/1080,bad=[];

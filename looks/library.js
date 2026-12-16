@@ -328,7 +328,7 @@
       title: { font: 'Caveat Brush', w: 400, px: 170, color: 'white', shadow: true, lh: .98, acc: { text: 'learn faster', color: BUTTER } },
       sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
     { id: 's-caption', name: 'Caption box', direction: 'Talking', alias: 'Caption', words: ['All of psychology\nin 1 minute', 'part 1'],
-      title: { font: 'Inter', w: 700, px: 92, track: -.01, color: 'ink', box: 'white', lh: 1.12 },
+      title: { font: 'Inter', w: 700, px: 92, track: -.01, color: 'ink', box: 'white', perLine: 1 },
       sub: { font: 'Inter', w: 600, px: 70, color: 'ink', box: 'white' } },
     { id: 's-highlight', name: 'Highlight one word', direction: 'Tip', alias: 'Highlight', words: ["5 signs you're\nsmart with money", 'number 3 surprised me'],
       title: { font: 'Montserrat', w: 800, px: 118, track: -.01, color: 'white', shadow: true, lh: 1.08, acc: { text: 'smart', color: 'ink', hl: BUTTER } },

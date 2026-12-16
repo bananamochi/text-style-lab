@@ -100,6 +100,16 @@ window.TSL = (() => {
       el.textContent = '';
       /* Titles can run over several lines: a line break in the words starts a new line. */
       if (t.includes('\n')) { el.style.whiteSpace = 'pre'; el.style.lineHeight = spec.lh || 1.04 }
+      /* perLine: a box hugs each line of words instead of one block behind them all (the caption-sticker look). */
+      if (spec.box && spec.perLine && t.includes('\n')) {
+        el.style.display = 'inline-flex'; el.style.flexDirection = 'column'; el.style.alignItems = 'inherit';
+        ['background', 'padding', 'borderRadius'].forEach(k => { el.style[k] = '' });
+        const pd2 = spec.pad || 1;
+        t.split('\n').forEach((line, i) => { const l = document.createElement('span'); l.className = 'ln'; l.textContent = line;
+          l.style.cssText = `background:${col(spec.box, s)};padding:${Math.round(px * .08 * pd2)}px ${Math.round(px * .28 * pd2)}px;border-radius:${Math.round(px * .26 * pd2)}px;line-height:1.1;align-self:center`;
+          if (i) l.style.marginTop = Math.round(-px * .04) + 'px'; el.appendChild(l) });
+        return;
+      }
       if (!F.includes('wave')) {
         const at = A && A.text ? t.toLowerCase().indexOf(A.text.toLowerCase()) : -1;
         if (at < 0) { el.textContent = t; return }
