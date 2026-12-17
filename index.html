@@ -1727,7 +1727,8 @@ function settingFile(name){
     });
   });
   let last='T1';for(let i=2;i<=n;i++){const m='Merge'+i;nodes.push(`\t\t\t\t${m} = Merge {\n\t\t\t\t\tInputs = {\n\t\t\t\t\t\tBackground = Input { SourceOp = "${last}", Source = "Output", },\n\t\t\t\t\t\tForeground = Input { SourceOp = "T${i}", Source = "Output", },\n\t\t\t\t\t\tPerformDepthMerge = Input { Value = 0, },\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 160, ${i*60} } },\n\t\t\t\t},`);last=m}
-  const mac=name.replace(/[^A-Za-z0-9]/g,'')||'TextStyle';
+  /* A Fusion tool name is a Lua name: letters, digits and _, never starting with a digit (numbered texts are "01 ..."). */
+  const mac=(n=>/^[0-9]/.test(n)?'Text'+n:n)(name.replace(/[^A-Za-z0-9]/g,'')||'TextStyle');
   return `{\n\tTools = ordered() {\n\t\t${mac} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tInputs = ordered() {\n${inputs.join('\n')}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput {\n\t\t\t\t\tSourceOp = "${last}",\n\t\t\t\t\tSource = "Output",\n\t\t\t\t},\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = "${mac}"\n}\n`;
 }
 /* A plain .zip (stored, no compression: fonts are already compressed) made in the browser. */
