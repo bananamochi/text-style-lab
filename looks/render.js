@@ -38,7 +38,7 @@ window.TSL = (() => {
     /* The outline sits outside the letters, as in Resolve: drawn under the fill, at twice the width so the outside half shows. */
     if (spec.stroke) { el.style.webkitTextStroke = `${Math.round(px * (spec.strokeW || .08)) * 2}px ${col(spec.stroke, s)}`; el.style.paintOrder = 'stroke fill' }
     else if (spec.bold) { el.style.webkitTextStroke = `${Math.max(1, Math.round(px * spec.bold))}px ${col(spec.color, s)}` }
-    const fc = spec.fxc ? col(spec.fxc, s) : '#000', hc = col(spec.shc || spec.fxc || 'accent', s), mc = col(spec.hl || spec.fxc || 'accent', s), o = n => Math.max(1, Math.round(px * n)), F = fxs(spec), ts = [], k = spec.shk || 1;
+    const fc = spec.fxc ? col(spec.fxc, s) : '#000', hc = col(spec.shc || spec.fxc || 'ink', s), mc = col(spec.hl || spec.fxc || 'accent', s), o = n => Math.max(1, Math.round(px * n)), F = fxs(spec), ts = [], k = spec.shk || 1;
     if (spec.shadow) ts.push(`0 ${Math.round(px * .06 * k)}px ${Math.round(px * .22 * k)}px rgba(0,0,0,.6)`);
     if (spec.box && spec.round) { el.style.borderRadius = '999px'; el.style.padding = `${Math.round(px * .12)}px ${Math.round(px * .5)}px` }
     if (F.includes('hollow')) { el.style.color = 'transparent'; el.style.webkitTextStroke = `${o(spec.strokeW || .035)}px ${col(spec.color, s)}` }

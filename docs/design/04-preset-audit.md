@@ -33,6 +33,18 @@ Yellow accents stay yellow on every footage (a choice: they are the house accent
 5. **Lead-in looks** (Lead-in + big word, Step label, Serif + mono) show a tip under Line 3 when it runs past 4 words:
    keep it short, like "STEP 01".
 
+## House colors and the screenshot rule
+
+Every look follows the screenshot study (08-screenshot-study.md):
+
+- Colors no longer come from the footage. Accent and tint are one butter yellow (#ffd84d); deep is a warm charcoal.
+- Shadows, glows and hard shadows are dark. No colored glows.
+- Boxes and tags are white with black text. The highlighter is yellow, behind the accent line only (one highlight
+  per title); the rest of the title is white.
+- A serif subtext under a serif title becomes clean sans capitals when no script accent is showing.
+- Title lines sit tight (about 9% of the font size apart), and the subtext sits further off than the title's lines.
+- Colors saved before this change are cleared once on load.
+
 ## Spacing after the fixes (1080 x 1920, own words)
 
 Gaps between ink, in px: title lines / title to subtext.

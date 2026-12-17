@@ -8,7 +8,9 @@
    fx (several allowed, space separated: hollow, sticker, hard, long, glow, double, marker, wave),
    fxc (effect color role), align, rotate, light / busy (own versions for light or busy footage).
    Color roles: white, ink, cream, plus accent, tint and deep taken from the creator's video.
-   Boxes are a design choice (a label, tag or card), not a default: 6 of the 24 shared looks use one. */
+   Boxes are a design choice (a label, tag or card), not a default: 6 of the 24 shared looks use one.
+   As in the screenshot study (docs/design/08-screenshot-study.md): boxes are white with black text, shadows and
+   outlines are dark, and yellow is the accent and the highlighter. No colored glows. */
 (() => {
   const SUB = (o = {}) => Object.assign({ font: 'Inter', w: 600, px: 56, color: 'white', shadow: true }, o);
   const CAPSUB = (o = {}) => SUB(Object.assign({ caps: 1, track: .2 }, o));
@@ -16,16 +18,16 @@
   const LIB = [
     /* Boxes & labels */
     { id: 'bold-label', name: 'Bold label', direction: 'Opinion', alias: 'Strong', words: ['HOT TAKE:', 'it was worth it'],
-      title: { font: 'Montserrat', w: 800, px: 92, caps: 1, track: .04, color: 'ink', box: 'tint' },
+      title: { font: 'Montserrat', w: 800, px: 92, caps: 1, track: .04, color: 'ink', box: 'white' },
       sub: { font: 'EB Garamond', w: 500, i: 1, px: 80, color: 'white', shadow: true } },
     { id: 'pill-tag', name: 'Pill tag', direction: 'Tag', alias: 'Pill', words: ['GLASS SKIN', 'my 4-step routine'],
-      title: { font: 'Montserrat', w: 800, px: 86, caps: 1, track: .04, color: 'ink', box: 'tint', round: 1 },
+      title: { font: 'Montserrat', w: 800, px: 86, caps: 1, track: .04, color: 'ink', box: 'white', round: 1 },
       sub: { font: 'Inter', w: 600, px: 69, color: 'white', shadow: true } },
     { id: 'highlighter', name: 'Highlighter', direction: 'Note', alias: 'Highlighter', words: ['remember this', 'it matters later'],
       title: { font: 'Kalam', w: 700, px: 100, color: 'ink', fx: 'marker', fxc: 'tint' },
       sub: SUB() },
     { id: 'sticky-note', name: 'Sticky note', direction: 'Note', alias: 'Marker', rotate: -3, words: ['thrift flip', '$12 and one weekend'],
-      title: { font: 'Permanent Marker', w: 400, px: 116, color: 'ink', box: 'tint' },
+      title: { font: 'Permanent Marker', w: 400, px: 116, color: 'ink', box: 'white' },
       sub: { font: 'Inter', w: 600, px: 54, color: 'ink', box: 'white' } },
 
     /* Outlines */
@@ -42,7 +44,7 @@
       title: { font: 'Climate Crisis', w: 400, px: 104, color: 'white', fx: 'hollow', strokeW: .05 },
       sub: SUB() },
     { id: 'double-outline', name: 'Double outline', direction: 'Milestone', alias: 'Double outline', words: ['DONE', '30 days, every day'],
-      title: { font: 'Lilita One', w: 400, px: 136, color: 'white', stroke: 'ink', strokeW: .05, fx: 'double', fxc: 'accent' },
+      title: { font: 'Lilita One', w: 400, px: 136, color: 'white', stroke: 'ink', strokeW: .05, fx: 'double', fxc: 'ink' },
       sub: SUB() },
 
     /* Shadows & glows */
@@ -68,7 +70,7 @@
       title: { font: 'Poppins', w: 500, px: 114, lower: 1, color: 'white', shadow: true },
       sub: CAPSUB({ px: 54, track: .18, color: 'tint' }) },
     { id: 'retro-shadow', name: 'Retro shadow', direction: 'Retro', alias: 'Retro', words: ['little treat', 'the cafe edition'],
-      title: { font: 'Shrikhand', w: 400, px: 112, color: 'cream', fx: 'hard', fxc: 'accent' },
+      title: { font: 'Shrikhand', w: 400, px: 112, color: 'cream', fx: 'hard', fxc: 'ink' },
       sub: SUB() },
     { id: 'long-shadow', name: 'Long shadow', direction: 'Milestone', alias: 'Long shadow', words: ['BUILD IT', 'a bench for $40'],
       title: { font: 'Bungee', w: 400, px: 108, color: 'tint', fx: 'long', fxc: 'deep' },

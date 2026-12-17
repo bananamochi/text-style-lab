@@ -567,7 +567,7 @@ const GROUPS=[['bg','Background',[['box','Box'],['pill','Pill'],['marker','Highl
   ['edge','Edge',[['outline','Outline']]],
   ['sh','Shadow',[['shadow','Soft shadow'],['hard','Retro shadow'],['long','Long shadow']]]];
 /* Wave is off for now: in Resolve it can only come over letter by letter, which makes the words hard to edit there. */
-const ROLES=[['white','White'],['cream','Cream'],['ink','Ink'],['accent','Bold color from your video'],['tint','Soft color from your video'],['deep','Dark color from your video']];
+const ROLES=[['white','White'],['cream','Cream'],['ink','Ink'],['accent','Yellow'],['deep','Charcoal']];
 const WN={300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
 const {lum,ratio,col,isLight,adapt,lineEl,fxs,has}=TSL;
 const $=id=>document.getElementById(id);
@@ -580,7 +580,10 @@ const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
 /* ---------- state ---------- */
 let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',more:false,sz:false,ui:true,tm:'title',nAt:0,nDur:null};
-try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);st.stage=st.stage===3?1:0;st.mode=st.tm==='note'?'one':'two';st.pair=null;st.concept='';if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);st.stage=st.stage===3?1:0;st.mode=st.tm==='note'?'one':'two';st.pair=null;st.concept='';if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={};
+  /* Colors saved before the house colors (they came from the footage) are dropped once, so every look shows its own yellow. */
+  if(st.colorsV!==1){const CK=['color','subColor','panelColor','cBg','cEdge','cSh','cDbl','mine','subAuto','accC','base','subBase','preset','halo'],clean=t=>{if(t)CK.forEach(k=>delete t[k])};
+    clean(st.tune);Object.values(st.tunes||{}).forEach(t=>clean(t&&t.tune));(st.items||[]).forEach(i=>clean(i.tune));delete st.kind;st.colorsV=1}}catch(e){}
 const save=()=>{try{localStorage.setItem('tsl-app',JSON.stringify(st))}catch(e){}};
 let sig={};try{sig=JSON.parse(localStorage.getItem('tsl-signature')||'{}')}catch(e){}
 const list=k=>((window[k]||{})[st.cat]||[]);
@@ -722,7 +725,6 @@ function ranked(pool){
     if(k==='light'){if(own){v+=1.5;why.push('Its '+(L.bg?'background':'outline')+' keeps it clear on light footage.')}else if(darkText){v+=1;why.push('Dark letters, clear on light footage like yours.')}else v-=.5}
     if(k==='dark'){if(!L.bg&&!darkText){v+=1;why.push(L.sh==='glow'?'A glow look, made for dark footage like yours.':'Light letters that stand out on dark footage like yours.')}if(darkText&&!L.bg)v-=1}
     if(calm&&place(x)===calm){v+=1;why.push(`Sits in the calmest part of your video (${calm==='bottom'?'lower':calm}).`)}
-    if(vpal&&[t.color,t.box,t.hl,t.shc,t.fxc,t.stroke].some(c=>['accent','tint','deep'].includes(c))){v+=.5;if(why.length<2)why.push('Uses a color from your video.')}
     if(fitsConcept(x)){v+=2;why.unshift('Fits your concept.')}
     return{r:x,v,why,L,font:t.font};
   });
@@ -764,7 +766,7 @@ const whyDefault=()=>frames.length?'Ranked for your footage.':`Ranked for the ${
 const curRec=()=>allLooks().find(r=>r.id===st.look)||firstSix()[0];
 
 /* ---------- video ---------- */
-const vid=$('vid');let url=null,frames=[],vpal=null,shot=null;
+const vid=$('vid');let url=null,frames=[],shot=null;
 const cv=$('cv'),cx=cv.getContext('2d',{willReadFrequently:true});
 function frame(){
   const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw)return null;
@@ -877,6 +879,9 @@ function fromCat(c,kind){const q=hsv(c),dark=lum(c)<.18,pale=fromHsv(q.h,.2,1),d
   return dark?['#f6efe3',c,pale]:[q.s>.5?fromHsv(q.h,.32,1):c,ink,'#ffffff']}
 /* Accent word: one word or phrase of the title in its own color, a script, or a highlight (from the screenshot study). */
 const BUTTER='#ffd84d';
+/* House colors: the same yellow everywhere, never colors pulled from the footage. accent and tint are the yellow
+   (bands, boxes, accents), deep a warm charcoal for shadows. */
+const HOUSE={accent:BUTTER,tint:BUTTER,deep:'#2a2622'};
 /* The script accent is matched to the title font, so it coordinates instead of always being Yellowtail:
    high-contrast serifs get a formal script, a light serif an elegant one, heavy display and comic fonts a thick brush,
    light sans and mono a casual hand, and bold sans, condensed caps and handwriting the retro Yellowtail.
@@ -911,13 +916,14 @@ function withAcc(T,title){
   /* A script is for 1 to 3 words: a longer accent line shrinks below the rest of the title and loses the hierarchy,
      so it keeps its color in the title's font instead. */
   if(A&&A.font&&SCRIPT.includes(A.font)&&isLongAcc(A.text)){delete A.font;delete A.w;delete A.i;A.scale=1;A._long=1}
+  /* One highlight per title (the research): on a highlighter look with an accent, the yellow band goes behind the
+     accent only, and the rest of the title is white with a soft shadow. */
+  if(A&&has(T,'marker')){T=Object.assign({},T,{fx:String(T.fx||'').split(/\s+/).filter(f=>f&&f!=='marker').join(' '),color:'white',shadow:true});A.hl=A.hl||BUTTER;A.color='ink'}
   if(A&&T.accC&&!cardView){if(A.hl)A.hl=T.accC;else A.color=T.accC}
   else if(A&&!A.hl)accContrast(T,A);
   return Object.assign({},T,{acc:A})}
-/* The accent has to stand apart from the rest of the title: on a title-wide highlighter it is dark (a yellow word on
-   a yellow marker disappears), and it never takes the title's own color or a near match of it. */
+/* The accent has to stand apart from the rest of the title: it never takes the title's own color or a near match of it. */
 function accContrast(T,A){
-  if(has(T,'marker')){A.color='deep';return}
   const hx=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x),rc=x=>{if(hx(x))return x;try{const y=col(x,scNow);return hx(y)?y:null}catch(e){return null}};
   const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},far=(a,b)=>{if(!a||!b)return a!==b;const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])>=130};
   const tc=rc(T.color);if(far(rc(A.color||T.color),tc))return;
@@ -999,19 +1005,6 @@ function withPair(r,sc){
   return o}
 function applyPairToTune(r){if(!st.pair||!scNow)return;const T=st.tune;if(T.color||T.cBg||T.cEdge||T.cSh||T.cDbl||T.subColor)return;
   const D=adapt(tuned(r),'title',scNow.kind),x=pairFor(st.pair,D,scNow,!!r.sub&&st.mode==='two');if(!x)return;T.color=x.t;T[x.key]=x.f}
-function videoColors(fr){
-  const Bk={};
-  for(const d of fr)for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b);if(mx<40)continue;const key=(r>>5)+','+(g>>5)+','+(b>>5);const o=Bk[key]||(Bk[key]={n:0,r:0,g:0,b:0});o.n++;o.r+=r;o.g+=g;o.b+=b}
-  const L=Object.values(Bk).map(o=>({h:hex(o.r/o.n,o.g/o.n,o.b/o.n),n:o.n})).sort((a,b)=>b.n-a.n);
-  const top=[];for(const c of L){const q=parseInt(c.h.slice(1),16);if(top.every(t=>{const m=parseInt(t.slice(1),16);return Math.abs((m>>16)-(q>>16))+Math.abs((m>>8&255)-(q>>8&255))+Math.abs((m&255)-(q&255))>90}))top.push(c.h);if(top.length===6)break}
-  const vivid=L.filter(c=>hsv(c.h).s>.3&&hsv(c.h).v>.25).sort((a,b)=>b.n*hsv(b.h).s-a.n*hsv(a.h).s)[0];
-  if(!vivid)return{top,pal:null};
-  const q=hsv(vivid.h);
-  let accent=fromHsv(q.h,Math.max(q.s,.6),.95);for(let i=0;i<12&&ratio('#1d1915',accent)<4.5;i++)accent=fromHsv(q.h,Math.max(.25,hsv(accent).s-.06),1);
-  let deep=fromHsv(q.h,Math.max(q.s,.7),.45);for(let i=0;i<12&&ratio('#ffffff',deep)<4.5;i++)deep=fromHsv(q.h,hsv(deep).s,hsv(deep).v-.04);
-  const tint=fromHsv(q.h,.22,1);
-  return{top,pal:{accent,tint,deep}};
-}
 /* What sits behind a region of the frame (x0..x1, y0..y1 on 1080 x 1920), across the sampled frames. */
 function behind(x0,x1,y0,y1){
   const X0=Math.max(0,Math.floor(x0/20)),X1=Math.min(52,Math.ceil(x1/20)),Y0=Math.max(0,Math.floor(y0/20)),Y1=Math.min(94,Math.ceil(y1/20));
@@ -1030,9 +1023,9 @@ function behind(x0,x1,y0,y1){
 /* Scene: colors and footage for a look placed at y (top of the text), height h. */
 function sceneFor(y,h){
   const S=(window.SCENES[st.cat]||window.SCENES.food);
-  if(!frames.length){const sc=S[st.sample];return{kind:'dark',pal:sc.pal,bg:sc.bg,seen:st.sample}}
+  if(!frames.length){const sc=S[st.sample];return{kind:'dark',pal:HOUSE,bg:sc.bg,seen:st.sample}}
   const b=behind(75,1005,y,y+(h||300))||{kind:'busy',bg:['#808080']};
-  return{kind:'dark',pal:vpal||S.dark.pal,bg:b.bg,seen:b.kind};
+  return{kind:'dark',pal:HOUSE,bg:b.bg,seen:b.kind};
 }
 
 /* ---------- the look as tuned ---------- */
@@ -1058,7 +1051,7 @@ function compose(t,L){
     else if(L.edge==='routline'){n.color='ink';n.stroke='white';n.strokeW=.06}
     else if(L.edge==='hollow'){fx.push('hollow');if(!lc)n.color='white';n.strokeW=.045}
     else if(L.edge==='sticker'){fx.push('sticker');n.stroke='white';n.strokeW=.1;n.color=lc?'deep':t.color}}
-  if(L.sh){if(L.sh==='shadow')n.shadow=true;else{fx.push(L.sh);n.shc=L.sh===L0.sh?(t.shc||t.fxc||'accent'):L.sh==='long'?'deep':'accent'}}
+  if(L.sh){if(L.sh==='shadow')n.shadow=true;else{fx.push(L.sh);n.shc=L.sh===L0.sh?(t.shc||t.fxc||'ink'):L.sh==='long'?'deep':'ink'}}
 
   if(fx.length)n.fx=fx.join(' ');
   return n;
@@ -1123,6 +1116,9 @@ function build(el,r,sc){
   T=withAcc(T,W[0]);
   /* At most 2 fonts per video: with an accent in its own font, the subtext uses the title's font. */
   let S=TSL.twoFonts(T,adapt(r,'sub',sc.kind));
+  /* A serif subtext under a serif title reads as one block: with no script accent (so a third font is free), the
+     subtext takes clean sans capitals instead. */
+  if(S&&!S._two&&SERIFS.includes(S.font)&&SERIFS.includes(T.font)&&!(T.acc&&T.acc.font&&SCRIPT.includes(T.acc.font)))S=Object.assign({},S,{font:'Montserrat',w:600,i:0,caps:1,track:.12,px:Math.min(S.px,56)});
   /* Wide letter spacing suits a short label; on a longer subtext it widens the line until it shrinks too small. */
   if(S&&S.track>.03&&(W[1]||'').trim().split(/\s+/).length>4)S=Object.assign({},S,{track:.02});
   let host=el,s2=sc;
@@ -1161,18 +1157,24 @@ function spaceLines(spans){
   /* Screen px per frame px, from each text's own frame (the preview's, or a look card's smaller one). */
   const K=sp=>(sp.closest('.layer')||$('layer')).getBoundingClientRect().width/1080||1,px=sp=>parseFloat(sp.style.fontSize)||60;
   spans.forEach(sp=>{const k=K(sp);
-    /* Lines of one text: at least 6% of the font size of clear space; a box holds its own lines. */
     if(sp._spec&&sp._spec.box&&sp._spec.perLine)return;
-    for(let n=0;n<4;n++){const L=inkLines(sp);let need=0;for(let i=1;i<L.length;i++)need=Math.max(need,(px(sp)*.07*k-(L[i].top-L[i-1].bot))/k);
-      if(need<=.5||L.length<2)break;const lh=(L[L.length-1].mid-L[0].mid)/(L.length-1)/k;const v=(lh+need/(L.length-1)+.5)/px(sp);sp.style.lineHeight=v+'';
+    /* Lines of one title belong together: the tightest pair of lines gets about 9% of the font size of clear space,
+       closing a loose title up as well as opening a crowded one. A box or highlighter band only opens. */
+    const bg=sp._spec&&(sp._spec.box||/marker/.test(sp._spec.fx||''));
+    for(let n=0;n<5;n++){const L=inkLines(sp);if(L.length<2)break;let gap=Infinity;for(let i=1;i<L.length;i++)gap=Math.min(gap,L[i].top-L[i-1].bot);
+      let need=(px(sp)*(bg?.07:.09)*k-gap)/k;if(bg)need=Math.max(0,need);if(Math.abs(need)<=.5)break;
+      const lh=(L[L.length-1].mid-L[0].mid)/(L.length-1)/k;const v=Math.max(.6,(lh+need+(need>0?.5:0))/px(sp));sp.style.lineHeight=v+'';
       /* The accent is its own inline block with its own line height, so it opens up too (relative to its size). */
       sp.querySelectorAll('span:not(.ch)').forEach(c=>{c.style.lineHeight=v+''})}
   });
-  /* Title and subtext: a clear gap of at least 0.28 of the subtext size, whichever comes first. */
+  /* Title and subtext: a clear gap of at least 0.28 of the subtext size, whichever comes first, and wider than the title's own line gaps. */
   const order=[...spans].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
   for(let i=1;i<order.length;i++){const up=order[i-1],dn=order[i];if((up._spec&&up._spec.box)||(dn._spec&&dn._spec.box))continue;
     const U=inkLines(up),Dn=inkLines(dn);if(!U.length||!Dn.length)continue;
-    const k=K(up),sub=up._role==='Subtext'?up:dn,want=px(sub)*.28*k,gap=Dn[0].top-U[U.length-1].bot;
+    /* Proximity: the title's own lines sit closer together than the title sits to its subtext, so the gap to the
+       subtext is also at least 1.25 times the widest gap between the title's lines (up to 0.9 of the subtext size). */
+    const k=K(up),sub=up._role==='Subtext'?up:dn,T=sub===up?Dn:U,inner=Math.max(0,...T.slice(1).map((l,j)=>l.top-T[j].bot)),
+      want=Math.max(px(sub)*.28*k,Math.min(inner*1.25,px(sub)*.9*k)),gap=Dn[0].top-U[U.length-1].bot;
     if(gap<want)dn.style.marginTop=(parseFloat(dn.style.marginTop)||0)+(want-gap)/k+'px'}
 }
 
@@ -1468,7 +1470,7 @@ function checks(){
      $('readFix').textContent=`Make it ${can} s`;$('readFix').disabled=can<=d+.001;$('readFix').dataset.d=can}}
   let cr=99;spans.forEach(sp=>{let c=sp._cr;if(!sp._own&&frames.length){const B=bbox(sp);if(B){const b=behind(B.x0,B.x1,B.y0,B.y1);if(b)c=Math.min(...b.bg.map(g=>ratio(col(sp._spec.color,scNow),g)))}}cr=Math.min(cr,c)});
   /* A glow or double outline wraps every letter, so it counts as the background when it contrasts with the text. Plain drop shadows don't. */
-  const halo=spans.filter(sp=>!sp._own&&(has(sp._spec,'glow')||has(sp._spec,'double'))).every(sp=>ratio(col(sp._spec.color,scNow),col(has(sp._spec,'glow')?(sp._spec.shc||sp._spec.fxc||'accent'):sp._spec.fxc,scNow))>=TUNING.minContrast);
+  const halo=spans.filter(sp=>!sp._own&&(has(sp._spec,'glow')||has(sp._spec,'double'))).every(sp=>ratio(col(sp._spec.color,scNow),col(has(sp._spec,'glow')?(sp._spec.shc||sp._spec.fxc||'ink'):sp._spec.fxc,scNow))>=TUNING.minContrast);
   const haloOnly=spans.every(sp=>sp._own||has(sp._spec,'glow')||has(sp._spec,'double'))&&spans.some(sp=>!sp._own);
   const k=pixKey();if(bigFrames.length&&pix.key!==k){clearTimeout(pixT);pixT=setTimeout(()=>{pix={key:k,cr:measurePix()};draw()},250)}
   const pc=bigFrames.length&&pix.key===k?pix.cr:null;
@@ -1558,11 +1560,11 @@ function renderTune(r){
      $('trts').querySelectorAll('.trt').forEach(b=>{const L1={bg:null,edge:null,sh:null,mo:null};L1[b.dataset.g]=b.dataset.k||null;
        const sp=lineEl(Object.assign(compose({font:'Inter',w:700,px:30,color:'white'},L1),{px:30}),demo);sp._set('Aa');const a=b.querySelector('.a');a.innerHTML='';a.appendChild(sp)})}}
   $('trts').querySelectorAll('.trt').forEach(b=>b.setAttribute('aria-pressed',(L[b.dataset.g]||'')===b.dataset.k));
-  const sc=scNow,vids=(vtop||[]).slice(0,4);
+  const sc=scNow;
   /* A color row: app colors, colors from the video, then the creator's own color (picker, hex code, eyedropper). */
   /* vs: the colors a choice must stand out from. Choices under 3:1 are dimmed and say so. */
   const sw=(el,cur,on,vs)=>{if(el.contains(document.activeElement)&&document.activeElement.type==='color')return;
-    const weak=h=>vs&&vs.length&&Math.min(...vs.map(b=>ratio(h,b)))<TUNING.minContrast;const opts=ROLES.map(([k,n])=>[k,n,col(k,sc)]).concat(vids.map(h=>[h,'Color from your video '+h,h]));
+    const weak=h=>vs&&vs.length&&Math.min(...vs.map(b=>ratio(h,b)))<TUNING.minContrast;const opts=ROLES.map(([k,n])=>[k,n,col(k,sc)]);
     const known=opts.some(o=>o[0]===cur),own=cur&&cur[0]==='#'&&!known?cur:'';
     el.innerHTML=opts.filter(([k,n,h])=>!weak(h)||k===cur).map(([k,n,h])=>{const w=weak(h);return `<button class="chip${w?' weak':''}" style="background:${h}" data-c="${k}" aria-label="${esc(n)}${w?', hard to read here':''}" title="${esc(n)}${w?' (hard to read here)':''}" aria-pressed="${k===cur}"></button>`}).join('')
       +`<label class="own" title="Pick your own color" aria-pressed="${!!own}" style="${own?'background:'+own:''}"><span aria-hidden="true">${own?'':'+'}</span><input type="color" aria-label="Pick your own color" value="${own||'#ff5a5f'}"></label>`
@@ -1597,7 +1599,7 @@ function renderTune(r){
    $('presetNote').innerHTML=(PS.some(x=>x.halo)?'Some presets add a soft dark halo so they stay readable on your footage. ':'')+'Or change a single color below; the others adjust to stay readable.'+(edited?' <button type="button" class="linkbtn" id="presetReset">Reset to preset</button>':'');
    if(edited)$('presetReset').onclick=()=>{const x=PS.find(p=>p.name===st.tune.preset);if(x)applyPreset(x);draw()};
    /* Never a dead end: when colors can't work on the footage alone, offer the halo. */
-   const needHalo=textVs(D)===foot&&foot.length&&ROLES.concat(vids.map(h=>[h])).every(([k])=>Math.min(...foot.map(b=>ratio(col(k,sc)||k,b)))<TUNING.minContrast);
+   const needHalo=textVs(D)===foot&&foot.length&&ROLES.every(([k])=>Math.min(...foot.map(b=>ratio(col(k,sc)||k,b)))<TUNING.minContrast);
    $('haloBtn').classList.toggle('hidden',!(needHalo||st.tune.halo)||!!D.box||!!D.stroke);
    $('haloBtn').textContent=st.tune.halo?'Remove the dark halo':'Add a soft dark halo';$('haloBtn').setAttribute('aria-pressed',!!st.tune.halo)}
   GROUPS.forEach(([g])=>{const box=$('trts').querySelector(`.lctl[data-g="${g}"]`),cl=box.querySelector('.cl'),[key,lab]=STRENGTH[g],name=L[g]&&lab(L[g]),mine=slots.filter(x=>x[3]===g);
@@ -1781,10 +1783,12 @@ let dl=null;if(window.claude&&typeof window.claude.use==='function')window.claud
 /* The words of one text as Resolve gets them: the lines as the preview shows them (so its line breaks carry over),
    which characters are the accent, and where each line sits on the 1080 x 1920 frame. */
 function textLines(sp){
-  const chars=[],walk=(n,acc)=>{if(n.nodeType===3){for(let i=0;i<n.data.length;i++){const ch=n.data[i];if(ch==='\n')continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const q=r.getClientRects()[0];if(!q)continue;chars.push({ch,acc,q})}}else n.childNodes.forEach(c=>walk(c,acc||(c.classList&&c.classList.contains('acc'))))};
+  let brk=false;const chars=[],walk=(n,acc)=>{if(n.nodeType===3){for(let i=0;i<n.data.length;i++){const ch=n.data[i];if(ch==='\n'){brk=true;continue}const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const q=r.getClientRects()[0];if(!q)continue;chars.push({ch,acc,q,brk});brk=false}}else n.childNodes.forEach(c=>walk(c,acc||(c.classList&&c.classList.contains('acc'))))};
   walk(sp,false);
   const Lr=$('layer').getBoundingClientRect(),k=1080/Lr.width,lines=[];
-  chars.forEach(o=>{const L=lines[lines.length-1],h=o.q.height||1;if(L&&o.q.top<L.top+h*.5&&o.q.bottom>L.top){L.c.push(o);L.x0=Math.min(L.x0,o.q.left);L.x1=Math.max(L.x1,o.q.right);L.y0=Math.min(L.y0,o.q.top);L.y1=Math.max(L.y1,o.q.bottom)}else lines.push({c:[o],top:o.q.top,x0:o.q.left,x1:o.q.right,y0:o.q.top,y1:o.q.bottom})});
+  /* A new line: a typed line break, or a wrap (the next letter starts back to the left, lower down). Tight lines can
+     overlap in height, so where the letters sit across the line decides, not only how high. */
+  chars.forEach(o=>{const L=lines[lines.length-1],h=o.q.height||1;if(L&&!o.brk&&!(o.q.left<L.last-1&&o.q.top>L.top+h*.25)){L.c.push(o);L.last=o.q.right;L.x0=Math.min(L.x0,o.q.left);L.x1=Math.max(L.x1,o.q.right);L.y0=Math.min(L.y0,o.q.top);L.y1=Math.max(L.y1,o.q.bottom)}else lines.push({c:[o],top:o.q.top,last:o.q.right,x0:o.q.left,x1:o.q.right,y0:o.q.top,y1:o.q.bottom})});
   return lines.map(L=>{while(L.c.length&&!L.c[0].ch.trim())L.c.shift();while(L.c.length&&!L.c[L.c.length-1].ch.trim())L.c.pop();
     return{c:L.c,x0:(L.x0-Lr.left)*k,x1:(L.x1-Lr.left)*k,cy:((L.y0+L.y1)/2-Lr.top)*k}}).filter(L=>L.c.length);
 }
@@ -2006,7 +2010,6 @@ $('txt').tabIndex=0;
 $('txt').addEventListener('keydown',e=>{const d={ArrowUp:[0,-20],ArrowDown:[0,20],ArrowLeft:[-20,0],ArrowRight:[20,0]}[e.key];if(!d)return;e.preventDefault();st.x+=d[0];st.y+=d[1];draw()});
 
 /* video */
-let vtop=[];
 function load(f){
   if(!f)return;
   if(f.type&&!f.type.startsWith('video/')){$('vidName').textContent="That file isn't a video. Pick an .mp4 or .mov file.";return}
@@ -2016,10 +2019,10 @@ function load(f){
 vid.addEventListener('loadeddata',async()=>{
   if(busySampling)return;
   vid.classList.remove('hidden');$('empty').classList.add('hidden');$('tag').classList.add('hidden');$('clearVid').classList.remove('hidden');
-  frames=await sampleFrames();const vc=videoColors(frames);vpal=vc.pal;vtop=vc.top;
+  frames=await sampleFrames();
   detectFps().then(f=>{if(!st.fpsSet){st.fps=f||'30';$('fps').value=st.fps;renderTL();expUI();save()}});
   const ar=vid.videoWidth/vid.videoHeight,shape=!ar||Math.abs(ar-9/16)<.03?'':ar>1.05?'landscape':ar>.95?'square':'not 9:16';
-  $('vidName').textContent=(vid.dataset.name||'Your video')+(shape?` · ${shape}, so the preview shows the middle 9:16`:'')+(vpal?'':' (few strong colors, so the looks use soft defaults)');
+  $('vidName').textContent=(vid.dataset.name||'Your video')+(shape?` · ${shape}, so the preview shows the middle 9:16`:'');
   $('vidName').title=$('vidName').textContent;
   if(shape)toast(`Your video is ${shape==='not 9:16'?'not 9:16':shape} (${vid.videoWidth}x${vid.videoHeight}). The preview shows its middle 9:16; set your Resolve timeline to 1080x1920 to match.`);
   if(!Object.keys(st.tune).length&&!st.moved)restore(topPick());renderLooks();draw();
@@ -2037,7 +2040,7 @@ async function detectFps(){
   return best[1]<.03?best[0]:null}
 const NOVID=$('vidName').textContent;
 function clearVid(){pauseAll();if(url)URL.revokeObjectURL(url);url=null;vid.removeAttribute('src');vid.load();delete vid.dataset.name;
-  frames=[];vpal=null;vtop=[];shot=null;vid.classList.add('hidden');$('empty').classList.remove('hidden');$('tag').classList.remove('hidden');
+  frames=[];shot=null;vid.classList.add('hidden');$('empty').classList.remove('hidden');$('tag').classList.remove('hidden');
   $('vidName').textContent=NOVID;$('clearVid').classList.add('hidden');st.ph=Math.min(st.ph||0,tlLen());renderLooks();draw();toast('Video cleared. Your texts are still here.')}
 $('clearVid').onclick=clearVid;
 vid.addEventListener('error',()=>{if(vid.src)$('vidName').textContent="This video won't play in your browser. Try Chrome, or export it as an H.264 .mp4."});
