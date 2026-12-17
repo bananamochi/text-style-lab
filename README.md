@@ -40,27 +40,25 @@ Warnings (too small, too quick to read, outside the safe zone) show as plain lin
 **Words:** the Text tab has Line 1, Line 2 and Line 3 (the subtitle, optional), and an accent choice: Line 1, Line 2
 or None. The accent is a whole line, so in Resolve every line is its own text that keeps its style when retyped.
 
-**Export to DaVinci Resolve (free):** a three-line template workflow.
-1. **Install once:** the Resolve pack (`resolve-presets/text-style-lab-resolve-pack.zip`, built by
-   `node tools/make-resolve-pack.js`) has every look as a title (`1 Fonts`, `2 Titles for Resolve/Text style lab`,
-   `3 Script for Resolve`) and installers for Windows and Mac. They put the fonts in the user's own fonts folder (no
-   admin rights), the titles in Resolve's Titles folder and the script *Text style lab - fill titles* in
-   Scripts/Utility (on Mac, also the App Store version's folders).
-2. **Per video:** *Download your texts* saves one small file, `Text style lab texts.txt`, to Downloads: a Lua table
-   with each text's look, time, length, track, tilt and up to 3 lines (words, font, style, size, tracking, line
-   spacing, place, alignment, color, outline, shadow, box).
-3. **Run the script** (Workspace > Scripts): it reads the newest texts file in Downloads and adds a marker for each
-   text, named for its look and as long as it shows (blue for titles, green for on-screen text).
-4. **Drop the titles** on the markers by hand (Effects > Titles). Resolve's insert command shifts the audio and is
-   refused with locked tracks, so the script doesn't place titles.
-5. **Run it again:** it fills every pack title that starts within half a second of a marker with its text, and lists
-   any still to place or to trim. Each line is its own Text+, so it can be retyped and keeps its style.
+**Export to your editor (DaVinci Resolve, free, or Premiere Pro):** the app is where creators try looks, colors and
+fonts; they rebuild the result in their editor. There is no file per video.
+1. **Install once:** the pack (`resolve-presets/text-style-lab-resolve-pack.zip`, built by
+   `node tools/make-resolve-pack.js`) has every font (`1 Fonts`) and every look as a DaVinci title
+   (`2 Titles for Resolve/Text style lab`), with installers for Windows and Mac. They put the fonts in the user's own
+   fonts folder (no admin rights) and the titles in Resolve's Titles folder (on Mac, also the App Store version's).
+2. **Per video:** Export lists each text in time order with its start and end timecode, its look and its settings.
+   For DaVinci the settings use the pack title's own Inspector controls (Line 1 Font, Line 1 Color, Line 1 Size,
+   Line 1 Outline, Shadow, Box, Position, Tilt), so a creator drags the named title in at its time, types each line
+   and changes those controls to match their version. For Premiere they are text layer settings (font, size,
+   tracking, fill, stroke, background, shadow, position). *Copy the list* puts it all on the clipboard.
+
+**Variety:** each video gets its own draw of 4 looks from the category, and looks a creator exported recently come
+up less often and say so on their card, so the same style doesn't repeat across many videos.
 
 **Compare with Resolve** (Place & time tab): load a still exported from Resolve (Color page, Grab Still, then Export
 from the Gallery) and it lies over the preview as a fade, a wipe or a difference (what matches turns black), with the
 app buttons and safe zone hidden. Nothing is uploaded.
 
-Checked against a stand-in for Resolve's scripting API (`tests/fixtures/resolve-mock.lua`); the template format and
-filling a placed title were checked in Resolve 21 (free). Both systems warn before running a downloaded installer;
+The template format was checked in Resolve 21 (free). Both systems warn before running a downloaded installer;
 the steps say how to allow it, and the folders can be copied by hand.
 

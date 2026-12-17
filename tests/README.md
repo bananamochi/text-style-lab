@@ -27,6 +27,6 @@ Two tools are optional:
 | `styles.test.js` | 4 style cards that stay the same on reload and vary between videos; accent fonts that suit the title font; accent colors that stand out; the on-screen text font; the recent-styles memory |
 | `video.test.js` | Frame rate read from the video (24, 29.97, 25, 60); the progress bar moving during playback; Clear video; landscape videos |
 | `layout.test.js` | No page scrolling; no empty space under the timeline; nothing moves while dragging |
-| `export.test.js` | Every look's three-line title is valid, names only bundled fonts (at most 2), links only to its own controls and has the Inspector controls; the texts file for a video with three texts; the fill script run twice against a stand-in for Resolve (`fixtures/resolve-mock.lua`): markers, then filling the titles dropped on them; the Resolve pack is current, has every look, and its Mac installer works with a stand-in home folder |
+| `export.test.js` | Every look's three-line title is valid, names only bundled fonts (at most 2), links only to its own controls and has the Inspector controls; Export lists a video's three texts in time order with their times, words and settings (the title's Inspector controls for DaVinci, text layer settings for Premiere); the pack is current, has every look and no script, and its Mac installer works with a stand-in home folder |
 
 What these can't check: how it looks in Resolve itself. After changing the export, rebuild the pack (`node tools/make-resolve-pack.js`) and try it in the free DaVinci Resolve.

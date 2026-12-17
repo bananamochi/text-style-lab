@@ -2,7 +2,6 @@
    - 1 Fonts: every bundled font and its license.
    - 2 Titles for Resolve/Text style lab: every look (titles and on-screen text styles, the library included) as a
      three-line title, written by the app's own template writer so it matches the preview.
-   - 3 Script for Resolve: "Text style lab - fill titles", which fills these titles from a video's texts file.
    - Installers for Windows and Mac, and How to install.txt.
    Run: node tools/make-resolve-pack.js  (needs Playwright). */
 const fs = require('fs'), path = require('path'), url = require('url');
@@ -43,10 +42,10 @@ function zip(files) {
   const nn = await p.locator('.lk').count();
   for (let j = 0; j < nn; j++) { await p.locator('.lk').nth(j).click(); await p.waitForTimeout(250); await take() }
   await p.click('#delItem'); await p.waitForTimeout(400);
-  /* A saved signature look is named that on its marker. */
+  /* A saved signature look has its own title. */
   await p.locator('.lk').first().click(); await p.waitForTimeout(250);
   tpl['My signature look'] = await p.evaluate(() => __lab.template('My signature look'));
-  const { bat, cmd, readme } = await p.evaluate(() => __lab.packFiles()), lua = await p.evaluate(() => __lab.lua());
+  const { bat, cmd, readme } = await p.evaluate(() => __lab.packFiles());
   await b.close();
   if (errs.length) { console.error('page errors:', errs); process.exit(1) }
 
@@ -55,7 +54,6 @@ function zip(files) {
   for (const f of fs.readdirSync(FD).filter(f => /\.ttf$/i.test(f)).sort()) files.push({ name: '1 Fonts/' + f, data: fs.readFileSync(path.join(FD, f)) });
   for (const f of fs.readdirSync(path.join(FD, 'licenses')).sort()) files.push({ name: '1 Fonts/' + f, data: fs.readFileSync(path.join(FD, 'licenses', f)) });
   for (const n of Object.keys(tpl).sort()) files.push({ name: `2 Titles for Resolve/Text style lab/${n}.setting`, data: tpl[n] });
-  files.push({ name: '3 Script for Resolve/Text style lab - fill titles.lua', data: lua });
   files.push({ name: 'Install on Windows.bat', data: bat }, { name: 'Install on Mac.command', data: cmd, mode: 0o100755 }, { name: 'How to install.txt', data: readme });
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'text-style-lab-resolve-pack.zip'), zip(files));

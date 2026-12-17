@@ -30,10 +30,10 @@ module.exports = { name: 'Style cards and accents', async run(t) {
   // recent styles come up less often
   let moved = 0; for (let i = 0; i < 16; i++) {
     const q = await openApp(t.browser, t.url), before = await lab(q, () => __lab.picks());
-    await q.click('#stages [data-s="1"]'); await Promise.all([q.waitForEvent('download'), q.click('#setBtn')]);
+    await q.click('#stages [data-s="1"]'); await q.waitForTimeout(600);
     await q.reload(); await q.waitForTimeout(500); if ((await lab(q, () => __lab.picks()))[0] !== before[0]) moved++; await q.context().close();
   }
-  t.check(moved >= 10, `a just-downloaded style rarely stays first (${moved}/16 moved; about 9 in 10 do)`);
+  t.check(moved >= 10, `a just-exported style rarely stays first (${moved}/16 moved; about 9 in 10 do)`);
   /* Design audit rules, on every look (the library too), on its own words and on long ones:
      lines never touch, the subtext sits apart from the title, and a look's own
      words never show a warning. */
