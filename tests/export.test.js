@@ -83,7 +83,7 @@ module.exports = { name: 'Export', async run(t) {
   if (!fs.existsSync(PACK)) { t.check(false, 'the Resolve pack exists (node tools/make-resolve-pack.js)'); return }
   const z = readZip(PACK), names = Object.keys(z);
   t.check(!names.some(x => x.startsWith('3 Script')), 'the pack has no script');
-  const tpls = names.filter(x => x.startsWith('2 Titles for Resolve/Text style lab/') && x.endsWith('.setting'));
+  const tpls = names.filter(x => x.startsWith('2 Titles for Resolve/Design Lab/') && x.endsWith('.setting'));
   const packFonts = names.filter(x => x.startsWith('1 Fonts/') && /\.ttf$/i.test(x)).map(x => fontNames(z[x].data));
   const pf = []; for (const x of tpls) { const b = checkTemplate(z[x].data.toString(), packFonts, { luaParses, has }); if (b.length) pf.push(`${x}: ${b[0]}`) }
   t.check(!pf.length, `${tpls.length} pack titles: ${pf.length ? pf.slice(0, 4).join(' | ') : 'valid, with their fonts'}`);
@@ -103,7 +103,7 @@ module.exports = { name: 'Export', async run(t) {
     const R = path.join(h, 'Library/Application Support/Blackmagic Design/DaVinci Resolve');
     const count = (d, ext) => fs.existsSync(d) ? fs.readdirSync(d, { recursive: true }).filter(f => String(f).endsWith(ext)).length : 0;
     t.check(count(path.join(h, 'Library/Fonts'), '.ttf') > 0, `Mac installer adds the fonts${r.status ? ' (exit ' + r.status + ')' : ''}`);
-    t.eq(count(path.join(R, 'Fusion/Templates/Edit/Titles/Text style lab'), '.setting'), tpls.length, 'Mac installer adds every title');
+    t.eq(count(path.join(R, 'Fusion/Templates/Edit/Titles/Design Lab'), '.setting'), tpls.length, 'Mac installer adds every title');
   }
   t.eq([...p.errors, ...q.errors], [], 'no page errors');
 }};

@@ -1,4 +1,4 @@
-Text style lab: fonts and titles
+Design Lab: fonts and titles
 
 Install once:
    Windows: right-click the zip, choose Extract All, open the extracted folder and double-click "Install on Windows.bat".
@@ -15,8 +15,8 @@ Or by hand:
 3. Restart Resolve.
 
 For each video:
-   In Text style lab, choose Export. It lists each text with its time, its words and its settings.
-   DaVinci Resolve: on the Edit page open Effects, Titles, Text style lab, drag the named look onto a track above
+   In Design Lab, pick a look and copy the settings it lists for your editor.
+   DaVinci Resolve: on the Edit page open Effects, Titles, Design Lab, drag the named look onto a track above
      your video at its time and trim it. Type each line in the Inspector (Line 1, Line 2, Line 3), then change
      Font, Color, Size and Position there to match your version.
    Premiere Pro: add a text layer at its time and set it up as listed (font, size, fill, stroke, background, shadow).

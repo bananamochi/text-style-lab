@@ -44,7 +44,7 @@ or None. The accent is a whole line, so in Resolve every line is its own text th
 fonts; they rebuild the result in their editor. There is no file per video.
 1. **Install once:** the pack (`resolve-presets/text-style-lab-resolve-pack.zip`, built by
    `node tools/make-resolve-pack.js`) has every font (`1 Fonts`) and every look as a DaVinci title
-   (`2 Titles for Resolve/Text style lab`), with installers for Windows and Mac. They put the fonts in the user's own
+   (`2 Titles for Resolve/Design Lab`), with installers for Windows and Mac. They put the fonts in the user's own
    fonts folder (no admin rights) and the titles in Resolve's Titles folder (on Mac, also the App Store version's).
 2. **Per video:** Export lists each text in time order with its start and end timecode, its look and its settings.
    For DaVinci the settings use the pack title's own Inspector controls (Line 1 Font, Line 1 Color, Line 1 Size,

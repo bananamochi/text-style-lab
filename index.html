@@ -1967,7 +1967,7 @@ async function textsData(){
   return texts;
 }
 const winBat=()=>[
- '@echo off','setlocal','cd /d "%~dp0"','echo Text style lab: installing the titles for DaVinci Resolve...','echo Close DaVinci Resolve first, so it can update fonts it has open.','echo.',
+ '@echo off','setlocal','cd /d "%~dp0"','echo Design Lab: installing the titles for DaVinci Resolve...','echo Close DaVinci Resolve first, so it can update fonts it has open.','echo.',
  'if not exist "'+ZF.titles+'" (echo Extract the zip first: right-click it and choose Extract All, then run this file from the extracted folder.& pause & exit /b 1)',
  'set "FD=%LocalAppData%\\Microsoft\\Windows\\Fonts"','if not exist "%FD%" mkdir "%FD%"',
  'set "BUSY=0"',
@@ -1979,12 +1979,12 @@ const winBat=()=>[
  'if "%BUSY%"=="0" goto fontsdone','echo.','echo Some fonts are in use. Close DaVinci Resolve, or restart Windows if it still says so, and run this installer again to update them.','echo.',':fontsdone',
  'set "DEST=%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles"',
  'if not exist "%DEST%" mkdir "%DEST%"',
- 'if exist "%DEST%\\Text style lab" rmdir /S /Q "%DEST%\\Text style lab"',
+ 'if exist "%DEST%\\Text style lab" rmdir /S /Q "%DEST%\\Text style lab"','if exist "%DEST%\\Design Lab" rmdir /S /Q "%DEST%\\Design Lab"',
  'xcopy /E /I /Y /Q "'+ZF.titles+'" "%DEST%" >nul',
  'echo Titles added to Effects, Titles.',
- 'echo.','echo Done. Restart DaVinci Resolve. The looks are in Effects, Titles, Text style lab.','pause',''].join('\r\n');
+ 'echo.','echo Done. Restart DaVinci Resolve. The looks are in Effects, Titles, Design Lab.','pause',''].join('\r\n');
 const macCmd=()=>[
- '#!/bin/bash','cd "$(dirname "$0")" || exit 1','echo "Text style lab: installing the titles for DaVinci Resolve..."','echo',
+ '#!/bin/bash','cd "$(dirname "$0")" || exit 1','echo "Design Lab: installing the titles for DaVinci Resolve..."','echo',
  'mkdir -p "$HOME/Library/Fonts"',
  'for f in "'+ZF.fonts+'"/*.ttf; do [ -e "$f" ] || continue; cp -f "$f" "$HOME/Library/Fonts/"; echo "Font installed: $(basename "$f")"; done',
  '# Resolve from Blackmagic\'s site, and the Mac App Store version (which keeps its files in its own container).',
@@ -1993,18 +1993,18 @@ const macCmd=()=>[
  '  [ -d "$c" ] && BASE+=("$c/Data/Library/Application Support/Fusion")','done',
  'for b in "${BASE[@]}"; do',
  '  mkdir -p "$b/Templates/Edit/Titles"',
- '  rm -rf "$b/Templates/Edit/Titles/Text style lab"',
+ '  rm -rf "$b/Templates/Edit/Titles/Text style lab" "$b/Templates/Edit/Titles/Design Lab"',
  '  cp -Rf "'+ZF.titles+'"/. "$b/Templates/Edit/Titles/"',
  'done',
  'echo "Titles added to Effects, Titles."',
- 'echo','echo "Done. Restart DaVinci Resolve. The looks are in Effects, Titles, Text style lab."',
+ 'echo','echo "Done. Restart DaVinci Resolve. The looks are in Effects, Titles, Design Lab."',
  'read -n 1 -s -r -p "Press any key to close this window."','echo',''].join('\n');
-const packReadMe=()=>`Text style lab: fonts and titles\r\n\r\nInstall once:\r\n   Windows: right-click the zip, choose Extract All, open the extracted folder and double-click "Install on Windows.bat".\r\n     If Windows protected your PC appears, click More info, then Run anyway.\r\n   Mac: open the zip, then double-click "Install on Mac.command".\r\n     If macOS says it can't check the file, open System Settings > Privacy & Security, scroll down and click Open Anyway.\r\n   Then restart your editor.\r\n\r\nOr by hand:\r\n1. Install the fonts in "${ZF.fonts}" (Mac: double-click each, then Install Font. Windows: right-click each, then Install).\r\n2. DaVinci Resolve: copy the folder inside "${ZF.titles}" into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n3. Restart Resolve.\r\n\r\nFor each video:\r\n   In Text style lab, choose Export. It lists each text with its time, its words and its settings.\r\n   DaVinci Resolve: on the Edit page open Effects, Titles, Text style lab, drag the named look onto a track above\r\n     your video at its time and trim it. Type each line in the Inspector (Line 1, Line 2, Line 3), then change\r\n     Font, Color, Size and Position there to match your version.\r\n   Premiere Pro: add a text layer at its time and set it up as listed (font, size, fill, stroke, background, shadow).\r\n`;
+const packReadMe=()=>`Design Lab: fonts and titles\r\n\r\nInstall once:\r\n   Windows: right-click the zip, choose Extract All, open the extracted folder and double-click "Install on Windows.bat".\r\n     If Windows protected your PC appears, click More info, then Run anyway.\r\n   Mac: open the zip, then double-click "Install on Mac.command".\r\n     If macOS says it can't check the file, open System Settings > Privacy & Security, scroll down and click Open Anyway.\r\n   Then restart your editor.\r\n\r\nOr by hand:\r\n1. Install the fonts in "${ZF.fonts}" (Mac: double-click each, then Install Font. Windows: right-click each, then Install).\r\n2. DaVinci Resolve: copy the folder inside "${ZF.titles}" into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n3. Restart Resolve.\r\n\r\nFor each video:\r\n   In Design Lab, pick a look and copy the settings it lists for your editor.\r\n   DaVinci Resolve: on the Edit page open Effects, Titles, Design Lab, drag the named look onto a track above\r\n     your video at its time and trim it. Type each line in the Inspector (Line 1, Line 2, Line 3), then change\r\n     Font, Color, Size and Position there to match your version.\r\n   Premiere Pro: add a text layer at its time and set it up as listed (font, size, fill, stroke, background, shadow).\r\n`;
 function expUI(){
   document.querySelectorAll('.edR').forEach(e=>e.classList.toggle('hidden',edNow!=='dv'));
   document.querySelectorAll('.edName').forEach(e=>e.textContent=edNow==='dv'?'DaVinci Resolve':'Premiere Pro');
   $('edPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ed===edNow));
-  $('recipeHow').innerHTML=edNow==='dv'?'For each one: on the Edit page open <b>Effects</b>, <b>Titles</b>, <b>Text style lab</b> and drag the named look onto a track above your video at its time, then trim it. Type each line in the Inspector, then match the settings listed (Font, Color, Size, Position): the title starts as the look, and these are your changes.'
+  $('recipeHow').innerHTML=edNow==='dv'?'For each one: on the Edit page open <b>Effects</b>, <b>Titles</b>, <b>Design Lab</b> and drag the named look onto a track above your video at its time, then trim it. Type each line in the Inspector, then match the settings listed (Font, Color, Size, Position): the title starts as the look, and these are your changes.'
     :'For each one: add a text layer with the Type tool at its time and set it up as listed, in the Properties or Essential Graphics panel. Put each line in its own text layer when its style differs.';
 }
 async function saveBlob(name,bl,msg){

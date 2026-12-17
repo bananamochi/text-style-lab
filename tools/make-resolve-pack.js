@@ -1,6 +1,6 @@
 /* Builds the Resolve pack, resolve-presets/text-style-lab-resolve-pack.zip, which Export links to:
    - 1 Fonts: every bundled font and its license.
-   - 2 Titles for Resolve/Text style lab: every look (titles and on-screen text styles, the library included) as a
+   - 2 Titles for Resolve/Design Lab: every look (titles and on-screen text styles, the library included) as a
      three-line title, written by the app's own template writer so it matches the preview.
    - Installers for Windows and Mac, and How to install.txt.
    Run: node tools/make-resolve-pack.js  (needs Playwright). */
@@ -50,7 +50,7 @@ function zip(files) {
   const FD = path.join(ROOT, 'fonts');
   for (const f of fs.readdirSync(FD).filter(f => /\.ttf$/i.test(f)).sort()) files.push({ name: '1 Fonts/' + f, data: fs.readFileSync(path.join(FD, f)) });
   for (const f of fs.readdirSync(path.join(FD, 'licenses')).sort()) files.push({ name: '1 Fonts/' + f, data: fs.readFileSync(path.join(FD, 'licenses', f)) });
-  for (const n of Object.keys(tpl).sort()) files.push({ name: `2 Titles for Resolve/Text style lab/${n}.setting`, data: tpl[n] });
+  for (const n of Object.keys(tpl).sort()) files.push({ name: `2 Titles for Resolve/Design Lab/${n}.setting`, data: tpl[n] });
   files.push({ name: 'Install on Windows.bat', data: bat }, { name: 'Install on Mac.command', data: cmd, mode: 0o100755 }, { name: 'How to install.txt', data: readme });
   fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
   fs.writeFileSync(path.join(OUT, 'text-style-lab-resolve-pack.zip'), zip(files));
