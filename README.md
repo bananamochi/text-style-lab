@@ -55,10 +55,6 @@ fonts; they rebuild the result in their editor. There is no file per video.
 **Variety:** each video gets its own draw of 4 looks from the category, and looks a creator exported recently come
 up less often and say so on their card, so the same style doesn't repeat across many videos.
 
-**Compare with Resolve** (Place & time tab): load a still exported from Resolve (Color page, Grab Still, then Export
-from the Gallery) and it lies over the preview as a fade, a wipe or a difference (what matches turns black), with the
-app buttons and safe zone hidden. Nothing is uploaded.
-
 The template format was checked in Resolve 21 (free). Both systems warn before running a downloaded installer;
 the steps say how to allow it, and the folders can be copied by hand.
 

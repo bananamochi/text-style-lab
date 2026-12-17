@@ -42,9 +42,6 @@ function zip(files) {
   const nn = await p.locator('.lk').count();
   for (let j = 0; j < nn; j++) { await p.locator('.lk').nth(j).click(); await p.waitForTimeout(250); await take() }
   await p.click('#delItem'); await p.waitForTimeout(400);
-  /* A saved signature look has its own title. */
-  await p.locator('.lk').first().click(); await p.waitForTimeout(250);
-  tpl['My signature look'] = await p.evaluate(() => __lab.template('My signature look'));
   const { bat, cmd, readme } = await p.evaluate(() => __lab.packFiles());
   await b.close();
   if (errs.length) { console.error('page errors:', errs); process.exit(1) }

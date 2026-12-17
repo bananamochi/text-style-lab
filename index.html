@@ -19,8 +19,6 @@ h1{font-size:clamp(30px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .stage{display:flex;flex-direction:column;align-items:center;gap:12px;position:sticky;top:16px;width:100%;max-width:min(320px,calc((100vh - 330px) * .5625));min-width:200px;margin:0 auto}
 /* Exactly 9:16 inside: the frame is drawn with a ring shadow, not a border, so it takes no room from the video. */
 .phone{position:relative;width:100%;aspect-ratio:9/16;background:#0d0d0d;overflow:hidden;box-shadow:0 0 0 2px var(--shadow),5px 5px 0 2px var(--shadow);touch-action:none;border-radius:6px}
-.phone #dvFrame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:5}
-.phone.cmp #ui,.phone.cmp #sz,.phone.cmp .tag{visibility:hidden}
 .phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .scene{position:absolute;inset:0}
 .layer{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
@@ -346,7 +344,6 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             </g>
           </svg>
         </div>
-        <img id="dvFrame" class="hidden" alt="Frame from Resolve, laid over the preview">
         <span class="tag" id="tag">Sample footage</span>
         <div class="empty" id="empty"><label class="btn primary" for="file">Choose your video<input type="file" id="file" accept="video/*"></label></div>
         <div class="drop hidden" id="drop"></div>
@@ -390,7 +387,7 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <div class="chips dirs hidden" id="dirs" role="group" aria-label="Directions"></div>
             <div class="looks" id="looks"></div>
             <p class="why" id="whyLine" aria-live="polite"></p>
-            <div class="prow" style="justify-content:flex-start;margin-top:12px"><button class="mini" id="moreBtn"></button><button class="mini" id="useSig">Use my signature look</button></div>
+            <div class="prow" style="justify-content:flex-start;margin-top:12px"><button class="mini" id="moreBtn"></button></div>
             <div class="looks more hidden" id="moreLooks"></div>
             </div>
           </section>
@@ -459,14 +456,6 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <span class="lbl">Line up</span>
             <div class="seg" role="group" aria-label="Line up" id="align"><button data-a="center">Center</button><button data-a="left">Left</button></div>
             <p class="small">Or drag the text on the preview. It never leaves the safe zone.</p>
-            <span class="lbl">Compare with Resolve</span>
-            <p class="small" style="margin-top:0">Lay a frame from Resolve over the preview to check they match. In Resolve, put the playhead on a frame with your text. On the Color page, right-click the viewer and choose <b>Grab Still</b>; in the Gallery, right-click the still, choose <b>Export</b> and save it as a PNG. Then put the playhead here on the same moment.</p>
-            <div class="prow" style="justify-content:flex-start"><label class="btn mini" for="dvFile">Load a Resolve frame</label><input type="file" id="dvFile" accept="image/*" class="hidden"><button class="mini hidden" id="dvClear">Remove it</button></div>
-            <div id="dvCtl" class="hidden">
-              <div class="seg" role="group" aria-label="How to compare" id="dvMode" style="margin-top:8px"><button data-m="fade">Fade</button><button data-m="wipe">Wipe</button><button data-m="diff">Difference</button></div>
-              <div class="prow" style="justify-content:flex-start;margin-top:6px"><label for="dvMix" id="dvMixL">Resolve frame</label><input type="range" id="dvMix" min="0" max="100" value="50" style="flex:1"></div>
-              <p class="small" id="dvHint"></p>
-            </div>
             </div>
             <div class="nextrow"><button class="primary big" id="next">Next: Export</button></div>
           </section>
@@ -495,7 +484,7 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <div id="recipe" class="recipe" aria-live="polite"></div></li>
         </ol>
         <p class="small" id="copied" aria-live="polite" style="margin:0 0 10px"></p>
-        <div class="prow" style="justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><button class="mini" id="back">Back to editing</button><span><button class="linkb" id="saveSig">Save as my signature look</button> <span class="small" id="sigNote" style="margin:0" aria-live="polite"></span></span></div>
+        <div class="prow" style="justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><button class="mini" id="back">Back to editing</button></div>
       </div>
     </div>
   </div>
@@ -571,7 +560,6 @@ try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOO
   if(st.colorsV!==1){const CK=['color','subColor','panelColor','cBg','cEdge','cSh','cDbl','mine','subAuto','accC','base','subBase','preset','halo'],clean=t=>{if(t)CK.forEach(k=>delete t[k])};
     clean(st.tune);Object.values(st.tunes||{}).forEach(t=>clean(t&&t.tune));(st.items||[]).forEach(i=>clean(i.tune));delete st.kind;st.colorsV=1}}catch(e){}
 const save=()=>{try{localStorage.setItem('tsl-app',JSON.stringify(st))}catch(e){}};
-let sig={};try{sig=JSON.parse(localStorage.getItem('tsl-signature')||'{}')}catch(e){}
 const list=k=>((window[k]||{})[st.cat]||[]);
 /* Note mode: a short note partway through the video. Its 3 quiet styles use the title look's font,
    so the video stays at 2 fonts. Words, look and position are kept separately for the title and the note. */
@@ -579,7 +567,7 @@ const isNote=()=>st.tm==='note';
 const noteLooks=()=>window.noteLooks(st.noteFont||{font:'Inter',w:600,i:0});
 const firstSix=()=>isNote()?noteLooks():list('LOOKS');
 const rest=()=>isNote()?[]:list('MORE').concat(list('EXTRA'));
-const allLooks=()=>(!isNote()&&sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
+const allLooks=()=>firstSix().concat(rest());
 const TM_KEYS=['look','tune','x','y','align','wT','wS','acc','accS','accLine','mode','more','dir','moved'];
 /* The texts on the video's timeline: one title and any number of notes, each with its own words, look,
    place, start and length. The one being edited lives in st; the others wait in st.items. */
@@ -1183,7 +1171,6 @@ function card(r,i,why){
   meta.innerHTML=`<b></b>`;
   meta.querySelector('b').textContent=r.name;b._why=why||'';
   if(st.tunes&&st.tunes[st.cat+'/'+r.id]){const g=document.createElement('span');g.className='badge';g.textContent='Edited';meta.appendChild(g)}
-  if(r.id==='signature'){const g=document.createElement('span');g.className='badge';g.textContent='Your signature';meta.appendChild(g)}
   b.appendChild(meta);
   b.onclick=()=>{const raw=(st.wT||'').trim();if(b._split&&raw&&!raw.includes('\n')&&r.id!==st.look){$('wT').value=balance(raw,2);$('wT').dispatchEvent(new Event('input',{bubbles:true}));toast('Split your title into 2 lines so it fits this style without shrinking.')}pick(r)};
   b._fit=()=>{fitLines(spans);const s=m.clientWidth/1080;const h=tb.offsetHeight;const top=Math.max(0,Math.min(1920-1080,y+h/2-540));L.style.transform=`scale(${s}) translateY(${-top}px)`};
@@ -1209,7 +1196,6 @@ function renderLooks(){
   six.forEach((x,i)=>$('looks').appendChild(card(x.r,i,x.why)));
   more.forEach((x,i)=>$('moreLooks').appendChild(card(x.r,i,x.why)));
   $('moreLooks').classList.toggle('hidden',!st.more||filt);$('moreBtn').classList.toggle('hidden',filt||!more.length);
-  $('useSig').classList.toggle('hidden',!sig[st.cat]||isNote());
   $('moreBtn').textContent=st.more?'Hide the library':`More from the library (${more.length})`;
   libUI();
   showWhy();
@@ -1224,7 +1210,7 @@ function libUI(){
   document.querySelectorAll('.ltabs [role=tab]').forEach(b=>{b.setAttribute('aria-selected',b.dataset.k===k);b.tabIndex=b.dataset.k===k?0:-1});
   $('looksSub').textContent=KIND[k].sub;
   $('addHere').textContent=`+ Add ${k==='note'?'on-screen text':'a title'} at ${at}`;
-  ['looks','moreLooks','whyLine','moreBtn','useSig','dirs','stylesL'].forEach(id=>$(id).classList.toggle('gone',!sel));
+  ['looks','moreLooks','whyLine','moreBtn','dirs','stylesL'].forEach(id=>$(id).classList.toggle('gone',!sel));
   $('lEmpty').classList.toggle('hidden',sel);
   if(!sel)$('lEmpty').innerHTML=`<b>No ${KIND[k].one} yet.</b> Move the playhead to the moment, add it with the button above, then pick its style here.`;
 }
@@ -1268,7 +1254,7 @@ function tmUI(){tabUI();
   $('custH').textContent=n?'Edit on-screen text':'Edit title';
   {const W=tuned(curRec()).words||['',''],S=(W[0]||'').split('\n');$('wL1').placeholder=(S[0]||'')+'   (sample)';$('wL2').placeholder=S[1]?S.slice(1).join(' ')+'   (sample)':'Optional';$('wS').placeholder=W[1]?W[1]+'   (sample)':'Optional'}
   $('fontL').textContent=n?'Font':'Title font';
-  $('wSwrap').classList.toggle('hidden',n);{const r0=tuned(curRec());$('leadNote').classList.toggle('hidden',!r0.subFirst||(st.wS||'').trim().split(/\s+/).filter(Boolean).length<=4)}$('saveSig').classList.toggle('hidden',n);
+  $('wSwrap').classList.toggle('hidden',n);{const r0=tuned(curRec());$('leadNote').classList.toggle('hidden',!r0.subFirst||(st.wS||'').trim().split(/\s+/).filter(Boolean).length<=4)}
   $('nAt').textContent=tfmt(a);
   if(document.activeElement!==$('nDur'))$('nDur').value=d;
   $('nHint').textContent='Move the playhead to the moment, then use the playhead, or drag the clip on the timeline. '+`Suggested: ${noteSugg()} seconds for ${w} word${w===1?'':'s'}, long enough to read twice. Shortest: ${minDur(curItem())} seconds (6 words a second).`;
@@ -1816,7 +1802,6 @@ const goStage=n=>{st.stage=Math.max(0,Math.min(1,n));draw();if(st.stage===0)rend
 document.querySelectorAll('#stages button').forEach(b=>b.onclick=()=>goStage(+b.dataset.s));
 $('back').onclick=()=>goStage(st.stage-1);$('expClose').onclick=()=>goStage(0);$('next').onclick=()=>goStage(1);
 
-$('useSig').onclick=()=>{if(sig[st.cat])pick(sig[st.cat])};
 $('spaced').onchange=e=>{st.tune.spaced=e.target.checked;draw()};
 $('moreBtn').onclick=()=>{st.more=!st.more;renderLooks();save()};
 $('size').oninput=e=>{st.tune.size=+e.target.value;draw()};
@@ -1828,11 +1813,6 @@ document.querySelectorAll('#align button').forEach(b=>b.onclick=()=>{st.align=b.
 $('szOn').onchange=e=>{st.sz=e.target.checked;draw()};
 $('uiOn').onchange=e=>{st.ui=e.target.checked;draw()};
 $('reset').onclick=()=>{const r=curRec();st.tune={};st.pair=null;st.moved=false;if(st.tunes)delete st.tunes[st.cat+'/'+r.id];st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw();renderLooks()};
-function saveSig(){const r=tuned(curRec());r.id='signature';r.name='My signature look';r.alias=r.alias||'Signature';r.place=Object.keys(TOPS).find(k=>TOPS[k]===Math.round(st.y))||place(r);delete r.isNew;sig[st.cat]=r;try{localStorage.setItem('tsl-signature',JSON.stringify(sig))}catch(e){}st.look='signature';st.tune={};$('sigNote').textContent='Saved on this computer. Use it again from Pick a look, with Use my signature look.';renderLooks();draw()}
-$('saveSig').onclick=()=>{
-  if(!sig[st.cat]||st.look==='signature'){saveSig();return}
-  $('sigNote').innerHTML=`You already have a signature look for ${esc(window.CATNAMES[st.cat])}. Replace it? <button class="mini" id="sigYes">Replace it</button> <button class="mini" id="sigNo">Keep the old one</button>`;
-  $('sigYes').onclick=saveSig;$('sigNo').onclick=()=>{$('sigNote').textContent='Kept your old signature look.'};$('sigYes').focus()};
 /* Inside the Claude artifact viewer, files are saved through its downloads capability; opened as a plain file, a normal download link works. */
 let dl=null;if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
 /* The words of one text as Resolve gets them: the lines as the preview shows them (so its line breaks carry over),
@@ -2136,17 +2116,6 @@ new ResizeObserver(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fi
 itemsInit();$('cat').value=st.cat;$('feel').textContent=FEEL[st.cat]||'';fillLines();
 if(!allLooks().some(r=>r.id===st.look)){st.look=topPick().id;st.tune={};st.y=null}
 loadFonts();renderLooks();fitPhone();
-/* Compare with Resolve: a still exported from Resolve laid over the preview (app buttons and safe zone hidden), as a
-   fade, a wipe or a difference (what matches turns black). Nothing is uploaded or kept. */
-const dvc={url:null,mode:'fade'};
-function dvShow(){const f=$('dvFrame'),m=+$('dvMix').value,on=!!dvc.url;$('phone').classList.toggle('cmp',on);f.classList.toggle('hidden',!on);$('dvCtl').classList.toggle('hidden',!on);$('dvClear').classList.toggle('hidden',!on);
-  f.style.opacity=dvc.mode==='fade'?m/100:1;f.style.mixBlendMode=dvc.mode==='diff'?'difference':'normal';f.style.clipPath=dvc.mode==='wipe'?`inset(0 0 0 ${m}%)`:'none';
-  $('dvMixL').textContent=dvc.mode==='wipe'?'Wipe':dvc.mode==='diff'?'Difference':'Resolve frame';$('dvMix').disabled=dvc.mode==='diff';
-  $('dvHint').textContent=dvc.mode==='diff'?'What matches turns black; whatever differs shows bright. Line up the playhead first, so the footage matches too.':dvc.mode==='wipe'?'Left of the line: the preview. Right of it: Resolve.':'Slide to fade between the preview and Resolve.';
-  $('dvMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===dvc.mode))}
-$('dvFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(dvc.url)URL.revokeObjectURL(dvc.url);dvc.url=URL.createObjectURL(f);const im=$('dvFrame');im.onload=()=>{const r=im.naturalWidth/im.naturalHeight;if(Math.abs(r-9/16)>.02)toast(`That frame is ${im.naturalWidth} x ${im.naturalHeight}, not 9:16, so it won't line up. Export it from a 1080 x 1920 timeline.`)};im.src=dvc.url;dvShow()});
-$('dvClear').onclick=()=>{if(dvc.url)URL.revokeObjectURL(dvc.url);dvc.url=null;$('dvFrame').removeAttribute('src');dvShow()};
-$('dvMix').oninput=dvShow;$('dvMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{dvc.mode=b.dataset.m;dvShow()});dvShow();
 window.__lab={TUNING,ink:()=>{const L=$('layer').getBoundingClientRect(),k=1080/L.width;return [...spans].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(sp=>({role:sp._role,px:parseFloat(sp.style.fontSize),box:!!(sp._spec&&sp._spec.box),lines:inkLines(sp).map(l=>[(l.top-L.top)*k,(l.bot-L.top)*k])}))},runs:()=>spans.flatMap(sp=>textLines(sp).map(L=>({t:L.c.map(o=>o.ch).join(''),cx:Math.round((L.x0+L.x1)/2),cy:Math.round(L.cy)}))),picks:()=>picks().four.map(x=>x.r.name),key:()=>drawKey(),recipe:()=>recipeList,template:nm=>{saveCur();nm=nm||tplName();return templateSetting(nm,textData(nm,curItem()))},tplName,fonts:()=>titleFonts(),packFiles:()=>({bat:winBat(),cmd:macCmd(),readme:packReadMe()}),spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,checks:()=>[...$('checks').children].map(l=>l.textContent)};
 }
 </script>
