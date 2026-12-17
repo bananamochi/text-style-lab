@@ -1,0 +1,12 @@
+{
+  "name": "text-style-lab",
+  "private": true,
+  "description": "Text styles for short vertical videos, exported to DaVinci Resolve.",
+  "scripts": {
+    "test": "node tests/run.js",
+    "test:full": "node tests/run.js --full"
+  },
+  "devDependencies": {
+    "playwright": "^1.40.0"
+  }
+}

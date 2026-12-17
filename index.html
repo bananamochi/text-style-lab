@@ -643,7 +643,12 @@ function balance(t,n){const w=t.trim().split(/\s+/);if(w.length<n)return w.join(
   w.forEach(x=>{cur.push(x);if(L.length<n-1&&cur.join(' ').length>=tot/n*(1-.15)){L.push(cur.join(' '));cur=[]}});if(cur.length)L.push(cur.join(' '));return L.join('\n')}
 const noteWords=()=>((st.wT||'').trim()+' '+(isNote()?'':(st.mode==='two'?st.wS||'':''))).trim().split(/\s+/).filter(Boolean).length||(isNote()?noteLooks()[0].words[0].split(' ').length:3);
 /* Start and length of any text; the one being edited reads st, so it is always current. */
-const spanOf=it=>it.id===st.cur?{at:st.nAt||0,dur:noteDur(),v:st.v||2}:{at:it.nAt||0,dur:it.nDur||sugg((it.wT||'').trim().split(/\s+/).filter(Boolean).length||3,it.tm!=='note'),v:it.v||2};
+const spanRaw=it=>it.id===st.cur?{at:st.nAt||0,dur:st.nDur||noteSugg(),v:st.v||2,auto:!st.nDur}:{at:it.nAt||0,dur:it.nDur||sugg((it.wT||'').trim().split(/\s+/).filter(Boolean).length||3,it.tm!=='note'),v:it.v||2,auto:!it.nDur};
+/* A text with no set length grows with its words; it stops where the next text on its track starts, so clips never
+   overlap. (Only starts are compared, which never depend on lengths.) */
+const spanOf=it=>{const t=spanRaw(it);if(!t.auto)return{at:t.at,dur:t.dur,v:t.v};
+  const nx=Math.min(...st.items.filter(o=>o!==it).map(o=>o.id===st.cur?{a:st.nAt||0,v:st.v||2}:{a:o.nAt||0,v:o.v||2}).filter(o=>o.v===t.v&&o.a>t.at+.01).map(o=>o.a));
+  return{at:t.at,dur:Math.max(.1,Math.round(Math.min(t.dur,nx-t.at)*10)/10),v:t.v}};
 const getT=spanOf;
 function setT(it,o){const c=it.id===st.cur;if('at'in o){if(c)st.nAt=o.at;else it.nAt=o.at}if('dur'in o){if(c)st.nDur=o.dur;else it.nDur=o.dur}if('v'in o){if(c)st.v=o.v;else it.v=o.v}}
 /* Two text tracks (V2, V3) over the video (V1): texts on one track never overlap, so a clip stops against its neighbours. */
@@ -667,7 +672,7 @@ const READ_WPS=6;
 const SHOW_CHECKS=false;
 const wordsOf=it=>it.id===st.cur?noteWords():((it.wT||'')+' '+(it.tm!=='note'&&it.mode!=='one'?it.wS||'':'')).trim().split(/\s+/).filter(Boolean).length||3;
 const minDur=it=>Math.max(.5,Math.ceil(wordsOf(it)/READ_WPS*10)/10);
-const noteDur=()=>st.nDur||noteSugg();
+const noteDur=()=>{const it=curItem();return it?spanOf(it).dur:(st.nDur||noteSugg())};
 const tfmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 /* While the video plays, a note only shows in its own time window; paused, it always shows so it can be edited. */
 function noteVis(){const t=$('txt');if(!t)return;const it=st.items&&curItem();if(it&&isHidden(it)){t.style.visibility='hidden';return}if(!isPlaying()){t.style.visibility='';return}
@@ -747,7 +752,7 @@ function snapshot(){
   if(!vid.videoWidth)return null;
   try{const c=document.createElement('canvas');c.width=270;c.height=480;const vw=vid.videoWidth,vh=vid.videoHeight,cw=Math.min(vw,vh*9/16),chh=cw*16/9;c.getContext('2d').drawImage(vid,(vw-cw)/2,(vh-chh)/2,cw,chh,0,0,270,480);return c.toDataURL('image/jpeg',.75)}catch(e){return null}
 }
-let busySampling=false,bigFrames=[];
+let seekHeld=false,busySampling=false,bigFrames=[];
 /* A 360 x 640 copy of the current video frame, cropped to 9:16 like the preview. Used by the readability check. */
 function grab(){if(!vid.videoWidth)return null;try{const c=document.createElement('canvas');c.width=360;c.height=640;const vw=vid.videoWidth,vh=vid.videoHeight,cw=Math.min(vw,vh*9/16),chh=cw*16/9;c.getContext('2d').drawImage(vid,(vw-cw)/2,(vh-chh)/2,cw,chh,0,0,360,640);return c}catch(e){return null}}
 async function sampleFrames(){
@@ -1250,7 +1255,7 @@ function renderTL(){
 }
 const inside=it=>{const t=getT(it),p=tNow();return p>t.at+.15&&p<t.at+t.dur-.15};
 function movePh(){$('ph').style.left=tNow()*ppsNow()+'px';$('tcNow').textContent=tcOf(tNow());
-  if($('pTc')){$('pTc').textContent=tfmt(tNow());$('pLen').textContent=' / '+tfmt(tlLen());if(!busySampling&&document.activeElement!==$('seek'))$('seek').value=Math.round(tNow()/tlLen()*1000)}
+  if($('pTc')){$('pTc').textContent=tfmt(tNow());$('pLen').textContent=' / '+tfmt(tlLen());if(!busySampling&&!seekHeld)$('seek').value=Math.round(tNow()/tlLen()*1000)}
   const it=curItem();if(it&&$('splitBtn'))$('splitBtn').disabled=isLocked(it)||!inside(it);
   renderGhosts();if($('addHere')){const k=libKind();$('addHere').textContent=`+ Add ${k==='note'?'on-screen text':'a title'} at ${tfmt(tNow())}`}}
 function snapT(t,pps,self){if(st.snap===false)return t;const c=[0,tNow(),tlLen()];st.items.forEach(o=>{if(o.id!==self){const x=getT(o);c.push(x.at,x.at+x.dur)}});
@@ -2043,6 +2048,8 @@ $('play').onclick=togglePlay;$('pBack').onclick=()=>stepFrame(-1);$('pFwd').oncl
 $('pLoop').onclick=()=>{st.loop=st.loop===false;vid.loop=st.loop;$('pLoop').setAttribute('aria-pressed',st.loop);save()};
 $('pMute').onclick=()=>{vid.muted=!vid.muted;const m=vid.muted;$('pMute').setAttribute('aria-pressed',m);$('pMute').title=$('pMute').ariaLabel=m?'Sound off':'Sound on'};
 vid.loop=st.loop!==false;$('pLoop').setAttribute('aria-pressed',st.loop!==false);
+/* The bar follows playback except while it is held down; it keeps focus after a click, so focus alone can't be the test. */
+$('seek').addEventListener('pointerdown',()=>seekHeld=true);addEventListener('pointerup',()=>{if(seekHeld){seekHeld=false;movePh()}});
 $('seek').oninput=e=>setNow(e.target.value/1000*tlLen());
 ['file','file2'].forEach(id=>$(id).addEventListener('change',e=>{load(e.target.files[0]);e.target.value=''}));
 const ph=$('phone');
