@@ -42,6 +42,8 @@ local proj = {GetCurrentTimeline = function() return tl end}
 -- As in Resolve 21: a script run from Workspace > Scripts gets the session as the global "resolve"; Resolve() is not there.
 resolve = {GetProjectManager = function() return {GetCurrentProject = function() return proj end} end}
 Resolve = nil
+-- As in Resolve 21 on Windows: scripts run without the "package" library.
+package = nil
 print("run|1")
 dofile(arg[1])
 local fr = {}

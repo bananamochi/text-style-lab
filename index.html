@@ -477,8 +477,9 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
               <p class="small" id="osHow"></p>
               <p class="small" style="margin:4px 0 0">Copy the script in <b>3 Script for Resolve</b> into <b>Fusion/Scripts/Utility</b>, next to that Templates folder.</p></details></li>
           <li><b>Download your texts.</b> One small file with the words, fonts, colors, sizes and places of every text in this video. It saves to Downloads; leave it there.
-            <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download your text</button></div></li>
-          <li><b>Add the markers.</b> In Resolve, open the timeline with your video (1080 x 1920) and choose <b>Workspace</b>, <b>Scripts</b>, <b>Text style lab - fill titles</b>. It adds a marker for each text, named for its look and as long as it shows.</li>
+            <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download your text</button></div>
+            <p class="small hidden" id="noVidNote" style="margin:6px 0 0">No video loaded, so the colors suit the sample footage. Load your video first and the colors suit it, as the preview shows.</p></li>
+          <li><b>Add the markers.</b> In Resolve, open the timeline with your video (1080 x 1920) and choose <b>Workspace</b>, <b>Scripts</b>, <b>Text style lab - fill titles</b>. It adds a marker for each text, named for its look and as long as it shows. Open <b>Workspace</b>, <b>Console</b> to read what it did: the free version shows its report there.</li>
           <li><b>Drop in the titles.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Drag the look named on each marker onto a track above your video at that marker, and trim it to the marker.</li>
           <li><b>Run the script again.</b> It fills every title with your words, fonts, colors, sizes, places and effects. Each line is its own text: retype it in the Inspector and it keeps its style.</li>
         </ol>
@@ -1864,21 +1865,24 @@ const tplName=()=>clean((isNote()?'On-screen ':'')+curRec().name).replace(/\+/g,
 async function textsData(){
   saveCur();const cur=st.cur,order=st.items.filter(i=>!isHidden(i)).sort((a,b)=>spanOf(a).at-spanOf(b).at),texts=[];
   for(const it of order){
-    if(it.id!==st.cur){st.cur=it.id;applyItem(it);draw();await document.fonts.ready}
+    if(it.id!==st.cur){st.cur=it.id;applyItem(it);draw();await document.fonts.ready;draw()}
     const d=textData(tplName(),it);d.n=texts.length+1;d.look=d.name;delete d.name;texts.push(d);
   }
-  if(st.cur!==cur){st.cur=cur;applyItem(curItem());draw()}
+  if(st.cur!==cur){st.cur=cur;applyItem(curItem());draw();draw()}
   return texts;
 }
 const dataFile=texts=>`-- Text style lab: the texts of one video, for the "${SCRIPT_NAME}" script in DaVinci Resolve.\n-- Leave it in Downloads. Times are in seconds from the start of the timeline; positions are shares of the 1080 x 1920 frame.\nreturn {\n  app = "Text style lab", version = 1, fps = ${fpsNow()},\n  texts = ${toLua(texts,'  ')},\n}\n`;
 const winBat=()=>[
- '@echo off','setlocal','cd /d "%~dp0"','echo Text style lab: installing the titles for DaVinci Resolve...','echo.',
+ '@echo off','setlocal','cd /d "%~dp0"','echo Text style lab: installing the titles for DaVinci Resolve...','echo Close DaVinci Resolve first, so it can update fonts it has open.','echo.',
  'if not exist "'+ZF.titles+'" (echo Extract the zip first: right-click it and choose Extract All, then run this file from the extracted folder.& pause & exit /b 1)',
  'set "FD=%LocalAppData%\\Microsoft\\Windows\\Fonts"','if not exist "%FD%" mkdir "%FD%"',
+ 'set "BUSY=0"',
  'for %%F in ("'+ZF.fonts+'\\*.ttf") do (',
- '  copy /Y "%%F" "%FD%\\" >nul',
- '  reg add "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "%%~nF (TrueType)" /t REG_SZ /d "%FD%\\%%~nxF" /f >nul',
- '  echo Font installed: %%~nxF',')',
+ '  copy /Y "%%F" "%FD%\\" >nul 2>&1 && (',
+ '    reg add "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "%%~nF (TrueType)" /t REG_SZ /d "%FD%\\%%~nxF" /f >nul',
+ '    echo Font installed: %%~nxF',
+ '  ) || (set "BUSY=1"& echo Font in use, not updated: %%~nxF)',')',
+ 'if "%BUSY%"=="1" (echo.& echo Some fonts are open in another app, often DaVinci Resolve. Close it and run this installer again to update them.& echo.)',
  'set "DEST=%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles"',
  'if not exist "%DEST%" mkdir "%DEST%"',
  'xcopy /E /I /Y /Q "'+ZF.titles+'" "%DEST%" >nul',
@@ -1906,7 +1910,7 @@ const macCmd=()=>[
 const packReadMe=()=>`Text style lab for DaVinci Resolve (free version)\r\n\r\nInstall once:\r\n   Windows: right-click the zip, choose Extract All, open the extracted folder and double-click "Install on Windows.bat".\r\n     If Windows protected your PC appears, click More info, then Run anyway.\r\n   Mac: open the zip, then double-click "Install on Mac.command".\r\n     If macOS says it can't check the file, open System Settings > Privacy & Security, scroll down and click Open Anyway.\r\n   Then restart Resolve.\r\n\r\nOr by hand:\r\n1. Install the fonts in "${ZF.fonts}" (Mac: double-click each, then Install Font. Windows: right-click each, then Install).\r\n2. Copy the folder inside "${ZF.titles}" into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n3. Copy "${SCRIPT_NAME}.lua" from "${ZF.script}" into Resolve's Scripts folder (Fusion/Scripts/Utility, next to Templates).\r\n4. Restart Resolve.\r\n\r\nFor each video:\r\n1. In Text style lab, choose Export, then Download your texts. It saves "${DATA_NAME}" in Downloads; leave it there.\r\n2. In Resolve, open the timeline with your video (1080 x 1920) and choose Workspace, Scripts, ${SCRIPT_NAME}.\r\n   It adds a marker for each text, named for its look.\r\n3. On the Edit page, open Effects, then Titles. Drag each look onto a track above your video at its marker and trim it to the marker.\r\n4. Run the script again. It fills every title with your words, fonts, colors, sizes, places and effects.\r\n   Each line is its own text: retype it in the Inspector and it keeps its style.\r\n`;
 function expUI(){
   const n=st.items.filter(i=>!isHidden(i)).length;
-  $('setBtn').textContent=n>1?`Download your ${n} texts`:'Download your text';
+  $('setBtn').textContent=n>1?`Download your ${n} texts`:'Download your text';$('noVidNote').classList.toggle('hidden',!!frames.length);
   $('expSub').textContent='Works in the free version. Install the pack once; after that, each video takes a minute.';
 }
 async function saveBlob(name,bl,msg){
@@ -2035,21 +2039,12 @@ window.__lab={TUNING,runs:()=>spans.flatMap(sp=>textLines(sp).map(L=>({t:L.c.map
 -- Then drag each look's title (Effects > Titles) onto a track above your video at its marker.
 -- Run it again: it fills every title on a marker with its words, fonts, colors, sizes, places and effects.
 -- It only changes titles from the Text style lab pack. Run it as often as you like.
+-- It reports in the Console (Workspace > Console): the free version doesn't let scripts open windows.
 
 local DATA = "Text style lab texts"
 
-local function say(msg)
-  print(msg)
-  pcall(function()
-    local ui = fu.UIManager
-    local disp = bmd.UIDispatcher(ui)
-    local win = disp:AddWindow({ID = "tsl", WindowTitle = "Text style lab", Geometry = {200, 200, 520, 320}},
-      ui:VGroup{ ui:TextEdit{ID = "msg", Text = msg, ReadOnly = true}, ui:Button{ID = "ok", Text = "OK"} })
-    function win.On.ok.Clicked(ev) disp:ExitLoop() end
-    function win.On.tsl.Close(ev) disp:ExitLoop() end
-    win:Show(); disp:RunLoop(); win:Hide()
-  end)
-end
+local function say(msg) print("Text style lab: " .. msg) end
+print("Text style lab: looking for your texts...")
 
 -- Run from Workspace > Scripts, Resolve hands the script its session as "resolve"; Resolve() is the way from outside.
 local resolve = resolve or (Resolve and Resolve()) or (bmd and bmd.scriptapp and bmd.scriptapp("Resolve"))
@@ -2058,13 +2053,21 @@ local tl = project and project:GetCurrentTimeline()
 if not tl then say("Open the timeline with your video first, then run this again.") return end
 
 -- The data file: the newest "Text style lab texts*.txt" in Downloads (a browser adds (1), (2)... to repeats).
-local win = package.config:sub(1, 1) == "\\"
-local home = os.getenv(win and "USERPROFILE" or "HOME") or ""
+-- Resolve's scripts may run without the "package" library, so Windows is told apart by its environment.
+local function env(k) local ok, v = pcall(os.getenv, k) return ok and v or nil end
+local win = (env("OS") == "Windows_NT") or (env("USERPROFILE") ~= nil and env("HOME") == nil)
+pcall(function() if package and package.config then win = package.config:sub(1, 1) == "\\" end end)
+local home = env(win and "USERPROFILE" or "HOME") or env("USERPROFILE") or env("HOME") or ""
 local sep = win and "\\" or "/"
 local dir = home .. sep .. "Downloads"
-local function exists(p) local f = io.open(p, "rb") if f then f:close() return true end return false end
+local function exists(p)
+  local ok, yes = pcall(function() local f = io.open(p, "rb") if f then f:close() return true end return false end)
+  if ok then return yes end
+  return bmd and bmd.fileexists and bmd.fileexists(p) or false
+end
 local function newest()
   local ok, found = pcall(function()
+    if not (io and io.popen) then return nil end
     local cmd = win and ('dir /b /o-d "' .. dir .. sep .. DATA .. '*.txt" 2>nul') or ('ls -t "' .. dir .. '"/"' .. DATA .. '"*.txt 2>/dev/null')
     local pipe = io.popen(cmd)
     if not pipe then return nil end
@@ -2083,20 +2086,28 @@ local function newest()
 end
 local path = newest()
 if not path then say("Couldn't find \"" .. DATA .. ".txt\" in " .. dir .. ".\n\nIn Text style lab, choose Export, then Download your texts. Leave the file in Downloads and run this again.") return end
-local f = io.open(path, "rb")
-local src = f:read("*a")
-f:close()
+print("Text style lab: reading " .. path)
+local src = nil
+pcall(function() local f = io.open(path, "rb") src = f:read("*a") f:close() end)
+if not src then say("Couldn't open " .. path .. ". Close it if another app has it open, then run this again.") return end
 -- The file is plain data (a table of texts); it runs with nothing else in reach.
-local chunk = (loadstring or load)(src, "texts")
-if chunk and setfenv then setfenv(chunk, {}) end
-local okData, data = pcall(chunk or error)
+local okData, data = pcall(function()
+  local compile = loadstring or load
+  if compile then
+    local chunk = compile(src, "texts")
+    if chunk and setfenv then setfenv(chunk, {}) end
+    if chunk then return chunk() end
+  end
+  -- Fusion's own reader for a table, as a fallback.
+  return bmd.readstring((src:gsub("%-%-[^\n]*", ""):gsub("^%s*return%s*", "")))
+end)
 if not okData or type(data) ~= "table" or type(data.texts) ~= "table" then say("The file " .. path .. " isn't a Text style lab texts file. Download your texts from the app again.") return end
 local texts = data.texts
 
 local fps = tonumber(tl:GetSetting("timelineFrameRate")) or data.fps or 30
 local start = tl:GetStartFrame()
 local function frame(sec) return math.floor(sec * fps + 0.5) end
-local function clock(sec) local s = math.floor(sec + 0.5) return string.format("%d:%02d", math.floor(s / 60), s % 60) end
+local function clock(sec) local s = math.floor(sec * 10 + 0.5) / 10 return string.format("%d:%04.1f", math.floor(s / 60), s - 60 * math.floor(s / 60)) end
 
 -- Markers: one per text, at its start, as long as it shows. Ones already there are left alone.
 local have, added = {}, 0

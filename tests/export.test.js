@@ -110,13 +110,14 @@ module.exports = { name: 'Export', async run(t) {
     t.eq(got(2, 'Line3', 'StyledText'), '', 'unused lines are emptied');
     t.eq(got(1, 'Turn', 'Angle'), String(data.texts[0].angle), 'the tilt is set');
   }
-  t.check(/Filled 3 of 3/.test(o), 'the script reports every text filled');
+  t.check(/Filled 3 of 3/.test(o), 'the script reports every text filled (in the Console, with no window, which the free version refuses)');
+  t.check(/Still to place: .* at 0:01\.0/.test(o), 'run 1 lists the texts to place, with times to a tenth of a second');
   t.check(/trim to/.test(o), 'and says which titles to trim to their marker');
 
   /* The Resolve pack: up to date with the app, every look in it, and the Mac installer puts it where Resolve looks. */
   if (!fs.existsSync(PACK)) { t.check(false, 'the Resolve pack exists (node tools/make-resolve-pack.js)'); return }
   const z = readZip(PACK), names = Object.keys(z);
-  t.eq(z['3 Script for Resolve/Text style lab - fill titles.lua']?.data.toString(), await q.evaluate(() => __lab.lua()), 'the pack has the current fill script (else rebuild it)');
+  t.check(z['3 Script for Resolve/Text style lab - fill titles.lua']?.data.toString() === await q.evaluate(() => __lab.lua()), 'the pack has the current fill script (else run node tools/make-resolve-pack.js)');
   const tpls = names.filter(x => x.startsWith('2 Titles for Resolve/Text style lab/') && x.endsWith('.setting'));
   const packFonts = names.filter(x => x.startsWith('1 Fonts/') && /\.ttf$/i.test(x)).map(x => fontNames(z[x].data));
   const pf = []; for (const x of tpls) { const b = checkTemplate(z[x].data.toString(), packFonts, { luaParses, has }); if (b.length) pf.push(`${x}: ${b[0]}`) }
