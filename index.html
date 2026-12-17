@@ -432,7 +432,7 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
               <span class="lbl" id="cSubL">Subtext color</span>
               <div class="sw" id="cSub"></div>
               <span class="lbl">Effects</span>
-              <p class="small" style="margin-top:0">Pick one from each group to stack them. Its color and strength show right under it. All of them carry over to Resolve; long shadow comes out as a single step there, and a wavy title is exported letter by letter, so change its words here rather than in Resolve.</p>
+              <p class="small" style="margin-top:0">Pick one from each group to stack them. Its color and strength show right under it. All of them carry over to Resolve; long shadow comes out as a single step there.</p>
               <div id="trts"></div>
               <p class="small" id="styleNote" aria-live="polite"></p>
               <p class="small warn" id="fxWarn" aria-live="polite"></p>
@@ -548,8 +548,8 @@ const TOPS={top:330,middle:640,bottom:860};
 /* Style layers: pick up to one from each group and stack them. */
 const GROUPS=[['bg','Background',[['box','Box'],['pill','Pill'],['marker','Highlighter']]],
   ['edge','Edge',[['outline','Outline']]],
-  ['sh','Shadow',[['shadow','Soft shadow'],['hard','Retro shadow'],['long','Long shadow']]],
-  ['mo','Shape',[['wave','Wave']]]];
+  ['sh','Shadow',[['shadow','Soft shadow'],['hard','Retro shadow'],['long','Long shadow']]]];
+/* Wave is off for now: in Resolve it can only come over letter by letter, which makes the words hard to edit there. */
 const ROLES=[['white','White'],['cream','Cream'],['ink','Ink'],['accent','Bold color from your video'],['tint','Soft color from your video'],['deep','Dark color from your video']];
 const WN={300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'};
 const {lum,ratio,col,isLight,adapt,lineEl,fxs,has}=TSL;
@@ -1017,7 +1017,7 @@ function compose(t,L){
     else if(L.edge==='hollow'){fx.push('hollow');if(!lc)n.color='white';n.strokeW=.045}
     else if(L.edge==='sticker'){fx.push('sticker');n.stroke='white';n.strokeW=.1;n.color=lc?'deep':t.color}}
   if(L.sh){if(L.sh==='shadow')n.shadow=true;else{fx.push(L.sh);n.shc=L.sh===L0.sh?(t.shc||t.fxc||'accent'):L.sh==='long'?'deep':'accent'}}
-  if(L.mo==='wave')fx.push('wave');
+
   if(fx.length)n.fx=fx.join(' ');
   return n;
 }
