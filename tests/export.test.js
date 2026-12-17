@@ -24,6 +24,11 @@ function checkZip(t, file, label, { multi = false } = {}) {
     const fams = new Set(used.map(u => u[0])); if (fams.size > 2) bad.push(`${s} uses ${fams.size} fonts`);
     for (const [f, st] of used) if (!fonts.some(x => (x.family === f && x.style === st) || (x.legacy[0] === f && x.legacy[1] === st))) bad.push(`${s}: no bundled font for "${f}" ${st}`);
     if (/\.png/i.test(src)) bad.push(`${s} refers to an image`);
+    /* Inspector controls and the links between texts point at nodes that exist. */
+    const nodes = new Set([...src.matchAll(/^\t+(\w+) = (?:TextPlus|Merge|Transform) \{/gm)].map(m => m[1]));
+    for (const m of src.matchAll(/SourceOp = "(\w+)"/g)) if (!nodes.has(m[1])) bad.push(`${s}: control on missing node ${m[1]}`);
+    for (const m of src.matchAll(/Expression = "([^"]+)"/g)) for (const r of m[1].matchAll(/\b([A-Za-z]\w*)\.\w+/g)) if (!nodes.has(r[1])) bad.push(`${s}: link to missing node ${r[1]}`);
+    for (const need of ['"Size"', '"Text color"', '"Position"', '"Tilt"']) if (!src.includes(`Name = ${need}`)) bad.push(`${s}: no ${need} control`);
   }
   if (multi) {
     const e = z['4 Timeline markers.edl']?.data.toString() || '';

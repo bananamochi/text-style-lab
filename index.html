@@ -542,8 +542,11 @@ const TUNING={
   minCapPx:38.4,
   /* Widest a line may be, in px on 1080 x 1920 (the safe zone is 950 wide). */
   maxLine:930,
-  /* Text+ Size for 1 px of font size on a 1080 x 1920 timeline (measured: Size 0.11 gives 78 px). */
-  dvSize:1/706
+  /* Text+ Size for 1 px of font size on a 1080 x 1920 timeline, for a font with a line height of 1.22 em
+     (Montserrat). Other fonts scale by their line height: see LINEH and dvSizeOf. */
+  dvSize:1/706,
+  /* Text+ draws a font's line height at about this share of Size x frame width (from a Resolve screenshot of Bangers). */
+  dvEm:.817
 };
 const FEEL={"books":"Storytelling and reactions. Think book covers, setlists and hot takes.","home":"Calm, clean and natural. Think soft labels and tidy lists.","gardening":"Fresh and organic. Soft serifs and handwritten notes.","diy":"Handmade and hands-on. Think markers, labels and step numbers.","food":"Warm and appetizing. Think recipe cards, handwritten notes and bold steps.","pets":"Playful and friendly. Text can sound like your pet.","outdoor":"Adventurous and editorial. Think postcards, maps and trail signs.","tech":"Clean and techy. Think specs, mono fonts and condensed labels.","education":"Clear and structured. Easy to read first, styled second.","work":"Confident and professional. Clean sans and bold numbers.","money":"Clear and trustworthy. Bold numbers, plain words.","relationships":"Warm and personal. Scripts and soft serifs for special moments.","fitness":"Energetic for workouts, calm for wellness. Match your pace.","beauty":"Soft, elegant and cute. Think magazine serifs and pretty scripts.","daily":"Casual and personal. Like a diary or a text to a friend."};
 const ORDER=['food','beauty','fitness','pets','home','books','gardening','diy','outdoor','tech','education','work','money','relationships','daily'];
@@ -1580,7 +1583,7 @@ function dvRows(r){
     const lines=text.split('\n').map(x=>x.trim());
     rows.push(['h',`${sp._role}: “${esc(lines.join(' / '))}”`]);
     if(lines.length>1)rows.push(['Lines',`Type it on ${lines.length} lines: press Enter after ${lines.slice(0,-1).map(x=>'“'+esc(x)+'”').join(' and ')}`]);
-    rows.push(['Font',`<b>${esc(p.font)}</b>, style ${FACE(p)}`],['Size',`${(px*TUNING.dvSize).toFixed(3)} (font size ${px} px)`],['Color',has(p,'hollow')?'Turn the fill off (see Shading)':sw(c(p.color))]);
+    rows.push(['Font',`<b>${esc(p.font)}</b>, style ${FACE(p)}`],['Size',`${dvSizeOf(p.font,px).toFixed(3)} (font size ${px} px)`],['Color',has(p,'hollow')?'Turn the fill off (see Shading)':sw(c(p.color))]);
     if(p.track)rows.push(['Tracking',`A little wider than normal (${p.track} em in the preview)`]);
     if(p.caps)rows.push(['Capitals','Type it in capitals']);
     rows.push(['Center',`X ${(cxp/1080).toFixed(3)}, Y ${(1-cyp/1920).toFixed(3)}`]);
@@ -1728,43 +1731,74 @@ function textRuns(sp){
 }
 const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');return[0,2,4].map(i=>+(parseInt(h.slice(i,i+2),16)/255).toFixed(4))};
 const luaStr=t=>'"'+t.replace(/\\/g,'\\\\').replace(/"/g,'\\"')+'"';
+/* Line height (hhea ascent - descent) of each bundled font, as a share of its em. Text+ sizes a font by its line
+   height, not its em as browsers do, so a font with a short line height (Bangers) comes out bigger in Resolve at
+   the same Size. Rebuild with: python3 tools/font-lineheights.py */
+const LINEH={"Anton":1.505,"Bangers":1.064,"Barlow Condensed":1.2,"Bebas Neue":1.2,"Caveat":1.26,"Caveat Brush":1.26,"DM Serif Display":1.371,"EB Garamond":1.305,"Fraunces":1.233,"Great Vibes":1.252,"Instrument Serif":1.3,"Inter":1.21,"Kalam":1.594,"League Spartan":0.92,"Margarine":1.344,"Montserrat":1.219,"Nunito":1.364,"Parisienne":1.362,"Playfair Display":1.333,"Poppins":1.4,"Roboto Mono":1.319,"Shrikhand":1.458,"Syne":1.2,"Yellowtail":1.273};
+const dvSizeOf=(font,px)=>px*(LINEH[font]||1.22)/(1080*TUNING.dvEm);
 function settingFile(name){
-  const nodes=[],inputs=[];let n=0;const c=k=>col(k,scNow);
+  const nodes=[],runs=[];let n=0;const c=k=>col(k,scNow),f4=v=>(+v).toFixed(4);
   /* A tilted look: the lines are placed as if straight, then one Transform turns the whole text about its center,
      as the preview does (CSS turns clockwise for positive angles, Fusion counter-clockwise). */
   const rot=+(curRec().rotate||0),Lr=$('layer').getBoundingClientRect(),kk=1080/Lr.width,tr=$('txt').getBoundingClientRect();
-  const RC={x:((tr.left+tr.right)/2-Lr.left)*kk,y:((tr.top+tr.bottom)/2-Lr.top)*kk};
+  const RC={x:((tr.left+tr.right)/2-Lr.left)*kk,y:((tr.top+tr.bottom)/2-Lr.top)*kk},CX=RC.x/1080,CY=1-RC.y/1920;
   const unturn=(x,y)=>{if(!rot)return[x,y];const a=-rot*Math.PI/180,dx=x-RC.x,dy=y-RC.y;return[RC.x+dx*Math.cos(a)-dy*Math.sin(a),RC.y+dx*Math.sin(a)+dy*Math.cos(a)]};
   spans.forEach(sp=>{
-    const p=sp._spec,px=parseFloat(sp.style.fontSize);
+    const p=sp._spec,px=parseFloat(sp.style.fontSize),role=sp._role==='Subtext'?'sub':'main';
     textRuns(sp).forEach(run=>{[run.cx,run.cy]=unturn(run.cx,run.cy);
-      n++;const id='T'+n,A=run.acc?p.acc:null,f=A&&A.font?A:p,size=px*(A&&A.scale?A.scale:1)*TUNING.dvSize;
+      n++;const id='T'+n,A=run.acc?p.acc:null,f=A&&A.font?A:p,fpx=px*(A&&A.scale?A.scale:1),size=dvSizeOf(f.font,fpx);
       const text=(A?(A.font?run.t:(p.caps?run.t.toUpperCase():run.t)):(p.caps?run.t.toUpperCase():run.t));
-      const fill=rgb(c(A?(A.hl?(A.color||'ink'):(A.color||p.color)):p.color)),I=[];
-      const put=(k,v)=>I.push(`\t\t\t\t\t\t${k} = Input { Value = ${v}, },`);
+      const fill=rgb(c(A?(A.hl?(A.color||'ink'):(A.color||p.color)):p.color));
+      const R={id,size,x:run.cx/1080,y:1-run.cy/1920,grp:A?'acc':role,line:sp._role,acc:!!A,text,el:{}};
+      R.el[1]=fill;
+      const I=[],put=(k,v)=>I.push([k,v]);
       put('UseFrameFormatSettings',1);put('Width',1080);put('Height',1920);
-      put('StyledText',luaStr(text));put('Font',luaStr(f.font));put('Style',luaStr(FACE(f)));put('Size',size.toFixed(4));
+      put('StyledText',luaStr(text));put('Font',luaStr(f.font));put('Style',luaStr(FACE(f)));
       if(p.track&&!(A&&A.font))put('CharacterSpacing',(1+p.track).toFixed(3));
-      put('Center',`{ ${(run.cx/1080).toFixed(4)}, ${(1-run.cy/1920).toFixed(4)} }`);
       put('VerticalJustificationNew',3);put('HorizontalJustificationNew',3);
       put('Red1',fill[0]);put('Green1',fill[1]);put('Blue1',fill[2]);
-      if(p.stroke&&!(A&&A.font&&SCRIPT.includes(A.font))){const o=rgb(c(p.stroke));put('Enabled2',1);put('Thickness2',(p.strokeW||.08).toFixed(3));put('Red2',o[0]);put('Green2',o[1]);put('Blue2',o[2])}
+      const scriptAcc=A&&A.font&&SCRIPT.includes(A.font);
+      if(p.stroke&&!scriptAcc){const o=rgb(c(p.stroke));R.el[2]=o;put('Enabled2',1);put('Thickness2',(p.strokeW||.08).toFixed(3));put('Red2',o[0]);put('Green2',o[1]);put('Blue2',o[2])}
       const sh=p.shadow||has(p,'hard')||has(p,'long')||has(p,'glow');
       /* Shadows keep the preview's offset: soft (straight down, blurred), retro (down-right, hard), long (a longer
          hard step, the closest Resolve gets to the stacked long shadow) and glow (no offset, wide blur). Offsets are
-         in frame units: x of the width, y of the height, y up. */
-      if(sh){const sc=p.shadow?[0,0,0]:rgb(c(p.shc||p.fxc||'ink')),k2=p.shk||1,fs=px*(A&&A.scale?A.scale:1);
-        const off=has(p,'long')?[.12,.12]:has(p,'hard')?[.06,.06]:has(p,'glow')?[0,0]:[0,.06];
-        put('Enabled3',1);put('Red3',sc[0]);put('Green3',sc[1]);put('Blue3',sc[2]);put('Opacity3',p.shadow?0.6:1);put('Softness3',has(p,'hard')||has(p,'long')?0:has(p,'glow')?8:2);
-        put('Offset3',`{ ${(off[0]*k2*fs/1080).toFixed(4)}, ${(-off[1]*k2*fs/1920).toFixed(4)} }`)}
+         in frame units: x of the width, y of the height, y up. A script accent on an outlined title has no outline;
+         the preview gives it a dark glow instead, and so does the export. */
+      if(scriptAcc&&p.stroke){const g=rgb('#1d1915');R.el[3]=g;R.off=[0,0];put('Enabled3',1);put('Red3',g[0]);put('Green3',g[1]);put('Blue3',g[2]);put('Opacity3',1);put('Softness3',5)}
+      else if(sh){const sc=p.shadow?[0,0,0]:rgb(c(p.shc||p.fxc||'ink')),k2=p.shk||1;R.el[3]=sc;
+        const off=has(p,'long')?[.12,.12]:has(p,'hard')?[.06,.06]:has(p,'glow')?[0,0]:[0,.06];R.off=[off[0]*k2*fpx/1080,-off[1]*k2*fpx/1920];
+        put('Enabled3',1);put('Red3',sc[0]);put('Green3',sc[1]);put('Blue3',sc[2]);put('Opacity3',p.shadow?0.6:1);put('Softness3',has(p,'hard')||has(p,'long')?0:has(p,'glow')?8:2)}
       const bg=A&&A.hl?A.hl:p.box||(has(p,'marker')?(p.hl||p.fxc):null);
-      if(bg){const b=rgb(c(bg));put('Enabled4',1);put('Level4',A&&A.hl?0:1);put('Red4',b[0]);put('Green4',b[1]);put('Blue4',b[2]);put('Round4',p.round?1:.3);put('ExtendHorizontal4',(A&&A.hl?.06:p.round?.5:.25).toFixed(2));put('ExtendVertical4',(A&&A.hl?0:.12).toFixed(2))}
-      nodes.push(`\t\t\t\t${id} = TextPlus {\n\t\t\t\t\tNameSet = true,\n\t\t\t\t\tInputs = {\n${I.join('\n')}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 0, ${n*60} } },\n\t\t\t\t},`);
-      inputs.push(`\t\t\t\tInput${n} = InstanceInput {\n\t\t\t\t\tSourceOp = "${id}",\n\t\t\t\t\tSource = "StyledText",\n\t\t\t\t\tName = ${luaStr((sp._role==='Subtext'?'Subtext':sp._role)+(run.acc?' accent':'')+' '+n)},\n\t\t\t\t},`);
+      if(bg){const b=rgb(c(bg));R.el[4]=b;put('Enabled4',1);put('Level4',A&&A.hl?0:1);put('Red4',b[0]);put('Green4',b[1]);put('Blue4',b[2]);put('Round4',p.round?1:.3);put('ExtendHorizontal4',(A&&A.hl?.06:p.round?.5:.25).toFixed(2));put('ExtendVertical4',(A&&A.hl?0:.12).toFixed(2))}
+      R.I=I;runs.push(R);
     });
   });
+  /* Editable in the Inspector: the words, one Size that scales the whole text (letters and spacing together), a color
+     for the text, the accent, the subtext, the outline, the shadow and the box, plus Position and Tilt. Each control
+     sits on the first text that has it; the others follow it by expression. */
+  const M=runs[0],masters={},inputs=[];let k=0,cg=0;
+  const inp=(op,src,extra)=>inputs.push(`\t\t\t\tInput${++k} = InstanceInput {\n\t\t\t\t\tSourceOp = "${op}",\n\t\t\t\t\tSource = "${src}",\n${extra.map(x=>'\t\t\t\t\t'+x+',').join('\n')}\n\t\t\t\t},`);
+  const lineN={};
+  runs.forEach(R=>{const nm=R.acc?(R.line==='Subtext'?'Subtext accent':'Accent word'):R.line==='Subtext'?'Subtext':(lineN[R.line]=(lineN[R.line]||0)+1,`${R.line} words ${lineN[R.line]}`);
+    inp(R.id,'StyledText',[`Name = ${luaStr(nm)}`])});
+  inp(M.id,'Size',[`Name = "Size"`,`Default = ${f4(M.size)}`]);
+  const GN={main:'Text color',acc:'Accent color',sub:'Subtext color'},EN={2:'Outline color',3:'Shadow color',4:'Box color'};
+  const color=(op,e,name,v)=>{cg++;['Red','Green','Blue','Alpha'].forEach((ch,i)=>inp(op,ch+e,[...(i?[]:[`Name = ${luaStr(name)}`]),`ControlGroup = ${cg}`,`Default = ${i<3?v[i]:1}`]))};
+  runs.forEach(R=>{if(!masters[R.grp+1]){masters[R.grp+1]=R.id;color(R.id,1,GN[R.grp],R.el[1])}});
+  [2,3,4].forEach(e=>{const m=runs.find(R=>R.el[e]);if(m){masters['e'+e]=m.id;color(m.id,e,EN[e],m.el[e])}});
+  const S=`${M.id}.Size/${f4(M.size)}`;
+  runs.forEach(R=>{const I=R.I,link=(key,v,ex)=>I.push([key,`${v}, Expression = ${luaStr(ex)}`]);
+    if(R!==M)link('Size',f4(R.size),`${M.id}.Size*${(R.size/M.size).toFixed(5)}`);else I.push(['Size',f4(R.size)]);
+    link('Center',`{ ${f4(R.x)}, ${f4(R.y)} }`,`Point(${f4(CX)}+(${f4(R.x-CX)})*${S}, ${f4(CY)}+(${f4(R.y-CY)})*${S})`);
+    if(R.off)link('Offset3',`{ ${f4(R.off[0])}, ${f4(R.off[1])} }`,`Point(${f4(R.off[0])}*${S}, ${f4(R.off[1])}*${S})`);
+    const m1=masters[R.grp+1];if(m1!==R.id)['Red','Green','Blue','Alpha'].forEach(ch=>{const i=I.findIndex(x=>x[0]===ch+'1');const v=i>=0?I.splice(i,1)[0][1]:1;link(ch+'1',v,`${m1}.${ch}1`)});
+    [2,3,4].forEach(e=>{const m=masters['e'+e];if(R.el[e]&&m!==R.id&&(e!==3||String(R.el[3])===String(runs.find(x=>x.id===m).el[3])))['Red','Green','Blue'].forEach(ch=>{const i=I.findIndex(x=>x[0]===ch+e);if(i>=0){const v=I.splice(i,1)[0][1];link(ch+e,v,`${m}.${ch}${e}`)}})});
+    nodes.push(`\t\t\t\t${R.id} = TextPlus {\n\t\t\t\t\tNameSet = true,\n\t\t\t\t\tInputs = {\n${I.map(([a,b])=>`\t\t\t\t\t\t${a} = Input { Value = ${b}, },`).join('\n')}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 0, ${+R.id.slice(1)*60} } },\n\t\t\t\t},`)});
   let last='T1';for(let i=2;i<=n;i++){const m='Merge'+i;nodes.push(`\t\t\t\t${m} = Merge {\n\t\t\t\t\tInputs = {\n\t\t\t\t\t\tBackground = Input { SourceOp = "${last}", Source = "Output", },\n\t\t\t\t\t\tForeground = Input { SourceOp = "T${i}", Source = "Output", },\n\t\t\t\t\t\tPerformDepthMerge = Input { Value = 0, },\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 160, ${i*60} } },\n\t\t\t\t},`);last=m}
-  if(rot){const C=`{ ${(RC.x/1080).toFixed(4)}, ${(1-RC.y/1920).toFixed(4)} }`;nodes.push(`\t\t\t\tTurn = Transform {\n\t\t\t\t\tInputs = {\n\t\t\t\t\t\tCenter = Input { Value = ${C}, },\n\t\t\t\t\t\tPivot = Input { Value = ${C}, },\n\t\t\t\t\t\tAngle = Input { Value = ${(-rot).toFixed(2)}, },\n\t\t\t\t\t\tInput = Input { SourceOp = "${last}", Source = "Output", },\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 320, ${(n+1)*60} } },\n\t\t\t\t},`);last='Turn'}
+  /* One Transform at the end: Position moves the whole text, Tilt turns it about its center. */
+  /* Center is a move (0.5, 0.5 leaves the text where it is); Pivot is the point it turns about. */
+  const C=`{ ${f4(CX)}, ${f4(CY)} }`;nodes.push(`\t\t\t\tPlace = Transform {\n\t\t\t\t\tInputs = {\n\t\t\t\t\t\tCenter = Input { Value = { 0.5, 0.5 }, },\n\t\t\t\t\t\tPivot = Input { Value = ${C}, },\n\t\t\t\t\t\tAngle = Input { Value = ${(-rot).toFixed(2)}, },\n\t\t\t\t\t\tInput = Input { SourceOp = "${last}", Source = "Output", },\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 320, ${(n+1)*60} } },\n\t\t\t\t},`);last='Place';
+  inp('Place','Center',[`Name = "Position"`,`DefaultX = 0.5`,`DefaultY = 0.5`]);inp('Place','Angle',[`Name = "Tilt"`,`Default = ${(-rot).toFixed(2)}`]);
   /* A Fusion tool name is a Lua name: letters, digits and _, never starting with a digit (numbered texts are "01 ..."). */
   const mac=(n=>/^[0-9]/.test(n)?'Text'+n:n)(name.replace(/[^A-Za-z0-9]/g,'')||'TextStyle');
   return `{\n\tTools = ordered() {\n\t\t${mac} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tInputs = ordered() {\n${inputs.join('\n')}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput {\n\t\t\t\t\tSourceOp = "${last}",\n\t\t\t\t\tSource = "Output",\n\t\t\t\t},\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${nodes.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = "${mac}"\n}\n`;
