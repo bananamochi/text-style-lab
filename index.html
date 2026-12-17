@@ -1483,8 +1483,11 @@ function checks(){
 }
 
 /* ---------- fine-tune controls ---------- */
+const EXTRA_FONTS=[['Fraunces',800,0],['Great Vibes',400,0],['Syne',700,0]];
 function fontsOfCat(){
-  const seen=new Map();[...list('LOOKS'),...list('MORE'),...list('EXTRA')].forEach(r=>{const t=r.title,k=t.font+'|'+t.w+'|'+(t.i?1:0);if(!seen.has(k))seen.set(k,[t.font,t.w,t.i?1:0])});return [...seen.values()];
+  const seen=new Map();[...list('LOOKS'),...list('MORE'),...list('EXTRA')].forEach(r=>{const t=r.title,k=t.font+'|'+t.w+'|'+(t.i?1:0);if(!seen.has(k))seen.set(k,[t.font,t.w,t.i?1:0])});
+  /* Approved fonts in the pack that no look uses yet: always on offer. */
+  EXTRA_FONTS.forEach(f=>{const k=f.join('|');if(!seen.has(k))seen.set(k,f)});return [...seen.values()];
 }
 const fname=f=>f[0]+(f[1]!==400?' '+(WN[f[1]]||f[1]):'')+(f[2]?' Italic':'');
 /* A font dropdown: the button and every option are shown in their own font. */
