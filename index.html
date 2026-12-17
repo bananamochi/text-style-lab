@@ -906,8 +906,11 @@ function accContrast(T,A){
   if(has(T,'marker')){A.color='deep';return}
   const hx=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x),rc=x=>{if(hx(x))return x;try{const y=col(x,scNow);return hx(y)?y:null}catch(e){return null}};
   const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},far=(a,b)=>{if(!a||!b)return a!==b;const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])>=130};
-  const tc=rc(T.color);if(far(rc(A.color||T.color),tc))return;
-  A.color=[BUTTER,'white','accent','tint','deep'].find(k=>far(rc(k),tc))||'white'}
+  /* The accent must also read on the footage behind it (not only differ from the title): yellow on cream fails. */
+  const bgs=T.stroke?[]:((scNow&&scNow.bg)||[]).filter(hx),reads=x=>{const c=rc(x);return !!c&&bgs.every(b=>ratio(c,b)>=3)};
+  const tc=rc(T.color);if(far(rc(A.color||T.color),tc)&&reads(A.color||T.color))return;
+  const C=[BUTTER,'white','accent','tint','deep'];
+  A.color=C.find(k=>far(rc(k),tc)&&reads(k))||C.find(k=>reads(k)&&rc(k)!==tc)||C.find(k=>far(rc(k),tc))||'white'}
 /* Simple color presets for the simplified looks: white plus one accent, cream, and a pastel from the category. */
 function simplePresets(r,sc){const base=curRec(),B=adapt(base,'title',sc.kind),C=k=>col(k,sc),ink='#1d1915';
   const cc=(CATCOL[st.cat]||[['Pastel','#c9b6ff']]).find(([,c])=>hsv(c).s>.3)||CATCOL[st.cat][0],h=hsv(cc[1]).h,pastel=fromHsv(h,.36,1),deep=fromHsv(h,.85,.42);
@@ -1120,7 +1123,37 @@ function build(el,r,sc){
     if(r.subFirst){host.insertBefore(b,a);a.style.marginTop=gap}else{b.style.marginTop=gap;host.appendChild(b)}out.push(b)}
   return out;
 }
-function fitLines(spans){spans.forEach(sp=>{const w=sp.offsetWidth;if(w>TUNING.maxLine){const f=TUNING.maxLine/w;sp.style.fontSize=parseFloat(sp.style.fontSize)*f+'px';sp._shrunk=f}})}
+function fitLines(spans){spans.forEach(sp=>{const w=sp.offsetWidth;if(w>TUNING.maxLine){const f=TUNING.maxLine/w;sp.style.fontSize=parseFloat(sp.style.fontSize)*f+'px';sp._shrunk=f}});spaceLines(spans)}
+/* Line spacing by what the eye sees, not by font boxes: each line's ink (cap tops to descenders, from canvas text
+   metrics) or its highlight or box. Two rules: lines of one text never touch (a script accent's tall letters and
+   descenders overflow its line box), and the subtext sits apart from the title, so the two read as two groups. */
+const inkCtx=document.createElement('canvas').getContext('2d');
+function inkLines(sp){
+  const runs=[];const walk=n=>{if(n.nodeType===3){const el=n.parentElement,cs=getComputedStyle(el);inkCtx.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const bgEl=el.closest('.acc,.ln')||(el===sp?null:null),hasBg=(bgEl&&getComputedStyle(bgEl).backgroundImage!=='none')||cs.backgroundImage!=='none'||(cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='transparent');
+      for(let i=0;i<n.data.length;i++){const ch=n.data[i];if(!ch.trim())continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const q=r.getClientRects()[0];if(!q)continue;
+        const m=inkCtx.measureText(ch),A=m.fontBoundingBoxAscent,D=m.fontBoundingBoxDescent,k=q.height/((A+D)||1),base=q.top+A*k;
+        runs.push({top:hasBg?q.top:base-m.actualBoundingBoxAscent*k,bot:hasBg?q.bottom:base+m.actualBoundingBoxDescent*k,mid:(q.top+q.bottom)/2,h:q.height})}}
+    else n.childNodes.forEach(walk)};walk(sp);
+  const L=[];runs.sort((a,b)=>a.mid-b.mid).forEach(o=>{const l=L[L.length-1];if(l&&o.mid<l.mid+l.h*.5){l.top=Math.min(l.top,o.top);l.bot=Math.max(l.bot,o.bot)}else L.push({top:o.top,bot:o.bot,mid:o.mid,h:o.h})});
+  return L;
+}
+function spaceLines(spans){
+  if(!spans.length||!spans[0].isConnected)return;
+  const k=spans[0].getBoundingClientRect().height/(spans[0].offsetHeight||1)||1,px=sp=>parseFloat(sp.style.fontSize)||60;
+  spans.forEach(sp=>{
+    /* Lines of one text: at least 6% of the font size of clear space; a box per line is meant to touch. */
+    if(sp._spec&&sp._spec.box&&sp._spec.perLine)return;
+    for(let n=0;n<4;n++){const L=inkLines(sp);let need=0;for(let i=1;i<L.length;i++)need=Math.max(need,(px(sp)*.06*k-(L[i].top-L[i-1].bot))/k);
+      if(need<=.5||L.length<2)break;const lh=parseFloat(getComputedStyle(sp).lineHeight)||px(sp)*1.04;sp.style.lineHeight=(lh+need/(L.length-1)*1.0+.5)/px(sp)+''}
+  });
+  /* Title and subtext: a clear gap of at least 0.28 of the subtext size, whichever comes first. */
+  const order=[...spans].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+  for(let i=1;i<order.length;i++){const up=order[i-1],dn=order[i];if((up._spec&&up._spec.box)||(dn._spec&&dn._spec.box))continue;
+    const U=inkLines(up),Dn=inkLines(dn);if(!U.length||!Dn.length)continue;
+    const sub=up._role==='Subtext'?up:dn,want=px(sub)*.28*k,gap=Dn[0].top-U[U.length-1].bot;
+    if(gap<want)dn.style.marginTop=(parseFloat(dn.style.marginTop)||0)+(want-gap)/k+'px'}
+}
 
 /* look cards */
 /* Each card shows the look's own accent treatment (a script, a color or a highlight) on the creator's accent word,
@@ -1428,7 +1461,8 @@ function checks(){
   if(!isNote()){const T=spans[0]._spec,moves=[!!(T.box||T.stroke||T.fx||T.shadow),!['Inter','Poppins','Albert Sans'].includes(T.font),!!(T.caps||T.track||T.rotate),spans[1]?spans[1]._spec.font!==T.font||!!spans[1]._spec.box!==!!T.box:false,!['white','ink','#ffffff'].includes(T.color),!!T.acc].filter(Boolean).length;
     out.push(moves>=2?['ok',`<b>Not plain</b> (${moves} design moves)`]:['bad','<b>Looks plain.</b> Add a style, a display font or a color from your video.'])}
   {const short=st.items.filter(i=>!isHidden(i)&&getT(i).dur<minDur(i)-.001);if(short.length)out.push(['bad',`<b>Too quick to read.</b> ${short.map(i=>esc(itemLabel(i))).join(', ')}: a text needs 1 second for every 6 words. Make the clip longer or the words shorter.`])}
-  if(spans.some(sp=>sp._shrunk))out.push(['bad','<b>Shrunk to fit.</b> A line was too long, so it was made smaller. Shorter words look better.']);
+  /* About the creator's words only, and only past a small shrink a viewer wouldn't notice. */
+  if(((st.wT||'').trim()||(st.wS||'').trim())&&spans.some(sp=>sp._shrunk&&sp._shrunk<.92))out.push(['bad','<b>Shrunk to fit.</b> A line was too long, so it was made smaller. Shorter words look better.']);
   /* One badge when everything passes; only the problems show when something needs a fix. */
   /* Readability and "looks plain" are still measured (the looks are ranked and the color presets are judged by them),
      but not shown as warnings: they read as nagging. */
@@ -1734,7 +1768,8 @@ function textLines(sp){
     return{c:L.c,x0:(L.x0-Lr.left)*k,x1:(L.x1-Lr.left)*k,cy:((L.y0+L.y1)/2-Lr.top)*k}}).filter(L=>L.c.length);
 }
 const rgb=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');return[0,2,4].map(i=>+(parseInt(h.slice(i,i+2),16)/255).toFixed(4))};
-const luaStr=t=>'"'+t.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n')+'"';
+/* A Lua string: quotes and backslashes escaped, line breaks as \n, other control characters as \ddd. */
+const luaStr=t=>'"'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n').replace(/[\x00-\x09\x0b-\x1f\x7f]/g,c=>'\\'+String(c.charCodeAt(0)).padStart(3,'0'))+'"';
 /* Line height (hhea ascent - descent) of each bundled font, as a share of its em. Text+ sizes a font by its line
    height, not its em as browsers do, so a font with a short line height (Bangers) comes out bigger in Resolve at
    the same Size. Rebuild with: python3 tools/font-lineheights.py */
@@ -2031,7 +2066,7 @@ new ResizeObserver(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fi
 itemsInit();$('cat').value=st.cat;$('feel').textContent=FEEL[st.cat]||'';fillLines();
 if(!allLooks().some(r=>r.id===st.look)){st.look=topPick().id;st.tune={};st.y=null}
 loadFonts();renderLooks();fitPhone();
-window.__lab={TUNING,runs:()=>spans.flatMap(sp=>textLines(sp).map(L=>({t:L.c.map(o=>o.ch).join(''),cx:Math.round((L.x0+L.x1)/2),cy:Math.round(L.cy)}))),picks:()=>picks().four.map(x=>x.r.name),key:()=>drawKey(),lua:()=>fillScript(),data:async()=>dataFile(await textsData()),template:nm=>{saveCur();nm=nm||tplName();return templateSetting(nm,textData(nm,curItem()))},tplName,fonts:()=>titleFonts(),packFiles:()=>({bat:winBat(),cmd:macCmd(),readme:packReadMe()}),spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,checks:()=>[...$('checks').children].map(l=>l.textContent)};
+window.__lab={TUNING,ink:()=>{const L=$('layer').getBoundingClientRect(),k=1080/L.width;return [...spans].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(sp=>({role:sp._role,px:parseFloat(sp.style.fontSize),box:!!(sp._spec&&sp._spec.box),lines:inkLines(sp).map(l=>[(l.top-L.top)*k,(l.bot-L.top)*k])}))},runs:()=>spans.flatMap(sp=>textLines(sp).map(L=>({t:L.c.map(o=>o.ch).join(''),cx:Math.round((L.x0+L.x1)/2),cy:Math.round(L.cy)}))),picks:()=>picks().four.map(x=>x.r.name),key:()=>drawKey(),lua:()=>fillScript(),data:async()=>dataFile(await textsData()),template:nm=>{saveCur();nm=nm||tplName();return templateSetting(nm,textData(nm,curItem()))},tplName,fonts:()=>titleFonts(),packFiles:()=>({bat:winBat(),cmd:macCmd(),readme:packReadMe()}),spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,checks:()=>[...$('checks').children].map(l=>l.textContent)};
 }
 </script>
 <script type="text/plain" id="fillLua">

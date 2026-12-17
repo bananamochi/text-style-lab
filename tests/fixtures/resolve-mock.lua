@@ -3,9 +3,16 @@
 -- HOME holds Downloads/"Text style lab texts.txt". The timeline is 30 fps and starts at 01:00:00:00 (frame 108000).
 -- Run 1 adds the markers. Then a pack title is dropped on each marker (on V2, 4 s long), and run 2 fills them.
 -- Prints each marker, then each title's inputs as "set|item|tool|input|value".
-local HOME = arg[2]
+-- Optional: "win" as a third argument runs it as on Windows (USERPROFILE, no HOME, \ in paths); "notime" as a
+-- fourth makes bmd.readdir give names only, with no file times.
+local HOME, WIN, NOTIME = arg[2], arg[3] == "win", arg[4] == "notime"
 local getenv = os.getenv
-os.getenv = function(k) if k == "HOME" or k == "USERPROFILE" then return HOME end return getenv(k) end
+os.getenv = function(k)
+  if WIN then if k == "USERPROFILE" then return HOME elseif k == "OS" then return "Windows_NT" elseif k == "HOME" then return nil end
+  elseif k == "HOME" or k == "USERPROFILE" then return HOME end
+  return getenv(k)
+end
+local function P(p) return WIN and (p:gsub("\\", "/")) or p end
 local out = {}
 local function val(v) if type(v) == "table" then return "{" .. tostring(v[1]) .. "," .. tostring(v[2]) .. "}" end return (tostring(v):gsub("\n", "\\n")) end
 local tl = {start = 108000, markers = {}, tracks = {{}, {}}}
@@ -50,18 +57,18 @@ package = nil
 local realio = io
 io = nil
 bmd = {}
-function bmd.fileexists(p) local f = realio.open(p, "rb") if f then f:close() return true end return false end
+function bmd.fileexists(p) local f = realio.open(P(p), "rb") if f then f:close() return true end return false end
 function bmd.readfile(p)
-  local f = realio.open(p, "rb") if not f then return nil end
+  local f = realio.open(P(p), "rb") if not f then return nil end
   local src = f:read("*a") f:close()
   assert(not src:find("^%s*return") and not src:find("%-%-"), "bmd.readfile takes one plain table")
   local chunk = loadstring("return " .. src) setfenv(chunk, {}) return chunk()
 end
 function bmd.readdir(pattern)
-  local dir, glob = pattern:match("^(.*)/([^/]*)$")
+  local dir, glob = P(pattern):match("^(.*)/([^/]*)$")
   local out = {}
   local pipe = realio.popen('cd "' .. dir .. '" && for f in ' .. glob:gsub(" ", "\\ "):gsub("%(", "\\("):gsub("%)", "\\)") .. '; do [ -e "$f" ] && echo "$(stat -c %Y "$f")|$f"; done')
-  for line in pipe:lines() do local t, n = line:match("^(%d+)|(.*)$") if n then out[#out + 1] = {Name = n, WriteTime = tonumber(t), IsDir = false} end end
+  for line in pipe:lines() do local t, n = line:match("^(%d+)|(.*)$") if n then out[#out + 1] = {Name = n, WriteTime = (not NOTIME) and tonumber(t) or nil, IsDir = false} end end
   pipe:close()
   return out
 end
