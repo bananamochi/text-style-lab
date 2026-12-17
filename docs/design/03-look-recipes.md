@@ -302,3 +302,9 @@ height (`LINEH`, `tools/font-lineheights.py`, with `TUNING.dvEm`).
 The fill script sets the same inputs from the texts file, so any pack title can take any text: the template's look
 only matters until the script runs. **Copy title** puts the current text's template on the clipboard to paste on a
 Fusion Composition's Fusion page.
+
+## Update: looks stay as designed
+
+A look now looks the same on light, dark and busy footage: the automatic light and busy versions above are gone, and
+the Footage behind the text control with them. The footage only ranks the looks and drives the contrast warning; the
+creator picks the colors (see 04-preset-audit.md).

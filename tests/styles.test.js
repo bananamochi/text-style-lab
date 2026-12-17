@@ -52,7 +52,7 @@ module.exports = { name: 'Style cards and accents', async run(t) {
       await r.locator('.lk').nth(i).click(); await r.waitForTimeout(200);
       await audit(nm, 'own words');
       const w = await r.evaluate(() => __lab.checks().filter(x => x.trim())); if (w.length) bad.warn.push(`${nm}: ${w[0].slice(0, 40)}`);
-      await r.evaluate(() => { const S = __lab.st; S.sample = 'dark'; S.kind = 'auto'; __lab.sample('dark') });
+      await r.evaluate(() => { const S = __lab.st; S.sample = 'dark'; S.kind = 'design'; __lab.sample('dark') });
       await t.L.words(r, 'My honest review of\nthe viral pasta bake'); if (await r.locator('#wS').isVisible()) await r.fill('#wS', 'after cooking it every night for a week');
       await r.evaluate(() => { __lab.st.accLine = 2; __lab.sample(__lab.st.sample) }); await r.waitForTimeout(150);
       await audit(nm, 'long words');

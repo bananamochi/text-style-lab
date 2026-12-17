@@ -21,34 +21,8 @@ window.TSL = (() => {
   const swapFx = (spec, from, to) => fxs(spec).map(f => f === from ? to : f).filter(Boolean).join(' ') || null;
   const isLight = c => c && (c[0] === '#' ? lum(c) > .45 : LIGHT.includes(c));
 
-  /* The version of a line for light, dark or busy footage. A look can give its own; otherwise a line with
-     no box or outline keeps its light letters on light footage with a dark edge. On busy and light footage heavy fonts get an outline and a soft shadow,
-     thinner and handwritten fonts a soft dark halo, and hollow letters a rounded box. */
-  function adapt(r, line, kind) {
-    const base = r[line], own = (r[kind] || {})[line];
-    /* A panel behind both lines is the background, so the footage doesn't change the text. */
-    if (r.panel) return base;
-    if (own) return Object.assign({}, base, own);
-    if (base.box || base.stroke || kind === 'dark') return base;
-    const lc = isLight(base.color);
-    /* Light footage: creators keep white and yellow letters and give them a dark edge instead of turning the
-       text dark. A hard or long shadow turns dark with a soft halo; everything else is treated like busy footage. */
-    if (kind === 'light') {
-      if (has(base, 'marker')) return base;
-      if (has(base, 'hard') || has(base, 'long')) return Object.assign({}, base, { fx: [...fxs(base), 'glow'].join(' '), shc: 'ink', shk: .6, color: lc ? base.color : 'white', shadow: false });
-    }
-    if (kind === 'busy' || kind === 'light') {
-      if (kind === 'busy' && has(base, 'marker')) return Object.assign({}, base, { fx: swapFx(base, 'marker', ''), box: 'tint', color: 'ink', shadow: false });
-      /* Busy footage: an outline plus a soft shadow keeps letters clear without a box. Handwritten fonts can't
-         take an outline (it fills in their joins), so they get the soft dark halo too, a little stronger.
-         Hollow letters have no fill to wrap, so they still sit on a rounded ink box. */
-      if (has(base, 'hollow')) return Object.assign({}, base, { box: 'ink', color: lc ? base.color : 'cream', shadow: false });
-      if (SCRIPT.includes(base.font)) return Object.assign({}, base, { fx: [...fxs(base).filter(f => !['glow', 'hard', 'long'].includes(f)), 'glow'].join(' '), shc: 'ink', shk: kind === 'light' ? 1.1 : .85, color: lc ? base.color : 'cream', shadow: false });
-      if (heavy(base)) return Object.assign({}, base, { stroke: 'ink', strokeW: .05, color: lc ? base.color : 'white', shadow: true });
-      return Object.assign({}, base, { fx: [...fxs(base).filter(f => !['glow', 'hard', 'long'].includes(f)), 'glow'].join(' '), shc: 'ink', shk: kind === 'light' ? 1 : .7, color: lc ? base.color : 'white', shadow: false });
-    }
-    return base;
-  }
+  /* A line as designed. Looks stay the same on any footage: the creator picks the colors. */
+  function adapt(r, line) { return r[line] }
 
   /* One line of text as a span, sized for a 1080 x 1920 frame. s = { pal, bg: [colors behind the text] }.
      el._cr is the weakest contrast; call el._set(text) to fill it (the wave needs one span per letter). */

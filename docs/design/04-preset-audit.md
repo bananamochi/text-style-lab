@@ -25,9 +25,10 @@ Yellow accents stay yellow on every footage (a choice: they are the house accent
    letters keeps its accent color in the title's font instead (the accent panel says so), on every look.
 2. **No hard shadow behind a script accent.** Retro shadow and other hard or long shadows give a script accent a soft
    shadow instead, in the preview and in Resolve.
-3. **Light footage keeps white and yellow.** Creators mostly use white and yellow text on every footage, so on light
-   footage the letters stay light and get a dark edge: an outline on heavy fonts, a soft dark halo on the rest, and a
-   dark hard shadow on retro looks. Text no longer turns dark on light footage.
+3. **Looks stay as designed on any footage.** The app no longer swaps in light or busy versions (dark text on light
+   footage, outlines on busy footage). The creator decides: the footage still ranks the looks (a look with a box,
+   outline or dark letters ranks higher on light footage) and the contrast check still warns, but the look itself and
+   its colors only change when the creator changes them. The screenshot research found white and yellow most of all.
 4. **Long tracked subtext.** Wide letter spacing drops to 0.02 em on a subtext longer than 4 words.
 5. **Lead-in looks** (Lead-in + big word, Step label, Serif + mono) show a tip under Line 3 when it runs past 4 words:
    keep it short, like "STEP 01".

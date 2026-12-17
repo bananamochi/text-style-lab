@@ -30,7 +30,7 @@ h1{font-size:clamp(30px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 #txt.drag{cursor:grabbing}
 .tb span,#txt span{display:inline-block;white-space:nowrap;line-height:1.15;-webkit-box-decoration-break:clone;box-decoration-break:clone;paint-order:stroke fill}
 .tb span.ch,#txt span.ch{line-height:1}
-.tag{position:absolute;left:10px;top:10px;font-size:12px;background:rgba(20,20,20,.72);color:#f3f1e9;padding:3px 8px;border-radius:6px;z-index:2}
+.tag{position:absolute;left:50%;transform:translateX(-50%);top:12px;white-space:nowrap;font-size:12px;background:rgba(20,20,20,.72);color:#f3f1e9;padding:3px 8px;border-radius:6px;z-index:2}
 .player{width:100%;display:flex;flex-direction:column;gap:8px}.transport{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}.ttc{font:12px/1.2 ui-monospace,Menlo,monospace;color:var(--muted);white-space:nowrap}.ttc b{display:block;font-size:15px;color:var(--ink)}.tbtns{display:flex;align-items:center;gap:2px}.tbtns:last-child{justify-self:end}.tpb{min-height:34px;width:34px;padding:0;border:0;border-radius:8px;background:transparent;display:inline-grid;place-items:center;color:var(--ink)}.tpb:hover{background:var(--soft)}.tpb.play{width:44px;min-height:44px;border-radius:50%;background:var(--ink);color:var(--bg)}.tpb.play:hover{background:var(--ink);opacity:.88}.tpb[aria-pressed=false]{color:var(--muted)}#pLoop[aria-pressed=true]{color:var(--ink);background:var(--soft)}#pMute .mx{display:none}#pMute[aria-pressed=true] .mx{display:inline}#pMute[aria-pressed=true] .wv{display:none}
 .prow{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
 .hint{font-size:13px;color:var(--muted);text-align:center;margin:0}
@@ -457,9 +457,6 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <span class="lbl">Line up</span>
             <div class="seg" role="group" aria-label="Line up" id="align"><button data-a="center">Center</button><button data-a="left">Left</button></div>
             <p class="small">Or drag the text on the preview. It never leaves the safe zone.</p>
-            <span class="lbl">Footage behind the text</span>
-            <div class="seg" role="group" aria-label="Footage behind the text" id="kindPick"><button data-k="auto">Auto</button><button data-k="light">Light</button><button data-k="dark">Dark</button><button data-k="busy">Busy</button></div>
-            <p class="small" id="kindNote"></p>
             <span class="lbl">Compare with Resolve</span>
             <p class="small" style="margin-top:0">Lay a frame from Resolve over the preview to check they match. In Resolve, put the playhead on a frame with your text. On the Color page, right-click the viewer and choose <b>Grab Still</b>; in the Gallery, right-click the still, choose <b>Export</b> and save it as a PNG. Then put the playhead here on the same moment.</p>
             <div class="prow" style="justify-content:flex-start"><label class="btn mini" for="dvFile">Load a Resolve frame</label><input type="file" id="dvFile" accept="image/*" class="hidden"><button class="mini hidden" id="dvClear">Remove it</button></div>
@@ -582,7 +579,7 @@ const capOf=f=>(window.CAPS[f]||.7);
 const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
 /* ---------- state ---------- */
-let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',kind:'auto',more:false,sz:false,ui:true,tm:'title',nAt:0,nDur:null};
+let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',more:false,sz:false,ui:true,tm:'title',nAt:0,nDur:null};
 try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);st.stage=st.stage===3?1:0;st.mode=st.tm==='note'?'one':'two';st.pair=null;st.concept='';if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={}}catch(e){}
 const save=()=>{try{localStorage.setItem('tsl-app',JSON.stringify(st))}catch(e){}};
 let sig={};try{sig=JSON.parse(localStorage.getItem('tsl-signature')||'{}')}catch(e){}
@@ -719,10 +716,10 @@ function ranked(pool){
   const six=new Set(firstSix().map(x=>x.id));
   const calm=frames.length?Object.entries(TOPS).map(([k,y])=>[k,(behind(75,1005,y,y+300)||{busy:1}).busy]).sort((a,b)=>a[1]-b[1])[0][0]:null;
   const S=pool.map(x=>{
-    const t=x.title,L=layersOf(t),sc=sceneFor(TOPS[place(x)],300),k=sc.kind,why=[];let v=six.has(x.id)?1:.4;
+    const t=x.title,L=layersOf(t),sc=sceneFor(TOPS[place(x)],300),k=sc.seen,why=[];let v=six.has(x.id)?1:.4;
     const own=!!(L.bg||['outline','routline','sticker','double'].includes(L.edge)),darkText=!isLight(t.color);
-    if(k==='busy'){if(own){v+=L.bg?1.2:2;why.push('Has its own '+(L.bg?'background':'outline')+', so it stays clear on busy footage.')}else{v+=.3;why.push('Gets an outline and soft shadow to stay clear on busy footage.')}}
-    if(k==='light'){if(own){v+=1.5;why.push('Its '+(L.bg?'background':'outline')+' keeps it clear on light footage.')}else if(darkText)v-=.5;else{v+=.3;why.push('Keeps light letters with a dark edge, clear on light footage.')}}
+    if(k==='busy'){if(own){v+=L.bg?1.2:2;why.push('Has its own '+(L.bg?'background':'outline')+', so it stays clear on busy footage.')}else v+=.3}
+    if(k==='light'){if(own){v+=1.5;why.push('Its '+(L.bg?'background':'outline')+' keeps it clear on light footage.')}else if(darkText){v+=1;why.push('Dark letters, clear on light footage like yours.')}else v-=.5}
     if(k==='dark'){if(!L.bg&&!darkText){v+=1;why.push(L.sh==='glow'?'A glow look, made for dark footage like yours.':'Light letters that stand out on dark footage like yours.')}if(darkText&&!L.bg)v-=1}
     if(calm&&place(x)===calm){v+=1;why.push(`Sits in the calmest part of your video (${calm==='bottom'?'lower':calm}).`)}
     if(vpal&&[t.color,t.box,t.hl,t.shc,t.fxc,t.stroke].some(c=>['accent','tint','deep'].includes(c))){v+=.5;if(why.length<2)why.push('Uses a color from your video.')}
@@ -763,7 +760,7 @@ function picks(){
   const ids=new Set(four.map(x=>x.r.id));return{four,more:S.filter(x=>!ids.has(x.r.id))};
 }
 const topPick=()=>(isNote()?ranked()[0]:picks().four[0]||ranked()[0]).r;
-const whyDefault=()=>st.kind==='auto'?`Ranked for the ${st.sample} sample footage. Add your video to match it.`:`Ranked for ${st.kind} footage.`;
+const whyDefault=()=>frames.length?'Ranked for your footage.':`Ranked for the ${st.sample} sample footage. Add your video to match it.`;
 const curRec=()=>allLooks().find(r=>r.id===st.look)||firstSix()[0];
 
 /* ---------- video ---------- */
@@ -997,8 +994,8 @@ function pairChip(x,kind,D,foot){
 /* A look with the chosen pair applied, for the look cards. */
 function withPair(r,sc){
   if(!st.pair)return r;const o=clone(r),T=adapt(r,'title',sc.kind),x=pairFor(st.pair,T,sc,!!r.sub&&st.mode==='two');if(!x)return r;
-  o.title=Object.assign(clone(T),{color:x.t});o.light=Object.assign({},o.light,{title:{}});o.busy=Object.assign({},o.busy,{title:{}});
-  if(x.field)o.title[x.field]=x.f;else{o.sub=Object.assign(clone(adapt(r,'sub',sc.kind)),{color:x.f});o.light.sub={};o.busy.sub={}}
+  o.title=Object.assign(clone(T),{color:x.t});
+  if(x.field)o.title[x.field]=x.f;else{o.sub=Object.assign(clone(adapt(r,'sub',sc.kind)),{color:x.f});}
   return o}
 function applyPairToTune(r){if(!st.pair||!scNow)return;const T=st.tune;if(T.color||T.cBg||T.cEdge||T.cSh||T.cDbl||T.subColor)return;
   const D=adapt(tuned(r),'title',scNow.kind),x=pairFor(st.pair,D,scNow,!!r.sub&&st.mode==='two');if(!x)return;T.color=x.t;T[x.key]=x.f}
@@ -1033,9 +1030,9 @@ function behind(x0,x1,y0,y1){
 /* Scene: colors and footage for a look placed at y (top of the text), height h. */
 function sceneFor(y,h){
   const S=(window.SCENES[st.cat]||window.SCENES.food);
-  if(!frames.length){const k=st.kind==='auto'?st.sample:st.kind,sc=S[st.sample];return{kind:k,pal:sc.pal,bg:sc.bg,auto:st.kind==='auto'}}
+  if(!frames.length){const sc=S[st.sample];return{kind:'dark',pal:sc.pal,bg:sc.bg,seen:st.sample}}
   const b=behind(75,1005,y,y+(h||300))||{kind:'busy',bg:['#808080']};
-  return{kind:st.kind==='auto'?b.kind:st.kind,pal:vpal||S.dark.pal,bg:b.bg,auto:st.kind==='auto',seen:b.kind};
+  return{kind:'dark',pal:vpal||S.dark.pal,bg:b.bg,seen:b.kind};
 }
 
 /* ---------- the look as tuned ---------- */
@@ -1084,8 +1081,8 @@ function tuned(r){
   /* The first tweak starts from the version on screen (it may be the readable version for light or busy footage),
      and from then on the creator's choices are kept as they are. */
   const TK=['layers','font','color','caps','spaced','cBg','cEdge','cDbl','cSh','kPad','kEdge','kSh','kWave','halo'];
-  if(TK.some(k=>T[k]!=null)){if(!T.base)T.base=clone(adapt(r,'title',(scNow||{}).kind||'dark'));o.title=clone(T.base);o.light=Object.assign({},o.light,{title:{}});o.busy=Object.assign({},o.busy,{title:{}})}
-  if(T.subColor){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));o.sub=Object.assign(clone(T.subBase),{color:T.subColor});o.light=Object.assign({},o.light,{sub:{}});o.busy=Object.assign({},o.busy,{sub:{}})}
+  if(TK.some(k=>T[k]!=null)){if(!T.base)T.base=clone(adapt(r,'title',(scNow||{}).kind||'dark'));o.title=clone(T.base);}
+  if(T.subColor){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));o.sub=Object.assign(clone(T.subBase),{color:T.subColor});}
   if(T.layers)o.title=compose(o.title,T.layers);
   if(T.font){o.title.font=T.font[0];o.title.w=T.font[1];o.title.i=T.font[2]}
   if(T.color)o.title.color=T.color;
@@ -1102,7 +1099,7 @@ function tuned(r){
   if(T.accC)o.title.accC=T.accC;
   if(T.panelColor&&o.panel)o.panel=Object.assign({},o.panel,{color:T.panelColor});
   /* One tap from Customize: a soft dark halo behind both lines, for footage with bright and dark parts. */
-  if(T.halo){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));if(!T.subColor)o.sub=clone(T.subBase);o.light=Object.assign({},o.light,{sub:{}});o.busy=Object.assign({},o.busy,{sub:{}});
+  if(T.halo){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));if(!T.subColor)o.sub=clone(T.subBase);
     [o.title,o.sub].forEach(l=>{if(l.box||l.stroke)return;l.fx=[...fxs(l).filter(f=>!['glow','hard','long'].includes(f)),'glow'].join(' ');l.shc='ink';l.shk=.8;l.shadow=false})}
   if(T.subFont){o.sub.font=T.subFont[0];o.sub.w=T.subFont[1];o.sub.i=T.subFont[2]}
   /* Locked pairings: script letters join up, so no all caps, no spacing and no outline. */
@@ -1161,10 +1158,10 @@ function inkLines(sp){
 }
 function spaceLines(spans){
   if(!spans.length||!spans[0].isConnected)return;
-  /* Screen px per frame px: from the frame's width (a tilted text's own box is taller than the text). */
-  const k=$('layer').getBoundingClientRect().width/1080||1,px=sp=>parseFloat(sp.style.fontSize)||60;
-  spans.forEach(sp=>{
-    /* Lines of one text: at least 6% of the font size of clear space; a box per line is meant to touch. */
+  /* Screen px per frame px, from each text's own frame (the preview's, or a look card's smaller one). */
+  const K=sp=>(sp.closest('.layer')||$('layer')).getBoundingClientRect().width/1080||1,px=sp=>parseFloat(sp.style.fontSize)||60;
+  spans.forEach(sp=>{const k=K(sp);
+    /* Lines of one text: at least 6% of the font size of clear space; a box holds its own lines. */
     if(sp._spec&&sp._spec.box&&sp._spec.perLine)return;
     for(let n=0;n<4;n++){const L=inkLines(sp);let need=0;for(let i=1;i<L.length;i++)need=Math.max(need,(px(sp)*.07*k-(L[i].top-L[i-1].bot))/k);
       if(need<=.5||L.length<2)break;const lh=(L[L.length-1].mid-L[0].mid)/(L.length-1)/k;const v=(lh+need/(L.length-1)+.5)/px(sp);sp.style.lineHeight=v+'';
@@ -1175,7 +1172,7 @@ function spaceLines(spans){
   const order=[...spans].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
   for(let i=1;i<order.length;i++){const up=order[i-1],dn=order[i];if((up._spec&&up._spec.box)||(dn._spec&&dn._spec.box))continue;
     const U=inkLines(up),Dn=inkLines(dn);if(!U.length||!Dn.length)continue;
-    const sub=up._role==='Subtext'?up:dn,want=px(sub)*.28*k,gap=Dn[0].top-U[U.length-1].bot;
+    const k=K(up),sub=up._role==='Subtext'?up:dn,want=px(sub)*.28*k,gap=Dn[0].top-U[U.length-1].bot;
     if(gap<want)dn.style.marginTop=(parseFloat(dn.style.marginTop)||0)+(want-gap)/k+'px'}
 }
 
@@ -1438,7 +1435,7 @@ function bbox(el){const Lr=$('layer').getBoundingClientRect(),r=el.getBoundingCl
    letter only gets the credit it really earns. Returns the weakest contrast, or null while there is no video. */
 const lumPx=(r,g,b)=>{const f=v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
 let pix={key:null,cr:null},pixT=null;
-function pixKey(){return JSON.stringify([st.look,st.tune,st.wT,st.wS,st.acc,st.accS,Math.round(st.x),Math.round(st.y),st.align,st.mode,st.cat,bigFrames.length,st.kind,spans.map(s=>s.style.fontSize+JSON.stringify(s._spec))])}
+function pixKey(){return JSON.stringify([st.look,st.tune,st.wT,st.wS,st.acc,st.accS,Math.round(st.x),Math.round(st.y),st.align,st.mode,st.cat,bigFrames.length,spans.map(s=>s.style.fontSize+JSON.stringify(s._spec))])}
 function measurePix(){
   if(!bigFrames.length||!spans.length)return null;
   const B=bbox($('txt'));if(!B)return null;const S=1/3,pad=12;
@@ -1624,14 +1621,12 @@ function renderTune(r){
   document.querySelectorAll('#place button').forEach(b=>b.setAttribute('aria-pressed',TOPS[b.dataset.p]===Math.round(st.y)));
   document.querySelectorAll('#align button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.a===st.align));
   {const sf=tuned(curRec()).subFirst?'above':'below';document.querySelectorAll('#subPos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sf))}
-  document.querySelectorAll('#kindPick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.kind));
     document.querySelectorAll('#mode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.mode));
   $('wSwrap').classList.toggle('hidden',st.mode==='one');
   document.querySelectorAll('.stg').forEach((e,i)=>e.classList.toggle('on',i===st.stage));
   document.querySelectorAll('#stages button').forEach(b=>{if(+b.dataset.s===st.stage)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
 
 
-  $('kindNote').textContent=frames.length?(st.kind==='auto'?`Auto: the footage behind the text looks ${scNow.kind}, so the look uses its ${scNow.kind==='dark'?'original':'readable '+scNow.kind} version.`:`Set by hand to ${st.kind}. Auto would pick ${scNow.seen}.`):'With sample footage, this follows the Sample footage buttons under the preview.';
 }
 
 /* ---------- DaVinci settings ---------- */
@@ -1773,7 +1768,6 @@ document.querySelectorAll('#place button').forEach(b=>b.onclick=()=>{st.y=TOPS[b
 $('haloBtn').onclick=()=>{if(st.tune.halo)delete st.tune.halo;else st.tune.halo=true;draw()};
 document.querySelectorAll('#subPos button').forEach(b=>b.onclick=()=>{st.tune.subPos=b.dataset.s;draw()});
 document.querySelectorAll('#align button').forEach(b=>b.onclick=()=>{st.align=b.dataset.a;st.moved=true;draw()});
-document.querySelectorAll('#kindPick button').forEach(b=>b.onclick=()=>{st.kind=b.dataset.k;draw();renderLooks()});
 $('szOn').onchange=e=>{st.sz=e.target.checked;draw()};
 $('uiOn').onchange=e=>{st.ui=e.target.checked;draw()};
 $('reset').onclick=()=>{const r=curRec();st.tune={};st.pair=null;st.moved=false;if(st.tunes)delete st.tunes[st.cat+'/'+r.id];st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw();renderLooks()};
