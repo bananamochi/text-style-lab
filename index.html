@@ -1880,7 +1880,8 @@ local function say(msg)
   end)
 end
 
-local resolve = (Resolve and Resolve()) or (bmd and bmd.scriptapp and bmd.scriptapp("Resolve"))
+-- Run from Workspace > Scripts, Resolve hands the script its session as the global "resolve" (Resolve() returns nil there).
+local resolve = resolve or (Resolve and Resolve()) or (bmd and bmd.scriptapp and bmd.scriptapp("Resolve"))
 if not resolve then say("Run this from DaVinci Resolve: Workspace > Scripts.") return end
 local project = resolve:GetProjectManager():GetCurrentProject()
 local tl = project and project:GetCurrentTimeline()

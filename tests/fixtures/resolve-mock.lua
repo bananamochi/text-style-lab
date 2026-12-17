@@ -21,7 +21,9 @@ function tl:InsertFusionTitleIntoTimeline(n)
   function it:GetTrackTypeAndIndex() return "video",self.tr end
   table.insert(log,"insert "..n.." at "..self.ph); table.insert(self.items,it); return it end
 local proj={GetCurrentTimeline=function() return tl end}
-Resolve=function() return {GetProjectManager=function() return {GetCurrentProject=function() return proj end} end, OpenPage=function() end} end
+-- As in Resolve 21: a script run from Workspace > Scripts gets the session as the global "resolve"; Resolve() is not there.
+resolve={GetProjectManager=function() return {GetCurrentProject=function() return proj end} end, OpenPage=function() end}
+Resolve=nil
 dofile(arg[1])
 for _,l in ipairs(log) do print(l) end
 for _,it in ipairs(tl.items) do print("item|"..it.name.."|"..it.s.."|"..it.e.."|V"..tostring(it.tr)) end
