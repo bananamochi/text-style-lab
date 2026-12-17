@@ -843,10 +843,11 @@ const BUTTER='#ffd84d';
    light sans and mono a casual hand, and bold sans, condensed caps and handwriting the retro Yellowtail.
    A look that was designed with its own script accent keeps it. */
 const ACC_SCRIPTS={'Great Vibes':{w:400,scale:1.3},'Parisienne':{w:400,scale:1.25},'Caveat Brush':{w:400,scale:1.05},'Caveat':{w:600,scale:1.15},'Yellowtail':{w:400,scale:1.1}};
-function scriptFor(T){const f=T.font,w=T.w||400;if(SCRIPT.includes(f))return{font:f,w,i:T.i||0,scale:1.1};
+const CURSIVE=['Yellowtail','Parisienne','Great Vibes'];
+function scriptFor(T){const f=T.font,w=T.w||400;if(CURSIVE.includes(f))return{font:f,w,i:T.i||0,scale:1.1};
   const k=['DM Serif Display','Playfair Display','EB Garamond','Fraunces'].includes(f)?'Great Vibes'
     :f==='Instrument Serif'?'Parisienne'
-    :['Bangers','Shrikhand','Margarine'].includes(f)?'Caveat Brush'
+    :['Bangers','Shrikhand'].includes(f)?'Caveat Brush'
     :['Poppins','Nunito','Inter','Montserrat','League Spartan','Syne','Roboto Mono'].includes(f)&&w<700?'Caveat'
     :'Yellowtail';
   return Object.assign({font:k,i:0},ACC_SCRIPTS[k])}
@@ -868,7 +869,16 @@ function withAcc(T,title){
     else if(k==='hl'){A.hl=A.hl||(A.color&&!['ink','deep'].includes(A.color)?A.color:BUTTER);A.color='ink';delete A.font;delete A.w;delete A.i;A.scale=1}
     else{if(A.hl){A.color=A.hl;delete A.hl}delete A.font;delete A.w;delete A.i;A.scale=1;if(!A.color||A.color==='ink')A.color=BUTTER}}
   if(A&&T.accC&&!cardView){if(A.hl)A.hl=T.accC;else A.color=T.accC}
+  else if(A&&!A.hl)accContrast(T,A);
   return Object.assign({},T,{acc:A})}
+/* The accent has to stand apart from the rest of the title: on a title-wide highlighter it is dark (a yellow word on
+   a yellow marker disappears), and it never takes the title's own color or a near match of it. */
+function accContrast(T,A){
+  if(has(T,'marker')){A.color='deep';return}
+  const hx=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x),rc=x=>{if(hx(x))return x;try{const y=col(x,scNow);return hx(y)?y:null}catch(e){return null}};
+  const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},far=(a,b)=>{if(!a||!b)return a!==b;const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])>=130};
+  const tc=rc(T.color);if(far(rc(A.color||T.color),tc))return;
+  A.color=[BUTTER,'white','accent','tint','deep'].find(k=>far(rc(k),tc))||'white'}
 /* Simple color presets for the simplified looks: white plus one accent, cream, and a pastel from the category. */
 function simplePresets(r,sc){const base=curRec(),B=adapt(base,'title',sc.kind),C=k=>col(k,sc),ink='#1d1915';
   const cc=(CATCOL[st.cat]||[['Pastel','#c9b6ff']]).find(([,c])=>hsv(c).s>.3)||CATCOL[st.cat][0],h=hsv(cc[1]).h,pastel=fromHsv(h,.36,1),deep=fromHsv(h,.85,.42);
