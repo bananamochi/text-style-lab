@@ -173,6 +173,8 @@ ol.steps li::marker{font-weight:700}
 .linkb{border:0;background:none;padding:6px 0;min-height:auto;font-size:13.5px;text-decoration:underline;color:var(--muted);font-weight:500;cursor:pointer}
 .why{font-size:13.5px;background:var(--soft);border-radius:10px;padding:10px 12px;margin:12px 0 0}.why:empty{display:none}
 .morefx{margin-top:18px}
+.splittip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:#fff6d6;font-size:13px;line-height:1.4}
+.splittip span{flex:1 1 180px}
 .morefx>summary{cursor:pointer;font-weight:650;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;border:1.5px solid var(--ink);border-radius:12px;background:var(--card);list-style:none}
 .morefx>summary::-webkit-details-marker{display:none}
 .morefx>summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .15s}
@@ -396,6 +398,7 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <label class="lbl" for="wT" id="wTL">Your title</label>
             <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title"></textarea>
             <p class="small hint">Enter starts a new line.</p>
+            <div class="splittip hidden" id="splitTip" role="status"><span><b>Long line.</b> Titles read faster on 2 shorter lines, and the letters can stay bigger.</span><button type="button" class="mini" id="splitBtn2">Split into 2 lines</button></div>
             <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
             <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext">
             <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div></div>
@@ -404,8 +407,10 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
               <p class="small" id="accHint"></p>
               <div class="chips accw" id="accWords" role="group" aria-label="Accent word"></div>
               <div class="seg" role="group" aria-label="Accent style" id="accStyle"><button data-a="script">Script</button><button data-a="color">Same font</button><button data-a="hl">Highlight</button></div>
+              <span class="lbl" id="cAccL">Accent color</span>
+              <div class="sw" id="cAcc"></div>
             </div>
-            <p class="small" style="margin-top:10px">Your words and accent stay the same when you switch looks.</p>
+            <p class="small" style="margin-top:10px">Your words and accent word stay the same when you switch looks; each look brings its own accent style.</p>
             </div>
             <div class="tabp" data-tab="style" role="tabpanel" aria-labelledby="tab-style">
             <span class="lbl" style="margin-top:0">Colors</span>
@@ -414,26 +419,24 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <button class="mini hidden" id="haloBtn" type="button" aria-pressed="false">Add a soft dark halo</button>
             <span class="lbl" id="fontL">Title font</span>
             <div class="fdd" id="fonts"></div>
+            <div id="subFontW"><span class="lbl">Subtext font</span>
+            <div class="fdd" id="subFonts"></div></div>
+            <p class="small hint hidden" id="subTwo">The subtext uses the title font: with the script accent, that keeps the video to 2 fonts. Pick <b>Same font</b> or <b>Highlight</b> for the accent (Text tab) to choose a subtext font.</p>
             <span class="lbl">Size</span>
             <div class="range"><input type="range" id="size" min="80" max="130" value="100" aria-label="Size"><span id="sizeV">100%</span></div>
             <div class="prow" style="justify-content:flex-start;margin-top:12px;gap:18px"><label class="toggle"><input type="checkbox" id="caps"> All caps</label><label class="toggle"><input type="checkbox" id="spaced"> Spaced out</label></div>
-            <details class="morefx" id="moreFx"><summary>More: single colors and effects</summary>
+            <div class="morefx" id="moreFx">
               <span class="lbl">Title color</span>
               <div class="sw" id="cText"></div>
               <p class="swl" id="colNote"></p>
-              <span class="lbl" id="cAccL">Accent color</span>
-              <div class="sw" id="cAcc"></div>
               <span class="lbl" id="cSubL">Subtext color</span>
               <div class="sw" id="cSub"></div>
-              <div id="subFontW"><span class="lbl">Subtext font</span>
-              <div class="fdd" id="subFonts"></div></div>
-              <p class="small hint hidden" id="subTwo">The subtext uses the title font: with the script accent, that keeps the video to 2 fonts. Pick <b>Same font</b> or <b>Highlight</b> for the accent to choose a subtext font.</p>
               <span class="lbl">Effects</span>
               <p class="small" style="margin-top:0">Pick one from each group to stack them. Its color and strength show right under it.</p>
               <div id="trts"></div>
               <p class="small" id="styleNote" aria-live="polite"></p>
               <p class="small warn" id="fxWarn" aria-live="polite"></p>
-            </details>
+            </div>
             </div>
             <div class="tabp" data-tab="place" role="tabpanel" aria-labelledby="tab-place">
             <div id="noteTime"><span class="lbl" style="margin-top:0">When it shows</span>
@@ -835,6 +838,19 @@ function fromCat(c,kind){const q=hsv(c),dark=lum(c)<.18,pale=fromHsv(q.h,.2,1),d
   return dark?['#f6efe3',c,pale]:[q.s>.5?fromHsv(q.h,.32,1):c,ink,'#ffffff']}
 /* Accent word: one word or phrase of the title in its own color, a script, or a highlight (from the screenshot study). */
 const BUTTER='#ffd84d';
+/* The script accent is matched to the title font, so it coordinates instead of always being Yellowtail:
+   high-contrast serifs get a formal script, a light serif an elegant one, heavy display and comic fonts a thick brush,
+   light sans and mono a casual hand, and bold sans, condensed caps and handwriting the retro Yellowtail.
+   A look that was designed with its own script accent keeps it. */
+const ACC_SCRIPTS={'Great Vibes':{w:400,scale:1.3},'Parisienne':{w:400,scale:1.25},'Caveat Brush':{w:400,scale:1.05},'Caveat':{w:600,scale:1.15},'Yellowtail':{w:400,scale:1.1}};
+function scriptFor(T){const f=T.font,w=T.w||400;if(SCRIPT.includes(f))return{font:f,w,i:T.i||0,scale:1.1};
+  const k=['DM Serif Display','Playfair Display','EB Garamond','Fraunces'].includes(f)?'Great Vibes'
+    :f==='Instrument Serif'?'Parisienne'
+    :['Bangers','Shrikhand','Margarine'].includes(f)?'Caveat Brush'
+    :['Poppins','Nunito','Inter','Montserrat','League Spartan','Syne','Roboto Mono'].includes(f)&&w<700?'Caveat'
+    :'Yellowtail';
+  return Object.assign({font:k,i:0},ACC_SCRIPTS[k])}
+const ownScript=T=>T.acc&&T.acc.font&&SCRIPT.includes(T.acc.font);
 /* With the creator's own words, the accent starts on the last line, or the last word of a one-line title. */
 function defaultAcc(t){const L=t.trim().split('\n').map(x=>x.trim()).filter(Boolean);if(L.length>1)return L[L.length-1];const w=L[0]?L[0].split(/\s+/):[];return w.length>1?w[w.length-1]:(L[0]||'')}
 const accStyleOf=A=>!A?null:A.hl?'hl':A.font&&SCRIPT.includes(A.font)?'script':'color';
@@ -845,13 +861,13 @@ function withAcc(T,title){
   const inT=t=>!!t&&title.toLowerCase().includes(t.toLowerCase());
   let A=T.acc?Object.assign({},T.acc):null;
   if(st.acc==='')A=null;
-  else if(inT(st.acc))A=Object.assign({color:BUTTER,font:'Yellowtail',w:400,i:0,scale:1.1},A||{},{text:st.acc});
+  else if(inT(st.acc))A=Object.assign({color:BUTTER},cardView&&!A?{}:scriptFor(T),A||{},{text:st.acc});
   else if(A&&!inT(A.text))A.text=defaultAcc(title);
-  if(A&&st.accS){const k=st.accS;
-    if(k==='script'){A.font='Yellowtail';A.w=400;A.i=0;A.scale=A.scale>1?A.scale:1.1;if(A.hl){A.color=A.hl;delete A.hl}if(!A.color||A.color==='ink')A.color=BUTTER}
+  if(A&&st.accS&&!cardView){const k=st.accS;
+    if(k==='script'){if(!ownScript(T)){const P=scriptFor(T);A.font=P.font;A.w=P.w;A.i=0;A.scale=P.scale}if(A.hl){A.color=A.hl;delete A.hl}if(!A.color||A.color==='ink')A.color=BUTTER}
     else if(k==='hl'){A.hl=A.hl||(A.color&&!['ink','deep'].includes(A.color)?A.color:BUTTER);A.color='ink';delete A.font;delete A.w;delete A.i;A.scale=1}
     else{if(A.hl){A.color=A.hl;delete A.hl}delete A.font;delete A.w;delete A.i;A.scale=1;if(!A.color||A.color==='ink')A.color=BUTTER}}
-  if(A&&T.accC){if(A.hl)A.hl=T.accC;else A.color=T.accC}
+  if(A&&T.accC&&!cardView){if(A.hl)A.hl=T.accC;else A.color=T.accC}
   return Object.assign({},T,{acc:A})}
 /* Simple color presets for the simplified looks: white plus one accent, cream, and a pastel from the category. */
 function simplePresets(r,sc){const base=curRec(),B=adapt(base,'title',sc.kind),C=k=>col(k,sc),ink='#1d1915';
@@ -1066,6 +1082,9 @@ function build(el,r,sc){
 function fitLines(spans){spans.forEach(sp=>{const w=sp.offsetWidth;if(w>TUNING.maxLine){const f=TUNING.maxLine/w;sp.style.fontSize=parseFloat(sp.style.fontSize)*f+'px';sp._shrunk=f}})}
 
 /* look cards */
+/* Each card shows the look's own accent treatment (a script, a color or a highlight) on the creator's accent word,
+   so the cards stay different from each other; the style picked in Customize applies to the look in use only. */
+let cardView=false;
 function card(r,i,why){
   const b=document.createElement('button');b.className='lk';b.setAttribute('aria-pressed',r.id===st.look);
   const y=TOPS[place(r)],sc=sceneFor(y,300);
@@ -1074,7 +1093,7 @@ function card(r,i,why){
   const bgd=document.createElement('div');bgd.style.cssText='position:absolute;inset:0;'+bgCss();L.appendChild(bgd);
   const tb=document.createElement('div');tb.className='tb'+(r.align==='left'?' left':'');tb.style.left='75px';tb.style.right='75px';tb.style.top=y+'px';if(r.rotate)tb.style.transform=`rotate(${r.rotate}deg)`;
   L.appendChild(tb);m.appendChild(L);b.appendChild(m);
-  const spans=build(tb,withPair(r,sc),sc);
+  cardView=r.id!==st.look;let spans;try{spans=build(tb,withPair(r,sc),sc)}finally{cardView=false}
   const meta=document.createElement('div');meta.className='meta';
   meta.innerHTML=`<b></b>`;
   meta.querySelector('b').textContent=r.name;b._why=why||'';
@@ -1135,7 +1154,7 @@ function stash(){st.tunes=st.tunes||{};const key=st.cat+'/'+st.look;if(Object.ke
 function restore(r){const k=(st.tunes||{})[st.cat+'/'+r.id];st.look=r.id;st.moved=false;
   if(k){st.tune=clone(k.tune);st.x=k.x;st.y=k.y;st.align=k.align;st.moved=true}else{st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center'}}
 function pick(r){
-  if(r.id!==st.look){stash();restore(r);applyPairToTune(r);renderLooksSoon()}
+  if(r.id!==st.look){stash();restore(r);st.accS=null;applyPairToTune(r);renderLooksSoon()}
   document.querySelectorAll('.lk').forEach(b=>b.setAttribute('aria-pressed',b.querySelector('b').textContent===r.name));
   draw();showWhy();
 }
@@ -1341,6 +1360,9 @@ function measurePix(){
 }
 function checks(){
   const out=[];
+  /* A one-line title that had to shrink (or is long) reads better on 2 lines: offer to split it at a balanced point. */
+  {const raw=(st.wT||'').trim(),tS=(spans||[]).find(sp=>sp._role==='Title'),n=raw.split(/\s+/).filter(Boolean).length;
+   const tip=!isNote()&&!!tS&&!raw.includes('\n')&&n>=2&&((tS._shrunk&&tS._shrunk<.9)||(raw.length>22&&n>=3));$('splitTip').classList.toggle('hidden',!tip)}
   let cr=99;spans.forEach(sp=>{let c=sp._cr;if(!sp._own&&frames.length){const B=bbox(sp);if(B){const b=behind(B.x0,B.x1,B.y0,B.y1);if(b)c=Math.min(...b.bg.map(g=>ratio(col(sp._spec.color,scNow),g)))}}cr=Math.min(cr,c)});
   /* A glow or double outline wraps every letter, so it counts as the background when it contrasts with the text. Plain drop shadows don't. */
   const halo=spans.filter(sp=>!sp._own&&(has(sp._spec,'glow')||has(sp._spec,'double'))).every(sp=>ratio(col(sp._spec.color,scNow),col(has(sp._spec,'glow')?(sp._spec.shc||sp._spec.fxc||'accent'):sp._spec.fxc,scNow))>=TUNING.minContrast);
@@ -1475,7 +1497,7 @@ function renderTune(r){
    $('presets').innerHTML=PS.map((x,i)=>`<button type="button" class="pre" data-i="${i}" aria-pressed="${(st.tune.preset||'Original')===x.name}" aria-label="${esc(x.name)} colors"><span class="dots" aria-hidden="true">${x.dots.map(c=>`<i style="background:${c}"></i>`).join('')}</span><span class="pn">${esc(x.name)}</span></button>`).join('');
    $('presets').querySelectorAll('.pre').forEach(b=>b.onclick=()=>{applyPreset(PS[+b.dataset.i]);draw()});
    const edited=st.tune.preset&&st.tune.preset!=='Original'&&st.tune.mine;
-   $('presetNote').innerHTML=(PS.some(x=>x.halo)?'Some presets add a soft dark halo so they stay readable on your footage. ':'')+'Change a single color under More; the others adjust to stay readable.'+(edited?' <button type="button" class="linkbtn" id="presetReset">Reset to preset</button>':'');
+   $('presetNote').innerHTML=(PS.some(x=>x.halo)?'Some presets add a soft dark halo so they stay readable on your footage. ':'')+'Or change a single color below; the others adjust to stay readable.'+(edited?' <button type="button" class="linkbtn" id="presetReset">Reset to preset</button>':'');
    if(edited)$('presetReset').onclick=()=>{const x=PS.find(p=>p.name===st.tune.preset);if(x)applyPreset(x);draw()};
    /* Never a dead end: when colors can't work on the footage alone, offer the halo. */
    const needHalo=textVs(D)===foot&&foot.length&&ROLES.concat(vids.map(h=>[h])).every(([k])=>Math.min(...foot.map(b=>ratio(col(k,sc)||k,b)))<TUNING.minContrast);
@@ -1624,6 +1646,7 @@ $('addNote').onclick=addNote;$('addTitle').onclick=addTitle;$('delItem').onclick
 new ResizeObserver(()=>renderTL()).observe($('lanes'));
 vid.addEventListener('timeupdate',movePh);vid.addEventListener('durationchange',()=>renderTL());
 $('fps').value=st.fps||'30';$('fps').onchange=e=>{st.fps=e.target.value;expUI();renderTL();save()};
+$('splitBtn2').onclick=()=>{const raw=(st.wT||'').trim();if(!raw)return;$('wT').value=balance(raw,2);$('wT').dispatchEvent(new Event('input',{bubbles:true}));$('wT').focus()};
 $('nAtSet').onclick=()=>{const it=curItem(),f=nearFree(it,r1(tNow()),noteDur(),st.v||2);if(f===null){say('No room for this text there.');return}st.nAt=f;draw()};
 $('nDur').oninput=e=>{const v=parseFloat(e.target.value);st.nDur=v>0?Math.min(20,v):null;draw()};
 $('nDur').onchange=e=>{const it=curItem(),hi=Math.min(tlLen(),...others(it,st.v||2).filter(o=>o.at>=(st.nAt||0)-.01).map(o=>o.at));if(st.nDur&&(st.nAt||0)+st.nDur>hi+.01){st.nDur=r1(hi-(st.nAt||0));e.target.value=st.nDur;say('Shortened so it ends where the next text starts.');draw()}const m=minDur(it);if(st.nDur&&st.nDur<m){st.nDur=m;e.target.value=m;say(`At least ${m} seconds, so ${noteWords()} words can be read (6 a second).`);draw()}};
@@ -1973,7 +1996,7 @@ document.addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.matches('
 /* fonts for the current category */
 const loaded=new Set();
 function loadFonts(){
-  const fams={};[...allLooks(),{title:{font:'Yellowtail',w:400},sub:{font:'Yellowtail',w:400}}].forEach(r=>[r.title,r.sub,r.title.acc&&r.title.acc.font?Object.assign({w:400},r.title.acc):null].filter(Boolean).forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w)}));
+  const fams={};[...allLooks(),...Object.entries(ACC_SCRIPTS).map(([font,o])=>({title:{font,w:o.w}}))].forEach(r=>[r.title,r.sub,r.title.acc&&r.title.acc.font?Object.assign({w:400},r.title.acc):null].filter(Boolean).forEach(f=>{(fams[f.font]=fams[f.font]||new Set()).add((f.i?'1,':'0,')+f.w)}));
   const need=Object.entries(fams).filter(([f])=>!loaded.has(f));if(!need.length)return;
   need.forEach(([f])=>loaded.add(f));
   const ln=document.createElement('link');ln.rel='stylesheet';

@@ -194,7 +194,7 @@ Color pairs are replaced by **color presets**, the way template tools offer a fe
 
 Each preset sets the title color, the look's second color (box, highlighter, outline, shadow, glow or panel) and a quiet subtext color. Before it is offered it is checked on the footage: the second color shifts lighter or darker until the text reaches 4.5:1 on a box or highlighter or 3:1 against an outline; bare text must reach 3:1 against the footage (4.5:1 for thin letters). If it can't, the title shifts darker (light footage) or a soft dark halo is added; if neither works the preset is not shown. A preset changes only the look you are on.
 
-**Matching:** the single colors live under More. Change the title color and the box, outline or shadow shifts to stay readable against it; change the second color and the title shifts instead. The subtext follows as a pale tint of the title's hue, or white or ink, until you pick a subtext color yourself. "Reset to preset" puts the preset back.
+**Matching:** the single colors sit open on the Style tab. Change the title color and the box, outline or shadow shifts to stay readable against it; change the second color and the title shifts instead. The subtext follows as a pale tint of the title's hue, or white or ink, until you pick a subtext color yourself. "Reset to preset" puts the preset back.
 
 ### Category colors
 
@@ -219,7 +219,7 @@ In the app the accent starts on the last line of the creator's title (or its las
 Customize puts the words first (title, then subtext with its Above/Below switch, which only shows once there is a
 subtext), then one Accent row: tap a word to make it the accent, "+ next word" to widen it, "No accent" to drop
 it, and Script, Same font or Highlight. The accent choice is kept across looks like the words, and the look
-cards show it. Its color comes from the presets, or Accent color under More. Box looks have no accent. The recommended looks get simple
+cards show it. Its color comes from the presets, or Accent color, right under the accent word on the Text tab. Box looks have no accent. The recommended looks get simple
 color presets: White + yellow, White, Cream and a pastel from the category (on light footage: Ink + gold, Ink
 and a deep category color; on the caption look the presets change the background). Library looks keep the
 earlier presets.
