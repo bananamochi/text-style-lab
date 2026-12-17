@@ -32,7 +32,7 @@ function checkTemplate(src, fonts, { luaParses, has }) {
 
 /* The texts file as data, read by Lua as the fill script reads it. */
 function readData(src) {
-  const r = spawnSync('lua5.1', ['-e', `local f = loadstring(io.read("*a")) setfenv(f, {}) local d = f()
+  const r = spawnSync('lua5.1', ['-e', `local f = loadstring("return " .. io.read("*a")) setfenv(f, {}) local d = f()
     local function j(v) if type(v) == "table" then local a, isArr = {}, #v > 0 for k, x in pairs(v) do a[#a + 1] = isArr and j(x) or string.format("%q:%s", k, j(x)) end return isArr and "[" .. table.concat(a, ",") .. "]" or "{" .. table.concat(a, ",") .. "}" elseif type(v) == "string" then return string.format("%q", v):gsub("\\\\\\n", "\\\\n") else return tostring(v) end end
     print(j(d))`], { input: src });
   if (r.status) throw new Error(r.stderr.toString());
@@ -88,7 +88,7 @@ module.exports = { name: 'Export', async run(t) {
 
   /* The fill script in a stand-in Resolve, as a creator runs it: markers, then titles dropped on them, then filled. */
   const home = path.join(TMP, 'fillhome'); fs.rmSync(home, { recursive: true, force: true }); fs.mkdirSync(path.join(home, 'Downloads'), { recursive: true });
-  fs.writeFileSync(path.join(home, 'Downloads', 'Text style lab texts.txt'), 'return { texts = {} }');
+  fs.writeFileSync(path.join(home, 'Downloads', 'Text style lab texts.txt'), '{ texts = {} }');
   fs.copyFileSync(file, path.join(home, 'Downloads', 'Text style lab texts (1).txt'));
   const later = new Date(Date.now() + 5000); fs.utimesSync(path.join(home, 'Downloads', 'Text style lab texts (1).txt'), later, later);
   const lf = path.join(TMP, 'fill.lua'); fs.writeFileSync(lf, await q.evaluate(() => __lab.lua()));
@@ -110,6 +110,10 @@ module.exports = { name: 'Export', async run(t) {
     t.eq(got(2, 'Line3', 'StyledText'), '', 'unused lines are emptied');
     t.eq(got(1, 'Turn', 'Angle'), String(data.texts[0].angle), 'the tilt is set');
   }
+  t.check(/reading .*Text style lab texts \(1\)\.txt/.test(o), 'with no io library, it finds and reads the newest texts file through Resolve\'s own bmd functions');
+  {const empty = path.join(TMP, 'emptyhome'); fs.mkdirSync(path.join(empty, 'Downloads'), { recursive: true });
+   const e = spawnSync('lua5.1', [FIX, lf, empty]).stdout.toString();
+   t.check(/marker\|60\|Red\|Text style lab: see note\|1\|Couldn't find/.test(e), 'with no texts file, it says so in a red marker at the playhead (the Console may not show it)')}
   t.check(/Filled 3 of 3/.test(o), 'the script reports every text filled (in the Console, with no window, which the free version refuses)');
   t.check(/Still to place: .* at 0:01\.0/.test(o), 'run 1 lists the texts to place, with times to a tenth of a second');
   t.check(/trim to/.test(o), 'and says which titles to trim to their marker');

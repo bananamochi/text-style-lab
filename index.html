@@ -1871,7 +1871,10 @@ async function textsData(){
   if(st.cur!==cur){st.cur=cur;applyItem(curItem());draw();draw()}
   return texts;
 }
-const dataFile=texts=>`-- Text style lab: the texts of one video, for the "${SCRIPT_NAME}" script in DaVinci Resolve.\n-- Leave it in Downloads. Times are in seconds from the start of the timeline; positions are shares of the 1080 x 1920 frame.\nreturn {\n  app = "Text style lab", version = 1, fps = ${fpsNow()},\n  texts = ${toLua(texts,'  ')},\n}\n`;
+/* A plain Lua table and nothing else (no "return", no comments): Resolve's scripts have no io library, so the fill
+   script reads it with Resolve's own bmd.readfile, which takes exactly that. Times are in seconds from the start of
+   the timeline; positions are shares of the 1080 x 1920 frame. */
+const dataFile=texts=>`{\n  app = "Text style lab", about = "The texts of one video, for the ${SCRIPT_NAME} script in DaVinci Resolve. Leave it in Downloads.", version = 2, fps = ${fpsNow()},\n  texts = ${toLua(texts,'  ')},\n}\n`;
 const winBat=()=>[
  '@echo off','setlocal','cd /d "%~dp0"','echo Text style lab: installing the titles for DaVinci Resolve...','echo Close DaVinci Resolve first, so it can update fonts it has open.','echo.',
  'if not exist "'+ZF.titles+'" (echo Extract the zip first: right-click it and choose Extract All, then run this file from the extracted folder.& pause & exit /b 1)',
@@ -1882,7 +1885,7 @@ const winBat=()=>[
  '    reg add "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "%%~nF (TrueType)" /t REG_SZ /d "%FD%\\%%~nxF" /f >nul',
  '    echo Font installed: %%~nxF',
  '  ) || (set "BUSY=1"& echo Font in use, not updated: %%~nxF)',')',
- 'if "%BUSY%"=="1" (echo.& echo Some fonts are open in another app, often DaVinci Resolve. Close it and run this installer again to update them.& echo.)',
+ 'if "%BUSY%"=="1" (echo.& echo Some fonts are in use. Close DaVinci Resolve (or restart Windows if it still says so) and run this installer again to update them.& echo.)',
  'set "DEST=%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles"',
  'if not exist "%DEST%" mkdir "%DEST%"',
  'xcopy /E /I /Y /Q "'+ZF.titles+'" "%DEST%" >nul',
@@ -2039,18 +2042,33 @@ window.__lab={TUNING,runs:()=>spans.flatMap(sp=>textLines(sp).map(L=>({t:L.c.map
 -- Then drag each look's title (Effects > Titles) onto a track above your video at its marker.
 -- Run it again: it fills every title on a marker with its words, fonts, colors, sizes, places and effects.
 -- It only changes titles from the Text style lab pack. Run it as often as you like.
--- It reports in the Console (Workspace > Console): the free version doesn't let scripts open windows.
+-- It reports in the Console (Workspace > Console): the free version doesn't let scripts open windows. If something
+-- stops it, it also adds a red marker at the playhead saying why (it goes away on the next run).
+-- Resolve gives its scripts no io library, so files are found and read with Resolve's own bmd.readdir and bmd.readfile.
 
 local DATA = "Text style lab texts"
 
 local function say(msg) print("Text style lab: " .. msg) end
 print("Text style lab: looking for your texts...")
+local tl = nil
+-- A problem shows on the timeline too: a red marker at the playhead with the message in its note.
+local function stop(msg)
+  say(msg)
+  pcall(function()
+    local fps = tonumber(tl:GetSetting("timelineFrameRate")) or 30
+    local h, m, s, f = tl:GetCurrentTimecode():match("(%d+):(%d+):(%d+)[:;](%d+)")
+    local at = math.floor(((h * 60 + m) * 60 + s) * math.floor(fps + 0.5) + f) - tl:GetStartFrame()
+    tl:AddMarker(math.max(0, at), "Red", "Text style lab: see note", msg, 1, "tsl-report")
+  end)
+end
 
 -- Run from Workspace > Scripts, Resolve hands the script its session as "resolve"; Resolve() is the way from outside.
 local resolve = resolve or (Resolve and Resolve()) or (bmd and bmd.scriptapp and bmd.scriptapp("Resolve"))
 local project = resolve and resolve:GetProjectManager():GetCurrentProject()
-local tl = project and project:GetCurrentTimeline()
+tl = project and project:GetCurrentTimeline()
 if not tl then say("Open the timeline with your video first, then run this again.") return end
+
+pcall(function() tl:DeleteMarkerByCustomData("tsl-report") end)
 
 -- The data file: the newest "Text style lab texts*.txt" in Downloads (a browser adds (1), (2)... to repeats).
 -- Resolve's scripts may run without the "package" library, so Windows is told apart by its environment.
@@ -2080,28 +2098,38 @@ local function newest()
     end
   end)
   if ok and found then return found end
+  -- Without io: Resolve's own folder listing; the newest by its time if it gives one, else the highest (n).
+  local ok2, found2 = pcall(function()
+    local best, bt, bn = nil, nil, -1
+    for _, e in ipairs(bmd.readdir(dir .. sep .. DATA .. "*.txt") or {}) do
+      local nm = e.Name or e.name or e[1]
+      if type(nm) == "string" and not e.IsDir then
+        local t = tonumber(e.WriteTime or e.LastWriteTime or e.ModifyTime or e.CreateTime)
+        local n = tonumber(nm:match("%((%d+)%)%.txt$")) or 0
+        if (t and (not bt or t > bt)) or (not t and not bt and n > bn) then best, bt, bn = nm, t, n end
+      end
+    end
+    if best then return best:find(sep, 1, true) and best or dir .. sep .. best end
+  end)
+  if ok2 and found2 then return found2 end
   for n = 40, 1, -1 do local p = dir .. sep .. DATA .. " (" .. n .. ").txt" if exists(p) then return p end end
   local p = dir .. sep .. DATA .. ".txt"
   if exists(p) then return p end
 end
 local path = newest()
-if not path then say("Couldn't find \"" .. DATA .. ".txt\" in " .. dir .. ".\n\nIn Text style lab, choose Export, then Download your texts. Leave the file in Downloads and run this again.") return end
+if not path then stop("Couldn't find \"" .. DATA .. ".txt\" in " .. dir .. ".\n\nIn Text style lab, choose Export, then Download your texts. Leave the file in Downloads and run this again.") return end
 print("Text style lab: reading " .. path)
-local src = nil
-pcall(function() local f = io.open(path, "rb") src = f:read("*a") f:close() end)
-if not src then say("Couldn't open " .. path .. ". Close it if another app has it open, then run this again.") return end
--- The file is plain data (a table of texts); it runs with nothing else in reach.
-local okData, data = pcall(function()
-  local compile = loadstring or load
-  if compile then
-    local chunk = compile(src, "texts")
-    if chunk and setfenv then setfenv(chunk, {}) end
-    if chunk then return chunk() end
-  end
-  -- Fusion's own reader for a table, as a fallback.
-  return bmd.readstring((src:gsub("%-%-[^\n]*", ""):gsub("^%s*return%s*", "")))
-end)
-if not okData or type(data) ~= "table" or type(data.texts) ~= "table" then say("The file " .. path .. " isn't a Text style lab texts file. Download your texts from the app again.") return end
+-- The file is one plain Lua table. Resolve's reader first; with io (outside Resolve), as data with nothing in reach.
+local okData, data = pcall(function() return bmd.readfile(path) end)
+if not (okData and type(data) == "table") then
+  okData, data = pcall(function()
+    local f = io.open(path, "rb") local src = f:read("*a") f:close()
+    local chunk = (loadstring or load)("return " .. src:gsub("^%s*return%s*", ""), "texts")
+    if setfenv then setfenv(chunk, {}) end
+    return chunk()
+  end)
+end
+if not okData or type(data) ~= "table" or type(data.texts) ~= "table" then stop("The file " .. path .. " isn't a Text style lab texts file. Download your texts from the app again.") return end
 local texts = data.texts
 
 local fps = tonumber(tl:GetSetting("timelineFrameRate")) or data.fps or 30

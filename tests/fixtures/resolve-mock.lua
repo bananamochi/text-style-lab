@@ -10,6 +10,8 @@ local out = {}
 local function val(v) if type(v) == "table" then return "{" .. tostring(v[1]) .. "," .. tostring(v[2]) .. "}" end return (tostring(v):gsub("\n", "\\n")) end
 local tl = {start = 108000, markers = {}, tracks = {{}, {}}}
 function tl:GetSetting(k) return "30" end
+function tl:GetCurrentTimecode() return "01:00:02:00" end
+function tl:DeleteMarkerByCustomData(d) for f, m in pairs(self.markers) do if m.customData == d then self.markers[f] = nil end end return true end
 function tl:GetStartFrame() return self.start end
 function tl:GetMarkers() return self.markers end
 function tl:AddMarker(f, c, n, note, d, data) if self.markers[f] then return false end self.markers[f] = {name = n, color = c, note = note, duration = d, customData = data} return true end
@@ -42,8 +44,27 @@ local proj = {GetCurrentTimeline = function() return tl end}
 -- As in Resolve 21: a script run from Workspace > Scripts gets the session as the global "resolve"; Resolve() is not there.
 resolve = {GetProjectManager = function() return {GetCurrentProject = function() return proj end} end}
 Resolve = nil
--- As in Resolve 21 on Windows: scripts run without the "package" library.
+-- As in Resolve 21 on Windows: scripts run without the "package" and "io" libraries. Files are reached through
+-- Resolve's bmd.readdir, bmd.fileexists and bmd.readfile (which reads a file holding one plain Lua table).
 package = nil
+local realio = io
+io = nil
+bmd = {}
+function bmd.fileexists(p) local f = realio.open(p, "rb") if f then f:close() return true end return false end
+function bmd.readfile(p)
+  local f = realio.open(p, "rb") if not f then return nil end
+  local src = f:read("*a") f:close()
+  assert(not src:find("^%s*return") and not src:find("%-%-"), "bmd.readfile takes one plain table")
+  local chunk = loadstring("return " .. src) setfenv(chunk, {}) return chunk()
+end
+function bmd.readdir(pattern)
+  local dir, glob = pattern:match("^(.*)/([^/]*)$")
+  local out = {}
+  local pipe = realio.popen('cd "' .. dir .. '" && for f in ' .. glob:gsub(" ", "\\ "):gsub("%(", "\\("):gsub("%)", "\\)") .. '; do [ -e "$f" ] && echo "$(stat -c %Y "$f")|$f"; done')
+  for line in pipe:lines() do local t, n = line:match("^(%d+)|(.*)$") if n then out[#out + 1] = {Name = n, WriteTime = tonumber(t), IsDir = false} end end
+  pipe:close()
+  return out
+end
 print("run|1")
 dofile(arg[1])
 local fr = {}
