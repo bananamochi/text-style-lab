@@ -9,22 +9,22 @@ module.exports = { name: 'Style cards and accents', async run(t) {
   t.check(firsts.size >= 3, `first card varies (${firsts.size} different in 12 sessions)`);
   const fonts = await lab(p, () => { const o = [], c0 = __lab.st.cat; for (const c of Object.keys(window.LOOKS)) { __lab.st.cat = c; o.push(__lab.picks().length) } __lab.st.cat = c0; return o });
   t.check(fonts.every(n => n === 4), 'every category draws 4');
-  await p.click('#tab-text').catch(() => {}); await p.fill('#wT', 'My day at\ndisney world');
-  await lab(p, () => { const S = __lab.st; S.acc = 'My day at'; S.accS = 'script'; __lab.sample(S.sample) });
+  await p.click('#tab-text').catch(() => {}); await t.L.words(p, 'My day at\ndisney world');
+  await lab(p, () => { const S = __lab.st; S.accLine = 1; S.accS = 'script'; __lab.sample(S.sample) });
   for (const [look, font] of [['Comic outline', 'Caveat Brush'], ['Heavy rounded', 'Yellowtail'], ['Menu serif', 'Great Vibes']]) {
-    await pickLook(p, look); await lab(p, () => { const S = __lab.st; S.acc = 'My day at'; S.accS = 'script'; __lab.sample(S.sample) }); await p.waitForTimeout(200);
+    await pickLook(p, look); await lab(p, () => { const S = __lab.st; S.accLine = 1; S.accS = 'script'; __lab.sample(S.sample) }); await p.waitForTimeout(200);
     const f = await p.evaluate(() => { const a = document.querySelector('#txt .acc'); return a && a.style.fontFamily.replace(/"/g, '') });
     t.check(f === font, `${look}: script accent in ${font} (got ${f})`);
   }
   for (const look of ['Highlighter', 'Playful pet', 'Comic outline']) {
-    await pickLook(p, look); await lab(p, () => { const S = __lab.st; S.acc = 'My day at'; S.accS = 'script'; __lab.sample(S.sample) }); await p.waitForTimeout(200);
+    await pickLook(p, look); await lab(p, () => { const S = __lab.st; S.accLine = 1; S.accS = 'script'; __lab.sample(S.sample) }); await p.waitForTimeout(200);
     const [ac, tc] = await p.evaluate(() => [getComputedStyle(document.querySelector('#txt .acc')).color, getComputedStyle(document.querySelector('#txt span')).color]);
     const rgb = s => s.match(/\d+/g).map(Number), d = Math.hypot(...rgb(ac).map((v, i) => v - rgb(tc)[i]));
     t.check(d >= 100, `${look}: accent color stands apart from the title (${Math.round(d)})`);
   }
   const accs = await p.$$eval('.lk', bs => bs.map(b => { const a = b.querySelector('.acc'); return a ? a.style.fontFamily + a.style.background : 'none' }));
   t.check(new Set(accs).size >= 3, 'cards show different accent treatments');
-  await pickLook(p, 'Serif + script word'); await lab(p, () => { __lab.st.acc = ''; __lab.sample(__lab.st.sample) });
+  await pickLook(p, 'Serif + script word'); await lab(p, () => { __lab.st.accLine = 0; __lab.sample(__lab.st.sample) });
   await p.locator('.ltabs [role=tab]').nth(1).click(); await playheadAt(p, 8); await p.click('#addHere'); await p.waitForTimeout(300);
   t.check(await p.evaluate(() => document.querySelector('#txt span').style.fontFamily) === 'Inter', 'on-screen text avoids a thin display serif');
   // recent styles come up less often

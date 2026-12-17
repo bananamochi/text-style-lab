@@ -16,8 +16,8 @@ module.exports = { name: 'Timeline', async run(t) {
   t.check((await spans()).every(x => x.v <= 3), 'dragging above V3 stays on V3');
   // a text with no set length stops at the next text on its track
   const q = await openApp(t.browser, t.url), sq = () => lab(q, () => __lab.spans());
-  await q.fill('#wT', 'Sunday soup'); await playheadAt(q, 3.2); await q.click('#addNote'); await q.fill('#wT', 'the step');
-  await q.locator('.clip.title').click(); await q.fill('#wT', 'the twenty minute sunday reset routine that changed how my whole week goes every single time'); await q.waitForTimeout(300);
+  await t.L.words(q, 'Sunday soup'); await playheadAt(q, 3.2); await q.click('#addNote'); await t.L.words(q, 'the step');
+  await q.locator('.clip.title').click(); await t.L.words(q, 'the twenty minute sunday reset routine that changed how my whole week goes every single time'); await q.waitForTimeout(300);
   let a = await sq(); t.check(a[0].at + a[0].dur <= a[1].at + .01, 'a growing title stops at the next text');
   await q.locator('.clip.note').click(); a = await sq(); t.check(a[0].at + a[0].dur <= a[1].at + .01, '... also when not selected');
   t.eq([...p.errors, ...q.errors], [], 'no page errors');

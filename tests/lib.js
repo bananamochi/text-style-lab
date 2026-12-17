@@ -40,6 +40,10 @@ async function pickLook(p, name) {
   const cat = await p.evaluate(n => { const has = c => [...(LOOKS[c] || []), ...((window.MORE || {})[c] || [])].some(l => l.name === n), cur = document.getElementById('cat').value; return has(cur) ? null : Object.keys(LOOKS).find(has) }, name);
   if (cat) { await p.selectOption('#cat', cat); await p.waitForTimeout(300) }
   await openLibrary(p); await p.locator('.lk').filter({ hasText: name }).first().click(); await p.waitForTimeout(250) }
+/* Types a title the way a creator does: the first line in Line 1, the rest in Line 2. */
+async function words(p, text) {
+  const [a, ...b] = text.split('\n'); await p.fill('#wL1', a); await p.fill('#wL2', b.join(' ')); await p.waitForTimeout(50);
+}
 async function playheadAt(p, secs) {
   const R = await p.locator('#ruler').boundingBox(), L = await p.evaluate(() => { const t = document.getElementById('pLen').textContent.replace(/[^\d.:]/g, ''); return t.split(':').reduce((a, b) => a * 60 + +b, 0) });
   await p.mouse.click(R.x + R.width * secs / L, R.y + 8); await p.waitForTimeout(100);
@@ -47,7 +51,7 @@ async function playheadAt(p, secs) {
 async function download(p) {
   await p.click('#stages [data-s="1"]'); await p.waitForTimeout(200);
   const [d] = await Promise.all([p.waitForEvent('download', { timeout: 20000 }), p.click('#setBtn')]);
-  const f = path.join(TMP, `dl-${Date.now()}-${Math.random().toString(36).slice(2)}.zip`); await d.saveAs(f);
+  const f = path.join(TMP, `dl-${Date.now()}-${Math.random().toString(36).slice(2)}-${d.suggestedFilename()}`); await d.saveAs(f);
   await p.click('#back').catch(() => {}); return f;
 }
 
@@ -90,4 +94,4 @@ function luaParses(src) {
   return r.status === 0 ? true : r.stdout.toString().trim();
 }
 
-module.exports = { ROOT, TMP, serve, has, video, openApp, lab, openLibrary, pickLook, playheadAt, download, readZip, fontNames, luaParses };
+module.exports = { ROOT, TMP, serve, has, video, openApp, lab, openLibrary, pickLook, words, playheadAt, download, readZip, fontNames, luaParses };

@@ -397,23 +397,25 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <div class="itabs" role="tablist" aria-label="Customize"><button role="tab" data-tab="text" id="tab-text">Text</button><button role="tab" data-tab="style" id="tab-style">Style</button><button role="tab" data-tab="place" id="tab-place">Place &amp; time</button></div>
             <div class="tabp" data-tab="text" role="tabpanel" aria-labelledby="tab-text">
             <div class="seg hidden" role="group" aria-label="Lines" id="mode"><button data-m="two">Title + subtext</button><button data-m="one">Title only</button></div>
-            <label class="lbl" for="wT" id="wTL">Your title</label>
-            <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title"></textarea>
-            <p class="small hint">Enter starts a new line.</p>
+            <textarea id="wT" rows="2" class="hidden" aria-hidden="true" tabindex="-1"></textarea>
+            <label class="lbl" for="wL1" id="wL1L">Line 1</label>
+            <input type="text" id="wL1" spellcheck="true">
+            <label class="lbl" for="wL2" id="wL2L">Line 2</label>
+            <input type="text" id="wL2" spellcheck="true">
             <div class="splittip hidden" id="splitTip" role="status"><span><b>Long line.</b> Titles read faster on 2 shorter lines, and the letters can stay bigger.</span><button type="button" class="mini" id="splitBtn2">Split into 2 lines</button></div>
             <div class="splittip readtip hidden" id="readTip" role="status"><span id="readTipT"></span><button type="button" class="mini" id="readFix"></button></div>
-            <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
+            <div id="wSwrap"><label class="lbl" for="wS">Line 3 <i>(subtitle, optional)</i></label>
             <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext">
             <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div></div>
             <div id="accWrap">
-              <div class="acchd"><span class="lbl">Accent</span><span id="accNow" aria-live="polite"></span><button type="button" class="linkb" id="accNone">No accent</button></div>
+              <span class="lbl">Accent line</span>
+              <div class="seg" role="group" aria-label="Accent line" id="accLine"><button data-l="1">Line 1</button><button data-l="2">Line 2</button><button data-l="0">None</button></div>
               <p class="small" id="accHint"></p>
-              <div class="chips accw" id="accWords" role="group" aria-label="Accent word"></div>
               <div class="seg" role="group" aria-label="Accent style" id="accStyle"><button data-a="script">Script</button><button data-a="color">Same font</button><button data-a="hl">Highlight</button></div>
               <span class="lbl" id="cAccL">Accent color</span>
               <div class="sw" id="cAcc"></div>
             </div>
-            <p class="small" style="margin-top:10px">Your words and accent word stay the same when you switch looks; each look brings its own accent style.</p>
+            <p class="small" style="margin-top:10px">Each line is its own text in Resolve, so you can retype it there and it keeps its style. Your words stay the same when you switch looks; each look brings its own accent style.</p>
             </div>
             <div class="tabp" data-tab="style" role="tabpanel" aria-labelledby="tab-style">
             <span class="lbl" style="margin-top:0">Colors</span>
@@ -465,20 +467,20 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
         <p class="sub" id="expSub">Works in the free version. Five steps, about two minutes the first time.</p>
         <div class="prow" style="justify-content:flex-start;margin:4px 0 6px"><span class="small" style="margin:0">Your computer:</span><div class="seg" role="group" aria-label="Your computer" id="osPick"><button data-os="mac">Mac</button><button data-os="win">Windows</button></div></div>
         <ol class="steps">
-          <li><b id="dlHead">Download your title and its fonts.</b> <span id="dlWhat">One .zip with the title file, the free fonts it uses and these steps.</span>
-            <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download title + fonts</button></div></li>
-          <li><b>Run the installer.</b> <span id="osRun"></span> It installs the fonts and puts your titles and a small script in Resolve.
+          <li><b>Get the Resolve pack</b> (once). Every look as a title, the free fonts, an installer and the script that fills your titles. <span class="small">Already installed? Skip to step 3.</span>
+            <div class="prow" style="justify-content:flex-start;margin-top:8px"><a class="btn" id="packBtn" href="resolve-presets/text-style-lab-resolve-pack.zip" download>Download the Resolve pack</a></div></li>
+          <li><b>Run the installer</b>, then restart Resolve. <span id="osRun"></span>
             <span class="small" style="display:block;margin-top:4px" id="osWarn"></span>
-            <details class="byhand"><summary>Or do it by hand</summary>
-              <p class="small" style="margin:6px 0 4px">Install the fonts in <b>1 Fonts</b>: <span id="osFont"></span> Then <span id="mvHead">move the files in <b>2 Titles for Resolve</b> into Resolve's Titles folder:</span></p>
+            <details class="byhand"><summary>Or install it by hand</summary>
+              <p class="small" style="margin:6px 0 4px">Install the fonts in <b>1 Fonts</b>: <span id="osFont"></span> Then copy the folder in <b>2 Titles for Resolve</b> into Resolve's Titles folder:</p>
               <div class="path"><code id="osPath"></code><button class="mini" id="pathCopy">Copy</button></div>
-              <p class="small" id="osHow"></p></details></li>
-          <li><b>Restart Resolve</b> and open the timeline with your video, set to 1080 x 1920 (vertical).</li>
-          <li><b>Place your texts.</b> Choose <b>Workspace</b>, <b>Scripts</b>, <b>Text style lab - place texts</b>. It adds a marker and the title for each text at its time, on a track above your video. Change the words any time in the Inspector.
-            <details class="byhand"><summary>Or place them by hand</summary><p class="small" id="handPlace" style="margin:6px 0 0"></p>
-            <div id="mkStep" class="hidden small" style="margin-top:6px"><b>Add the markers.</b> In the Media Pool, right-click your timeline and choose <b>Timelines</b>, <b>Import</b>, <b>Timeline Markers from EDL</b>. Pick <b>4 Timeline markers.edl</b> from the zip. Each marker is named for its text and is as long as the text should show.
-            <span class="small" style="display:block;margin-top:4px">The markers expect your video to start at the start of the timeline (01:00:00:00).</span>
-            <div class="prow" id="fpsRow" style="justify-content:flex-start;margin:6px 0"><label for="fps">Your timeline's frame rate</label><select id="fps" style="width:auto"><option>23.976</option><option>24</option><option>25</option><option>29.97</option><option>30</option><option>50</option><option>59.94</option><option>60</option></select></div></div></details></li>
+              <p class="small" id="osHow"></p>
+              <p class="small" style="margin:4px 0 0">Copy the script in <b>3 Script for Resolve</b> into <b>Fusion/Scripts/Utility</b>, next to that Templates folder.</p></details></li>
+          <li><b>Download your texts.</b> One small file with the words, fonts, colors, sizes and places of every text in this video. It saves to Downloads; leave it there.
+            <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download your text</button></div></li>
+          <li><b>Add the markers.</b> In Resolve, open the timeline with your video (1080 x 1920) and choose <b>Workspace</b>, <b>Scripts</b>, <b>Text style lab - fill titles</b>. It adds a marker for each text, named for its look and as long as it shows.</li>
+          <li><b>Drop in the titles.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Drag the look named on each marker onto a track above your video at that marker, and trim it to the marker.</li>
+          <li><b>Run the script again.</b> It fills every title with your words, fonts, colors, sizes, places and effects. Each line is its own text: retype it in the Inspector and it keeps its style.</li>
         </ol>
         <p class="small" id="copied" aria-live="polite" style="margin:0 0 10px"></p>
         <details class="all"><summary>Other ways to add it</summary>
@@ -489,14 +491,12 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <li>With that clip selected, go to the <b>Fusion</b> page, click the empty node area and paste (Command + V on Mac, Ctrl + V on Windows).</li>
             <li>Drag from the right edge of the new node to <b>MediaOut1</b>. Your title shows on the video.</li>
           </ol>
-          <p class="small">Good for a one-off. To reuse the title in other videos, use steps 1 to 5 above.</p>
-          <h4 class="way">Every look at once</h4>
-          <p class="small" style="margin:0 0 8px">A .zip with all the titles and on-screen text styles, sorted by category, and their fonts. Install the fonts, then move the Titles and On-screen text folders into the Titles folder from step 3.</p>
-          <a class="btn mini" id="packBtn" href="resolve-presets/text-style-lab-resolve-presets.zip" download>Download all presets (.zip)</a>
+          <p class="small">Good for a one-off with nothing installed. Install the fonts it uses first.</p>
           <h4 class="way">Build it by hand</h4>
           <p class="small" style="margin:0 0 8px">Put the reference image on the top track, add a <b>Text+</b> title under it for each line with the settings below, line them up with the reference, then turn the reference off.</p>
           <button class="mini" id="refBtn">Download reference image</button>
           <p class="small" style="margin:10px 0 0">Fonts on Google Fonts: <span id="fontLinks"></span></p>
+          <div class="prow" id="fpsRow" style="justify-content:flex-start;margin:10px 0 6px"><label for="fps">Your timeline's frame rate</label><select id="fps" style="width:auto"><option>23.976</option><option>24</option><option>25</option><option>29.97</option><option>30</option><option>50</option><option>59.94</option><option>60</option></select></div>
           <dl class="facts" id="dv"></dl><p class="small">Text+ Size depends on your timeline, so the numbers are a starting point measured on 1080 x 1920.</p></details>
         <div class="prow" style="justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)"><button class="mini" id="back">Back to editing</button><span><button class="linkb" id="saveSig">Save as my signature look</button> <span class="small" id="sigNote" style="margin:0" aria-live="polite"></span></span></div>
       </div>
@@ -580,11 +580,11 @@ const noteLooks=()=>window.noteLooks(st.noteFont||{font:'Inter',w:600,i:0});
 const firstSix=()=>isNote()?noteLooks():list('LOOKS');
 const rest=()=>isNote()?[]:list('MORE').concat(list('EXTRA'));
 const allLooks=()=>(!isNote()&&sig[st.cat]?[sig[st.cat]]:[]).concat(firstSix(),rest());
-const TM_KEYS=['look','tune','x','y','align','wT','wS','acc','accS','mode','more','dir','moved'];
+const TM_KEYS=['look','tune','x','y','align','wT','wS','acc','accS','accLine','mode','more','dir','moved'];
 /* The texts on the video's timeline: one title and any number of notes, each with its own words, look,
    place, start and length. The one being edited lives in st; the others wait in st.items. */
 const ITEM_KEYS=TM_KEYS.concat(['tm','nAt','nDur','noteFont','v']);
-const ITEM_DEF={look:null,tune:{},x:540,y:null,align:'center',wT:'',wS:'',acc:undefined,accS:undefined,mode:'two',more:false,dir:'all',moved:false,tm:'title',nAt:0,nDur:null,noteFont:undefined,v:2};
+const ITEM_DEF={look:null,tune:{},x:540,y:null,align:'center',wT:'',wS:'',acc:undefined,accS:undefined,accLine:undefined,mode:'two',more:false,dir:'all',moved:false,tm:'title',nAt:0,nDur:null,noteFont:undefined,v:2};
 const pickKeys=()=>clone(Object.fromEntries(ITEM_KEYS.map(k=>[k,st[k]===undefined?null:st[k]])));
 const curItem=()=>st.items.find(i=>i.id===st.cur);
 const titleItem=()=>st.items.find(i=>i.tm!=='note');
@@ -613,12 +613,22 @@ const SMALL_OK=['Inter','Poppins','Montserrat','Nunito','League Spartan','Syne',
 function noteFontFor(R0){const T=R0.title,F={font:T.font,w:T.w,i:T.i?1:0};if(SMALL_OK.includes(T.font)||!R0.sub)return F;
   const tS=(spans||[]).find(sp=>sp._role==='Title');if(tS&&tS._spec.acc&&tS._spec.acc.font&&tS._spec.acc.font!==T.font&&tS.querySelector('.acc'))return F;
   const S=R0.sub;return S&&S.font&&S.font!==T.font&&SMALL_OK.includes(S.font)?{font:S.font,w:S.w||400,i:S.i?1:0}:{font:'Inter',w:600,i:0}}
+/* The words as lines: Line 1 and Line 2 make the title, and either one can be the accent line (st.accLine 1 or 2, 0 for
+   none); Line 3 is the subtitle (st.wS). Each line becomes its own text in Resolve, so it keeps its style when it is
+   retyped there. The accent is always a whole line: st.acc is that line's words. */
+const linesOf=()=>{const L=(st.wT||'').split('\n');return [(L[0]||'').trim(),L.slice(1).join(' ').replace(/\s+/g,' ').trim()]};
+function syncAcc(){
+  const [a,b]=linesOf();
+  if(st.accLine==null){const x=(st.acc||'').trim().toLowerCase();st.accLine=st.acc===''?0:x&&a.toLowerCase().includes(x)&&!b.toLowerCase().includes(x)?1:2}
+  if(!(st.wT||'').trim()){st.acc=undefined;return}
+  const t=st.accLine===1?a:st.accLine===2?b:'';st.acc=t||''}
+function fillLines(){const [a,b]=linesOf();$('wT').value=st.wT||'';$('wL1').value=a;$('wL2').value=b;$('wS').value=st.wS||''}
 function applyItem(it){
   const o=clone(it);Object.keys(o).forEach(k=>{if(o[k]===null)delete o[k]});
   Object.assign(st,ITEM_DEF,{tune:{}},o);
   if(st.tm==='note'){st.mode='one';const T=titleItem();if(T&&T.font)st.noteFont=T.nfont||T.font}
   if(!st.look||!allLooks().some(r=>r.id===st.look))restore(topPick());
-  $('wT').value=st.wT||'';$('wS').value=st.wS||'';
+  fillLines();
 }
 function selectItem(id){st.ltab=null;if(id===st.cur){renderLooks();return}saveCur();st.cur=id;applyItem(curItem());loadFonts();renderLooks();draw()}
 function addText(kind){
@@ -1143,6 +1153,7 @@ function fitsConcept(r){const c=new Set(words(st.concept).filter(w=>w.length>3))
 const bgCss=()=>frames.length&&shot?`background:url(${shot}) center/cover`:'background:'+(window.SCENES[st.cat]||window.SCENES.food)[st.sample].css;
 
 function renderLooks(){
+  syncAcc();
   const used=FAM.filter(([k])=>[...firstSix(),...rest()].some(r=>famsOf(r).has(k)));if(!used.some(([k])=>k===st.dir))st.dir='all';
   $('dirs').innerHTML=[['all','All styles'],...used].map(([k,n])=>`<button data-d="${k}" aria-pressed="${k===st.dir}">${n}</button>`).join('');
   $('dirs').querySelectorAll('button').forEach(b=>b.onclick=()=>{st.dir=b.dataset.d;renderLooks();save()});
@@ -1193,6 +1204,7 @@ function pick(r){
 /* main preview */
 let spans=[],scNow=null,lastH=300;
 function draw(){
+  syncAcc();
   const r=tuned(curRec());if(st.y==null)st.y=TOPS[place(r)];
   scNow=sceneFor(st.y,lastH);
   const t=$('txt');t.className=st.align==='left'?'left':'';
@@ -1210,8 +1222,8 @@ function tmUI(){tabUI();
   const n=isNote(),k=st.items.indexOf(curItem()),d=noteDur(),w=noteWords(),a=st.nAt||0;
   $('editing').innerHTML=`<b>${n?'On-screen text':'Title'}</b>, ${tfmt(a)} to ${tfmt(a+d)} on V${st.v||2}`+(st.items.length>1?` <span class="small" style="margin:0">(text ${k+1} of ${st.items.length})</span>`:'');
   $('custH').textContent=n?'Edit on-screen text':'Edit title';
-  {const W=tuned(curRec()).words||['',''];$('wT').placeholder=(W[0]||'').replace(/\n/g,' / ')+'   (sample: type yours)';$('wS').placeholder=W[1]?W[1]+'   (sample)':'Type your subtext'}
-  $('wTL').textContent=n?'Your on-screen text':'Your title';$('fontL').textContent=n?'Font':'Title font';
+  {const W=tuned(curRec()).words||['',''],S=(W[0]||'').split('\n');$('wL1').placeholder=(S[0]||'')+'   (sample)';$('wL2').placeholder=S[1]?S.slice(1).join(' ')+'   (sample)':'Optional';$('wS').placeholder=W[1]?W[1]+'   (sample)':'Optional'}
+  $('fontL').textContent=n?'Font':'Title font';
   $('wSwrap').classList.toggle('hidden',n);$('saveSig').classList.toggle('hidden',n);
   $('nAt').textContent=tfmt(a);
   if(document.activeElement!==$('nDur'))$('nDur').value=d;
@@ -1514,16 +1526,9 @@ function renderTune(r){
       words in between; turning off a word in the middle keeps the longer side. Hidden on box looks. */
    const sp0=spans[0],title=sp0?sp0._text:'',A=D.acc,typed=!!st.wT.trim();
    $('accWrap').classList.toggle('hidden',!!D.box);
-   const tok=typed?[...title.matchAll(/\S+/g)].map(m=>({t:m[0],s:m.index,e:m.index+m[0].length})):[],ph=A&&sp0._accText||'',ps=ph?title.toLowerCase().indexOf(ph.toLowerCase()):-1,pe=ps+ph.length;
-   const sel=tok.map((k,i)=>ps>=0&&k.s>=ps&&k.e<=pe?i:-1).filter(i=>i>=0),lo=sel[0],hi=sel[sel.length-1];
-   $('accNow').textContent=!typed?'':sel.length?`“${title.slice(tok[lo].s,tok[hi].e).replace(/\s+/g,' ')}”`:'None';
-   $('accNone').classList.toggle('hidden',!typed||!sel.length);$('accNone').onclick=()=>{st.acc='';draw();renderLooksSoon()};
-   $('accHint').textContent=!typed?`Type your ${isNote()?'text':'title'} to choose an accent word.`:sel.length?'Tap words to add or remove them. The words in between are included too.':'Tap a word to make it the accent.';
-   $('accWords').innerHTML=tok.map((k,i)=>`<button type="button" data-i="${i}" aria-pressed="${sel.includes(i)}">${esc(k.t)}</button>`).join('');
-   $('accWords').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;let r;
-     if(!sel.length||st.acc==null)r=[i,i];else if(i<lo)r=[i,hi];else if(i>hi)r=[lo,i];
-     else if(lo===hi)r=null;else if(i===lo)r=[lo+1,hi];else if(i===hi)r=[lo,hi-1];else r=i-lo>=hi-i?[lo,i-1]:[i+1,hi];
-     st.acc=r?title.slice(tok[r[0]].s,tok[r[1]].e):'';draw();renderLooksSoon();const f=$('accWords').querySelector(`[data-i="${i}"]`);if(f)f.focus()});
+   const [l1,l2]=linesOf(),al=st.accLine;
+   document.querySelectorAll('#accLine button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.l===(typed?al:-1));b.disabled=!typed||(b.dataset.l==='1'&&!l1)||(b.dataset.l==='2'&&!l2)});
+   $('accHint').textContent=!typed?`Type your words to choose an accent line.`:!l2?'Add a Line 2 to give one line an accent: a script, a color or a highlight.':al?`Line ${al} is the accent.`:'No accent line.';
    const as=accStyleOf(A);$('accStyle').classList.toggle('hidden',!A||!typed);
    $('accStyle').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.a===as);b.onclick=()=>{st.accS=b.dataset.a;draw();renderLooksSoon()}});
    const accOn=!!A&&!D.box;$('cAccL').classList.toggle('hidden',!accOn);$('cAcc').classList.toggle('hidden',!accOn);
@@ -1677,7 +1682,9 @@ function refPng(opt){opt=opt||{};
 function setCat(c){stash();st.cat=c;restore(topPick());$('feel').textContent=FEEL[c]||'';loadFonts();renderLooks();draw()}
 $('cat').innerHTML=ORDER.filter(c=>window.LOOKS[c]).map(c=>`<option value="${c}">${esc(window.CATNAMES[c])}</option>`).join('');
 $('cat').onchange=e=>setCat(e.target.value);
-$('wT').oninput=e=>{st.wT=e.target.value;draw();renderLooksSoon()};
+$('wT').oninput=e=>{st.wT=e.target.value;fillLines();draw();renderLooksSoon()};
+['wL1','wL2'].forEach(id=>$(id).oninput=()=>{const a=$('wL1').value,b=$('wL2').value;st.wT=b.trim()?a+'\n'+b:a;$('wT').value=st.wT;draw();renderLooksSoon()});
+document.querySelectorAll('#accLine button').forEach(b=>b.onclick=()=>{st.accLine=+b.dataset.l;draw();renderLooksSoon()});
 $('addNote').onclick=addNote;$('addTitle').onclick=addTitle;$('delItem').onclick=delItem;
 new ResizeObserver(()=>renderTL()).observe($('lanes'));
 vid.addEventListener('timeupdate',movePh);vid.addEventListener('durationchange',()=>renderTL());
@@ -1736,96 +1743,90 @@ const dvSizeOf=(font,px)=>px*(LINEH[font]||1.22)/(1080*TUNING.dvEm);
    0-based character positions, line breaks counted. Index picks the shading element: 0 fill, 1 outline, 2 shadow,
    3 background. */
 const CLS={font:100,style:109,size:102,on:2000,level:2010,shape:2300,red:2401,green:2402,blue:2403};
-/* ---------- Resolve title file (.setting) ----------
-   A title as one editable text, the way Resolve's own titles work: a Text+ for the words (and one for the subtext),
-   with the accent word styled inside it by Character Level Styling, so the words can be retyped in the Inspector and
-   still wrap and keep their accent. The Inspector gets Text (words, font, color, size, tracking, line spacing),
-   Layout (position, tilt) and Shading (outline, shadow, box) controls. Free Resolve: put it in the Titles folder
-   (Fusion/Templates/Edit/Titles) and it shows under Effects, Titles. */
-function settingFile(name){
-  const c=k=>col(k,scNow),f4=v=>(+v).toFixed(4),tools=[],inputs=[];let k=0;
+/* ---------- Resolve: three-line templates and the fill script ----------
+   Every look is a Resolve title template with three texts, Line1 to Line3 (top to bottom), each its own Text+ so it
+   keeps its style when retyped in Resolve, plus one Transform (Turn) for size, position and tilt. The templates are
+   installed once, from the pack. For each video the app writes one small file with the texts (words, fonts, colors,
+   sizes, places and effects of each line); the fill script, also installed once, reads it, adds a marker for each
+   text named after its look, and fills the templates dropped on those markers. Tested in Resolve 21 (free). */
+const LINE_UC=[['OutlineOn','Outline','CheckboxControl'],['OutlineRed','Outline Color','ColorControl',1,0],['OutlineGreen',0,'ColorControl',1,1],['OutlineBlue',0,'ColorControl',1,2],['OutlineThickness','Outline Thickness','SliderControl'],
+  ['ShadowOn','Shadow','CheckboxControl'],['ShadowRed','Shadow Color','ColorControl',2,0],['ShadowGreen',0,'ColorControl',2,1],['ShadowBlue',0,'ColorControl',2,2],['ShadowX','Shadow X','SliderControl'],['ShadowY','Shadow Y','SliderControl'],
+  ['BoxOn','Box','CheckboxControl'],['BoxRed','Box Color','ColorControl',3,0],['BoxGreen',0,'ColorControl',3,1],['BoxBlue',0,'ColorControl',3,2]];
+/* The text blocks of the text on screen, top to bottom: a block is a run of lines with one style (the title, the
+   accent line, the subtitle). */
+function textBlocks(){
+  const blocks=[],n1=linesOf()[0].replace(/\s/g,'').length;
+  spans.forEach(sp=>{const p=sp._spec,px=parseFloat(sp.style.fontSize);let seen=0;
+    /* The creator's Line 1 and Line 2 stay apart even in one style: a display line after Line 1's letters starts the second. */
+    textLines(sp).forEach(L=>{const acc=L.c.some(o=>o.acc&&o.ch.trim()),part=sp._role!=='Subtext'&&n1&&seen>=n1?2:1,key=sp._role+'|'+acc+'|'+part,B=blocks[blocks.length-1];
+      seen+=L.c.filter(o=>o.ch.trim()).length;
+      if(B&&B.key===key)B.lines.push(L);else blocks.push({key,p,px,A:acc?p.acc:null,lines:[L]})})});
+  return blocks.sort((a,b)=>a.lines[0].cy-b.lines[0].cy);
+}
+const r4=v=>Math.round(v*1e4)/1e4;
+function blockData(B){
+  const {p,px,A}=B,c=k=>col(k,scNow),f=A&&A.font?A:p,fpx=px*(A&&A.scale?A.scale:1),scr=!!(A&&A.font&&SCRIPT.includes(A.font)),left=st.align==='left';
+  const up=p.caps&&!(A&&A.font),text=B.lines.map(L=>L.c.map(o=>up?o.ch.toUpperCase():o.ch).join('')).join('\n');
+  const x0=Math.min(...B.lines.map(L=>L.x0)),x1=Math.max(...B.lines.map(L=>L.x1)),cy=(B.lines[0].cy+B.lines[B.lines.length-1].cy)/2;
+  const lh=fpx*(LINEH[f.font]||1.22),ls=B.lines.length>1?(B.lines[B.lines.length-1].cy-B.lines[0].cy)/(B.lines.length-1)/lh:1;
+  const ink=rgb(c('ink')),sh=p.shadow||has(p,'hard')||has(p,'long')||has(p,'glow'),k2=p.shk||1;
+  const off=has(p,'long')?[.12,.12]:has(p,'hard')?[.06,.06]:has(p,'glow')?[0,0]:[0,.06];
+  const outline={on:p.stroke&&!scr?1:0,c:p.stroke?rgb(c(p.stroke)):ink,th:r4(p.strokeW||.08)};
+  /* A script accent line on an outlined title has no outline; the preview gives it a dark glow instead. */
+  const shadow=scr&&p.stroke?{on:1,c:rgb('#1d1915'),x:0,y:0,soft:5,op:1}
+    :{on:sh?1:0,c:sh&&!p.shadow?rgb(c(p.shc||p.fxc||'ink')):[0,0,0],x:r4(off[0]*k2*fpx/1080),y:r4(-off[1]*k2*fpx/1920),soft:has(p,'hard')||has(p,'long')?0:has(p,'glow')?8:2,op:p.shadow||!sh?0.6:1};
+  const bg=A&&A.hl?A.hl:(p.box||(has(p,'marker')?(p.hl||p.fxc):null));
+  const box={on:bg?1:0,c:bg?rgb(c(bg)):rgb(c('white')),round:A&&A.hl?.3:p.round?1:.3,eh:A&&A.hl?.12:p.round?.5:.25,ev:A&&A.hl?.06:.12};
+  return {text,font:f.font,style:FACE(f),size:r4(dvSizeOf(f.font,fpx)),track:r4(p.track&&!(A&&A.font)?1+p.track:1),ls:r4(ls),
+    x:r4((left?x0:(x0+x1)/2)/1080),y:r4(1-cy/1920),left:left?1:0,color:rgb(c(A?(A.hl?(A.color||'ink'):(A.color||p.color)):p.color)),outline,shadow,box};
+}
+/* The text being edited, as data for its template: up to 3 lines (extra blocks join the third), its time and track,
+   and its tilt about its center. */
+function textData(name,it){
+  let B=textBlocks();while(B.length>3){const z=B.pop();B[B.length-1].lines.push(...z.lines)}
+  const rot=+(curRec().rotate||0),Lr=$('layer').getBoundingClientRect(),kk=1080/Lr.width,tr=$('txt').getBoundingClientRect(),sp=it?spanOf(it):{at:0,dur:3,v:2};
+  return {name,look:curRec().name,kind:(it?it.tm:st.tm)==='note'?'text':'title',at:sp.at,dur:sp.dur,v:sp.v||2,angle:r4(-rot),
+    pivot:[r4(((tr.left+tr.right)/2-Lr.left)*kk/1080),r4(1-((tr.top+tr.bottom)/2-Lr.top)*kk/1920)],lines:B.map(blockData)};
+}
+/* A template (.setting) with these lines as its defaults. Line controls: Text tab (words, font, color, size), Shading
+   (outline, shadow, box: controls of each line's own that drive Text+ elements 2-4, which Resolve shows only while
+   selected), Layout (each line's position; Size, Position and Tilt for the whole text). */
+function templateSetting(name,d){
+  const f4=v=>(+v).toFixed(4),tools=[],inputs=[];let k=0;
   const inp=(op,src,extra)=>inputs.push(`\t\t\t\tInput${++k} = InstanceInput {\n\t\t\t\t\tSourceOp = "${op}",\n\t\t\t\t\tSource = "${src}",\n${extra.map(x=>'\t\t\t\t\t'+x+',').join('\n')}\n\t\t\t\t},`);
-  const colorIn=(op,pre,name,v,page)=>{const g=++k+1000;['Red','Green','Blue'].forEach((ch,i)=>inp(op,pre+ch+(pre?'':'1'),[...(i?[]:[`Name = ${luaStr(name)}`]),`ControlGroup = ${g}`,`Default = ${v[i]}`,`Page = "${page}"`]));k--};
-  const rot=+(curRec().rotate||0),Lr=$('layer').getBoundingClientRect(),kk=1080/Lr.width,tr=$('txt').getBoundingClientRect();
-  const RC={x:((tr.left+tr.right)/2-Lr.left)*kk,y:((tr.top+tr.bottom)/2-Lr.top)*kk},left=st.align==='left';
-  const uc=[],ucNum=(id,name,def,ctl,extra='')=>uc.push(`\t\t\t\t\t\t${id} = { ${name?`LINKS_Name = ${luaStr(name)}, `:''}LINKID_DataType = "Number", INPID_InputControl = "${ctl}", INP_Default = ${def}, ${extra}ICS_ControlPage = "Shading", },`);
-  const ucColor=(pre,name,v,g)=>['Red','Green','Blue'].forEach((ch,i)=>ucNum(pre+ch,i?'':name,v[i],'ColorControl',`IC_ControlGroup = ${g}, IC_ControlID = ${i}, `));
-  let last=null;
-  spans.forEach((sp,si)=>{
-    const p=sp._spec,px=parseFloat(sp.style.fontSize),A=p.acc||null,isSub=sp._role==='Subtext',id=isSub?'Sub':'Title',wid=id+'Words';
-    const lines=textLines(sp);if(!lines.length)return;
-    /* The words, with caps applied as the preview shows them, and the accent's character ranges. */
-    let text='',ranges=[];lines.forEach((L,li)=>{if(li)text+='\n';let r0=-1;L.c.forEach((o,ci)=>{const up=p.caps&&!(o.acc&&A&&A.font);const ch=up?o.ch.toUpperCase():o.ch;
-      if(o.acc&&o.ch.trim()){if(r0<0)r0=text.length;ranges.push([r0,text.length])}else if(o.ch.trim())r0=-1;text+=ch})});
-    const R=[];ranges.forEach(([a,b])=>{const L=R[R.length-1];if(L&&L[0]===a)L[1]=b;else R.push([a,b])});
-    const size=dvSizeOf(p.font,px),fill=rgb(c(p.color)),I=[],put=(kk,v)=>I.push(`\t\t\t\t\t\t${kk} = Input { Value = ${v}, },`),ex=(kk,v,e)=>I.push(`\t\t\t\t\t\t${kk} = Input { Value = ${v}, Expression = ${luaStr(e)}, },`);
-    const xs=lines.map(L=>left?L.x0:(L.x0+L.x1)/2),cx=left?Math.min(...xs):(Math.min(...lines.map(L=>L.x0))+Math.max(...lines.map(L=>L.x1)))/2,cy=(lines[0].cy+lines[lines.length-1].cy)/2;
+  const EMPTY={text:'',font:'Inter',style:'Bold',size:.06,track:1,ls:1,x:.5,y:.5,left:0,color:[1,1,1],outline:{on:0,c:[0,0,0],th:.08},shadow:{on:0,c:[0,0,0],x:0,y:-.004,soft:2,op:.6},box:{on:0,c:[1,1,1],round:.3,eh:.25,ev:.12}};
+  for(let i=1;i<=3;i++){const L=d.lines[i-1]||Object.assign({},EMPTY,{y:d.lines.length?d.lines[d.lines.length-1].y-.05*(i-d.lines.length):.5}),id='Line'+i,I=[];
+    const put=(a,v)=>I.push(`\t\t\t\t\t\t${a} = Input { Value = ${v}, },`),ex=(a,v,e)=>I.push(`\t\t\t\t\t\t${a} = Input { Value = ${v}, Expression = "${e}", },`);
     put('GlobalOut',149);put('Width',1080);put('Height',1920);put('UseFrameFormatSettings',1);
-    I.push(`\t\t\t\t\t\tStyledText = Input { SourceOp = "${wid}", Source = "StyledText", },`);
-    put('Font',luaStr(p.font));put('Style',luaStr(FACE(p)));put('Size',f4(size));
-    if(p.track)put('CharacterSpacing',(1+p.track).toFixed(3));
-    if(lines.length>1)put('LineSpacing',f4((lines[lines.length-1].cy-lines[0].cy)/(lines.length-1)/(px*(LINEH[p.font]||1.22))));
-    put('Center',`{ ${f4(cx/1080)}, ${f4(1-cy/1920)} }`);
-    put('VerticalJustificationNew',3);
-    /* Left-aligned text: anchored and justified on the left (not yet checked in Resolve). */
-    if(left){put('HorizontalLeftCenterRight',-1);put('HorizontalJustificationNew',0)}else put('HorizontalJustificationNew',3);
-    put('Red1',fill[0]);put('Green1',fill[1]);put('Blue1',fill[2]);
-    const sh=p.shadow||has(p,'hard')||has(p,'long')||has(p,'glow');
-    const ink=rgb(c('ink')),oc=p.stroke?rgb(c(p.stroke)):ink,sc=sh?(p.shadow?[0,0,0]:rgb(c(p.shc||p.fxc||'ink'))):ink,k2=p.shk||1;
-    const off=has(p,'long')?[.12,.12]:has(p,'hard')?[.06,.06]:has(p,'glow')?[0,0]:[0,.06],O=[off[0]*k2*px/1080,-off[1]*k2*px/1920];
-    const bg=p.box||(has(p,'marker')?(p.hl||p.fxc):null),bc=bg?rgb(c(bg)):rgb(c('white'));
-    if(!isSub){
-      /* Shading controls of our own drive the outline, shadow and box: Resolve shows an element's own controls only
-         while it is selected, so a title can't publish them directly. */
-      ucNum('OutlineOn','Outline',p.stroke?1:0,'CheckboxControl','INP_Integer = true, ');ucColor('Outline','Outline Color',oc,1);
-      ucNum('OutlineThickness','Outline Thickness',(p.strokeW||.08).toFixed(3),'SliderControl','INP_MinScale = 0, INP_MaxScale = 0.3, INP_MinAllowed = 0, ');
-      ucNum('ShadowOn','Shadow',sh?1:0,'CheckboxControl','INP_Integer = true, ');ucColor('Shadow','Shadow Color',sc,2);
-      ucNum('ShadowDistance','Shadow Distance',1,'SliderControl','INP_MinScale = 0, INP_MaxScale = 4, INP_MinAllowed = 0, ');
-      ucNum('BoxOn','Box',bg?1:0,'CheckboxControl','INP_Integer = true, ');ucColor('Box','Box Color',bc,3);
-      ex('Enabled2',p.stroke?1:0,'OutlineOn');ex('Thickness2',(p.strokeW||.08).toFixed(3),'OutlineThickness');['Red','Green','Blue'].forEach((ch,i)=>ex(ch+'2',oc[i],'Outline'+ch));
-      ex('Enabled3',sh?1:0,'ShadowOn');['Red','Green','Blue'].forEach((ch,i)=>ex(ch+'3',sc[i],'Shadow'+ch));
-      put('Opacity3',p.shadow?0.6:1);put('Softness3',has(p,'hard')||has(p,'long')?0:has(p,'glow')?8:2);
-      ex('Offset3',`{ ${f4(O[0])}, ${f4(O[1])} }`,`Point(${f4(O[0])}*ShadowDistance, ${f4(O[1])}*ShadowDistance)`);
-      ex('Enabled4',bg?1:0,'BoxOn');['Red','Green','Blue'].forEach((ch,i)=>ex(ch+'4',bc[i],'Box'+ch));
-      put('Level4',1);put('Round4',p.round?1:.3);put('ExtendHorizontal4',(p.round?.5:.25).toFixed(2));put('ExtendVertical4','0.12');
-    }else{
-      if(p.stroke){put('Enabled2',1);put('Thickness2',(p.strokeW||.08).toFixed(3));put('Red2',oc[0]);put('Green2',oc[1]);put('Blue2',oc[2])}
-      if(sh){put('Enabled3',1);put('Red3',sc[0]);put('Green3',sc[1]);put('Blue3',sc[2]);put('Opacity3',p.shadow?0.6:1);put('Softness3',has(p,'hard')||has(p,'long')?0:has(p,'glow')?8:2);put('Offset3',`{ ${f4(O[0])}, ${f4(O[1])} }`)}
-      if(bg){put('Enabled4',1);put('Level4',1);put('Red4',bc[0]);put('Green4',bc[1]);put('Blue4',bc[2]);put('Round4',p.round?1:.3);put('ExtendHorizontal4',(p.round?.5:.25).toFixed(2));put('ExtendVertical4','0.12')}
-    }
-    /* The accent inside the text: its own font, size and color; a script accent drops the title's outline and gets
-       a dark glow instead (as in the preview); a highlighted accent gets a background behind the word. */
-    const E=[],e=(code,[a,b],v)=>E.push(`\t\t\t\t\t\t\t\t\t{ ${code}, ${a}, ${b}${v?', '+v:''} },`);
-    if(A&&R.length){const fA=A.font?A:p,sA=dvSizeOf(fA.font,px*(A.scale||1)),ac=rgb(c(A.hl?(A.color||'ink'):(A.color||p.color))),scr=A.font&&SCRIPT.includes(A.font);
-      R.forEach(r=>{
-        if(A.font){e(CLS.font,r,`String = ${luaStr(A.font)}`);e(CLS.style,r,`String = ${luaStr(FACE(A))}`)}
-        if(Math.abs(sA/size-1)>.005)e(CLS.size,r,`Value = ${f4(sA)}`);
-        [CLS.red,CLS.green,CLS.blue].forEach((cd,i)=>e(cd,r,`Value = ${ac[i]}`));
-        if(scr&&p.stroke){const g=rgb('#1d1915');e(CLS.on,r,'Index = 1, Value = 0');e(CLS.on,r,'Index = 2, Value = 1');[CLS.red,CLS.green,CLS.blue].forEach((cd,i)=>e(cd,r,`Index = 2, Value = ${g[i]}`))}
-        if(A.hl){const h=rgb(c(A.hl));e(CLS.on,r,'Index = 3, Value = 1');e(CLS.level,r,'Index = 3, Value = 2');e(CLS.shape,r,'Index = 3, Value = 2');[CLS.red,CLS.green,CLS.blue].forEach((cd,i)=>e(cd,r,`Index = 3, Value = ${h[i]}`))}
-      })}
-    tools.push(`\t\t\t\t${id} = TextPlus {\n\t\t\t\t\tInputs = {\n${I.join('\n')}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 0, ${si*80} } },${!isSub?`\n\t\t\t\t\tUserControls = ordered() {\n${uc.join('\n')}\n\t\t\t\t\t},`:''}\n\t\t\t\t},`);
-    tools.push(`\t\t\t\t${wid} = StyledTextCLS {\n\t\t\t\t\tInputs = {\n\t\t\t\t\t\tText = Input { Value = ${luaStr(text)}, },\n\t\t\t\t\t\tCharacterLevelStyling = Input {\n\t\t\t\t\t\t\tValue = StyledText {\n\t\t\t\t\t\t\t\tArray = {\n${E.join('\n')}\n\t\t\t\t\t\t\t\t},\n\t\t\t\t\t\t\t\tValue = "",\n\t\t\t\t\t\t\t},\n\t\t\t\t\t\t},\n\t\t\t\t\t},\n\t\t\t\t},`);
-    /* Inspector, Text tab: the words, font, color, tracking and line spacing of each part. */
-    const role=isSub?'Subtext':sp._role;
-    inp(wid,'Text',[`Name = ${luaStr(role)}`,`Page = "Text"`]);
-    inp(id,'Font',[`Name = ${luaStr(isSub?'Subtext Font':'Font')}`,`ControlGroup = ${k+500}`,`Page = "Text"`]);inp(id,'Style',[`ControlGroup = ${k+499}`,`Page = "Text"`]);
-    colorIn(id,'',isSub?'Subtext Color':'Color',fill,'Text');
-    if(!isSub){inp(id,'CharacterSpacing',[`Name = "Tracking"`,`Default = ${p.track?(1+p.track).toFixed(3):1}`,`Page = "Text"`]);inp(id,'LineSpacing',[`Name = "Line Spacing"`,`Page = "Text"`])}
-    if(last){tools.push(`\t\t\t\tMerge = Merge {\n\t\t\t\t\tInputs = {\n\t\t\t\t\t\tBackground = Input { SourceOp = "${last}", Source = "Output", },\n\t\t\t\t\t\tForeground = Input { SourceOp = "${id}", Source = "Output", },\n\t\t\t\t\t\tPerformDepthMerge = Input { Value = 0, },\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 160, 80 } },\n\t\t\t\t},`);last='Merge'}else last=id;
-  });
-  /* One Transform at the end: Size scales the whole title (accent and subtext with it), Position moves it, Tilt
-     turns it about its center. Center 0.5, 0.5 leaves it in place; Pivot is the point it turns and scales about. */
-  const C=`{ ${f4(RC.x/1080)}, ${f4(1-RC.y/1920)} }`;
-  tools.push(`\t\t\t\tTurn = Transform {\n\t\t\t\t\tInputs = {\n\t\t\t\t\t\tCenter = Input { Value = { 0.5, 0.5 }, },\n\t\t\t\t\t\tPivot = Input { Value = ${C}, },\n\t\t\t\t\t\tAngle = Input { Value = ${(-rot).toFixed(2)}, },\n\t\t\t\t\t\tInput = Input { SourceOp = "${last}", Source = "Output", },\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 320, 80 } },\n\t\t\t\t},`);
-  inp('Turn','Size',[`Name = "Size"`,`Default = 1`,`Page = "Text"`]);
-  inp('Turn','Center',[`Name = "Position"`,`DefaultX = 0.5`,`DefaultY = 0.5`,`Page = "Layout"`]);inp('Turn','Angle',[`Name = "Tilt"`,`Default = ${(-rot).toFixed(2)}`,`Page = "Layout"`]);
-  [['OutlineOn'],['OutlineRed','Outline Color',1],['OutlineGreen',0,1],['OutlineBlue',0,1],['OutlineThickness'],['ShadowOn'],['ShadowRed','Shadow Color',2],['ShadowGreen',0,2],['ShadowBlue',0,2],['ShadowDistance'],['BoxOn'],['BoxRed','Box Color',3],['BoxGreen',0,3],['BoxBlue',0,3]].forEach(([src,nm,g])=>
-    inp('Title',src,[...(nm?[`Name = ${luaStr(nm)}`]:[]),...(g?[`ControlGroup = ${900+g}`]:[]),`Page = "Shading"`]));
-  /* A Fusion tool name is a Lua name: letters, digits and _, never starting with a digit (numbered texts are "01 ..."). */
+    put('StyledText',luaStr(L.text));put('Font',luaStr(L.font));put('Style',luaStr(L.style));put('Size',f4(L.size));
+    put('CharacterSpacing',L.track);put('LineSpacing',L.ls);put('Center',`{ ${f4(L.x)}, ${f4(L.y)} }`);put('VerticalJustificationNew',3);
+    if(L.left){put('HorizontalLeftCenterRight',-1);put('HorizontalJustificationNew',0)}else put('HorizontalJustificationNew',3);
+    put('Red1',L.color[0]);put('Green1',L.color[1]);put('Blue1',L.color[2]);
+    ex('Enabled2',L.outline.on,'OutlineOn');ex('Thickness2',L.outline.th,'OutlineThickness');['Red','Green','Blue'].forEach((ch,j)=>ex(ch+'2',L.outline.c[j],'Outline'+ch));
+    ex('Enabled3',L.shadow.on,'ShadowOn');['Red','Green','Blue'].forEach((ch,j)=>ex(ch+'3',L.shadow.c[j],'Shadow'+ch));put('Softness3',L.shadow.soft);put('Opacity3',L.shadow.op);
+    ex('Offset3',`{ ${f4(L.shadow.x)}, ${f4(L.shadow.y)} }`,'Point(ShadowX, ShadowY)');
+    ex('Enabled4',L.box.on,'BoxOn');['Red','Green','Blue'].forEach((ch,j)=>ex(ch+'4',L.box.c[j],'Box'+ch));put('Level4',1);put('Round4',L.box.round);put('ExtendHorizontal4',L.box.eh);put('ExtendVertical4',L.box.ev);
+    const def={OutlineOn:L.outline.on,OutlineRed:L.outline.c[0],OutlineGreen:L.outline.c[1],OutlineBlue:L.outline.c[2],OutlineThickness:L.outline.th,ShadowOn:L.shadow.on,ShadowRed:L.shadow.c[0],ShadowGreen:L.shadow.c[1],ShadowBlue:L.shadow.c[2],ShadowX:L.shadow.x,ShadowY:L.shadow.y,BoxOn:L.box.on,BoxRed:L.box.c[0],BoxGreen:L.box.c[1],BoxBlue:L.box.c[2]};
+    const uc=LINE_UC.map(([u,nm,ctl,g,cid])=>`\t\t\t\t\t\t${u} = { ${nm?`LINKS_Name = ${luaStr(`Line ${i} ${nm}`)}, `:''}LINKID_DataType = "Number", INPID_InputControl = "${ctl}", INP_Default = ${def[u]}, ${ctl==='CheckboxControl'?'INP_Integer = true, ':''}${ctl==='SliderControl'?(u==='OutlineThickness'?'INP_MinScale = 0, INP_MaxScale = 0.3, INP_MinAllowed = 0, ':'INP_MinScale = -0.05, INP_MaxScale = 0.05, '):''}${g?`IC_ControlGroup = ${g}, IC_ControlID = ${cid}, `:''}ICS_ControlPage = "Shading", },`);
+    tools.push(`\t\t\t\t${id} = TextPlus {\n\t\t\t\t\tInputs = {\n${I.join('\n')}\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 0, ${i*80} } },\n\t\t\t\t\tUserControls = ordered() {\n${uc.join('\n')}\n\t\t\t\t\t},\n\t\t\t\t},`);
+    inp(id,'StyledText',[`Name = "Line ${i}"`,'Page = "Text"']);
+    inp(id,'Font',[`Name = "Line ${i} Font"`,`ControlGroup = ${10+i}`,'Page = "Text"']);inp(id,'Style',[`ControlGroup = ${10+i}`,'Page = "Text"']);
+    ['Red1','Green1','Blue1'].forEach((ch,j)=>inp(id,ch,[...(j?[]:[`Name = "Line ${i} Color"`]),`ControlGroup = ${20+i}`,`Default = ${L.color[j]}`,'Page = "Text"']));
+    inp(id,'Size',[`Name = "Line ${i} Size"`,`Default = ${f4(L.size)}`,'Page = "Text"']);
+    LINE_UC.filter(x=>!['ShadowX','ShadowY'].includes(x[0])).forEach(([u,nm,ctl,g])=>inp(id,u,[...(nm?[`Name = ${luaStr(`Line ${i} ${nm}`)}`]:[]),...(g?[`ControlGroup = ${100+i*10+g}`]:[]),'Page = "Shading"']));
+    inp(id,'Center',[`Name = "Line ${i} Position"`,'Page = "Layout"']);
+  }
+  const mg=(nm,a,b,y)=>tools.push(`\t\t\t\t${nm} = Merge {\n\t\t\t\t\tInputs = {\n\t\t\t\t\t\tBackground = Input { SourceOp = "${a}", Source = "Output", },\n\t\t\t\t\t\tForeground = Input { SourceOp = "${b}", Source = "Output", },\n\t\t\t\t\t\tPerformDepthMerge = Input { Value = 0, },\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 160, ${y} } },\n\t\t\t\t},`);
+  mg('MergeA','Line1','Line2',120);mg('MergeB','MergeA','Line3',200);
+  tools.push(`\t\t\t\tTurn = Transform {\n\t\t\t\t\tInputs = {\n\t\t\t\t\t\tCenter = Input { Value = { 0.5, 0.5 }, },\n\t\t\t\t\t\tPivot = Input { Value = { ${f4(d.pivot[0])}, ${f4(d.pivot[1])} }, },\n\t\t\t\t\t\tAngle = Input { Value = ${d.angle}, },\n\t\t\t\t\t\tInput = Input { SourceOp = "MergeB", Source = "Output", },\n\t\t\t\t\t},\n\t\t\t\t\tViewInfo = OperatorInfo { Pos = { 320, 200 } },\n\t\t\t\t},`);
+  inp('Turn','Size',['Name = "Size"','Default = 1','Page = "Layout"']);inp('Turn','Center',['Name = "Position"','DefaultX = 0.5','DefaultY = 0.5','Page = "Layout"']);inp('Turn','Angle',['Name = "Tilt"',`Default = ${d.angle}`,'Page = "Layout"']);
+  /* A Fusion tool name is a Lua name: letters, digits and _, never starting with a digit. */
   const mac=(n=>/^[0-9]/.test(n)?'Text'+n:n)(name.replace(/[^A-Za-z0-9]/g,'')||'TextStyle');
   return `{\n\tTools = ordered() {\n\t\t${mac} = MacroOperator {\n\t\t\tCtrlWZoom = false,\n\t\t\tInputs = ordered() {\n${inputs.join('\n')}\n\t\t\t},\n\t\t\tOutputs = {\n\t\t\t\tMainOutput1 = InstanceOutput {\n\t\t\t\t\tSourceOp = "Turn",\n\t\t\t\t\tSource = "Output",\n\t\t\t\t},\n\t\t\t},\n\t\t\tViewInfo = GroupInfo { Pos = { 0, 0 } },\n\t\t\tTools = ordered() {\n${tools.join('\n')}\n\t\t\t},\n\t\t},\n\t},\n\tActiveTool = "${mac}"\n}\n`;
 }
+/* Data as Lua: tables, strings, numbers. */
+const toLua=(v,ind='')=>Array.isArray(v)?(v.every(x=>typeof x!=='object')?`{ ${v.map(x=>toLua(x)).join(', ')} }`:`{\n${v.map(x=>ind+'  '+toLua(x,ind+'  ')+',').join('\n')}\n${ind}}`)
+  :v&&typeof v==='object'?`{ ${Object.entries(v).map(([k,x])=>`${k} = ${toLua(x,ind)}`).join(', ')} }`:typeof v==='string'?luaStr(v):typeof v==='boolean'?(v?'true':'false'):String(+(+v).toFixed(4));
 /* A plain .zip (stored, no compression: fonts are already compressed) made in the browser. */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
@@ -1848,101 +1849,30 @@ function titleFonts(){
     vs.forEach(([w,i])=>{const k=fam+'|'+w+'|'+i;files.add(F[k]||F[have.map(h=>h.split('|')).sort((a,b)=>(a[2]!=i)-(b[2]!=i)||Math.abs(a[1]-w)-Math.abs(b[1]-w))[0].join('|')])})});
   return {files:[...files],fams:[...want.keys()],missing};
 }
-/* The zip: numbered folders in the order they are used, and an installer for each system that installs the fonts
-   (for this user only, no admin rights) and copies the title files into Resolve's Titles folder. Both systems warn
-   before running a downloaded script, so the steps say how to allow it, and the folders still work by hand. */
-const ZF={fonts:'1 Fonts',titles:'2 Titles for Resolve',script:'3 Script for Resolve',edl:'4 Timeline markers.edl'};
-const SCRIPT_NAME='Text style lab - place texts';
-/* A Lua script for Resolve's Workspace > Scripts menu (Lua runs in the free version with nothing else to install).
-   On the open timeline it adds a marker for each text, then puts the matching Fusion title at its start, with the words
-   already in it, and sets its length where Resolve's scripting allows. V1 is locked while it works, so the video is
-   never overwritten. Real Fusion titles on the timeline are what an EDL export lists, unlike a picture of the text. */
-const luaStr2=t=>'"'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n')+'"';
-function resolveScript(list){
-  const rows=list.map(({it,name})=>{const sp=spanOf(it);return `  {name=${luaStr2(name)}, at=${sp.at}, dur=${sp.dur}, v=${sp.v||2}, kind="${it.tm==='note'?'text':'title'}"},`}).join('\n');
-  return `-- ${SCRIPT_NAME}
--- Made by Text style lab. In DaVinci Resolve, open the timeline with your video, then choose
--- Workspace > Scripts > ${SCRIPT_NAME}. Times are seconds from the start of the timeline.
-local texts = {
-${rows}
+/* The pack (made once by tools/make-resolve-pack.js, linked from Export): every look as a three-line title, the fonts,
+   the fill script and an installer for each system that installs the fonts (for this user only, no admin rights) and
+   copies the titles and script into Resolve. */
+const ZF={fonts:'1 Fonts',titles:'2 Titles for Resolve',script:'3 Script for Resolve'};
+const SCRIPT_NAME='Text style lab - fill titles',DATA_NAME='Text style lab texts.txt',PACK_ZIP='resolve-presets/text-style-lab-resolve-pack.zip';
+const fillScript=()=>$('fillLua').textContent;
+const fpsNow=()=>parseFloat(st.fps||'30');
+function tc(f,fps){const n=Math.round(fps),z=x=>String(x).padStart(2,'0');f+=3600*n;return [Math.floor(f/(3600*n)),Math.floor(f/(60*n))%60,Math.floor(f/n)%60,f%n].map(z).join(':')}
+const clean=t=>t.replace(/[^A-Za-z0-9 +'-]/g,' ').replace(/\s+/g,' ').trim();
+/* The template's name: the look's (and "On-screen" for on-screen text), as the pack names its files. */
+const tplName=()=>clean((isNote()?'On-screen ':'')+curRec().name).replace(/\+/g,'and')||'Title';
+/* Every text on the timeline, in time order, as data for the fill script (one Lua table). */
+async function textsData(){
+  saveCur();const cur=st.cur,order=st.items.filter(i=>!isHidden(i)).sort((a,b)=>spanOf(a).at-spanOf(b).at),texts=[];
+  for(const it of order){
+    if(it.id!==st.cur){st.cur=it.id;applyItem(it);draw();await document.fonts.ready}
+    const d=textData(tplName(),it);d.n=texts.length+1;d.look=d.name;delete d.name;texts.push(d);
+  }
+  if(st.cur!==cur){st.cur=cur;applyItem(curItem());draw()}
+  return texts;
 }
-
-local function say(msg)
-  print(msg)
-  local ok = pcall(function()
-    local ui = fu.UIManager
-    local disp = bmd.UIDispatcher(ui)
-    local win = disp:AddWindow({ID = "tsl", WindowTitle = "Text style lab", Geometry = {200, 200, 460, 260}},
-      ui:VGroup{ ui:TextEdit{ID = "msg", Text = msg, ReadOnly = true}, ui:Button{ID = "ok", Text = "OK"} })
-    function win.On.ok.Clicked(ev) disp:ExitLoop() end
-    function win.On.tsl.Close(ev) disp:ExitLoop() end
-    win:Show(); disp:RunLoop(); win:Hide()
-  end)
-end
-
--- Run from Workspace > Scripts, Resolve hands the script its session as the global "resolve" (Resolve() returns nil there).
-local resolve = resolve or (Resolve and Resolve()) or (bmd and bmd.scriptapp and bmd.scriptapp("Resolve"))
-if not resolve then say("Run this from DaVinci Resolve: Workspace > Scripts.") return end
-local project = resolve:GetProjectManager():GetCurrentProject()
-local tl = project and project:GetCurrentTimeline()
-if not tl then say("Open the timeline with your video first, then run this again.") return end
-pcall(function() resolve:OpenPage("edit") end)
-
-local fps = tonumber(tl:GetSetting("timelineFrameRate")) or ${fpsNow()}
-local nfps = math.floor(fps + 0.5)
-local start = tl:GetStartFrame()
-local function tc(f)
-  local h = math.floor(f / (3600 * nfps)); f = f - h * 3600 * nfps
-  local m = math.floor(f / (60 * nfps)); f = f - m * 60 * nfps
-  local s = math.floor(f / nfps); f = f - s * nfps
-  return string.format("%02d:%02d:%02d:%02d", h, m, s, f)
-end
-
-local have = {}
-pcall(function() for fr, mk in pairs(tl:GetMarkers() or {}) do have[tostring(fr) .. "|" .. (mk.name or "")] = true end end)
--- Make sure the text tracks exist, and remember which tracks were locked so they can be put back.
-local need = 2
-for _, t in ipairs(texts) do if t.v > need then need = t.v end end
-pcall(function() while tl:GetTrackCount("video") < need do tl:AddTrack("video") end end)
-local ntr = need
-pcall(function() ntr = tl:GetTrackCount("video") end)
-local wasLocked = {}
-for i = 1, ntr do pcall(function() wasLocked[i] = tl:GetIsTrackLocked("video", i) end) end
--- Lock every track but the text's own, so Resolve drops it there (the video on V1 is never touched).
-local function aim(v) for i = 1, ntr do pcall(function() tl:SetTrackLock("video", i, i ~= v) end) end end
-
-local placed, short, missing, report = 0, {}, {}, {}
-for _, t in ipairs(texts) do
-  local off = math.floor(t.at * fps + 0.5)
-  local dur = math.max(1, math.floor(t.dur * fps + 0.5))
-  if not have[tostring(off) .. "|" .. t.name] then
-    pcall(function() tl:AddMarker(off, t.kind == "title" and "Blue" or "Green", t.name, "Text style lab", dur) end)
-  end
-  aim(t.v)
-  tl:SetCurrentTimecode(tc(start + off))
-  local item = tl:InsertFusionTitleIntoTimeline(t.name)
-  if item then
-    placed = placed + 1
-    local okEnd = pcall(function() item:SetEnd(item:GetStart() + dur) end)
-    local got = item:GetDuration()
-    if not okEnd or math.abs((got or 0) - dur) > 1 then table.insert(short, t.name .. ": trim to " .. t.dur .. " s (its marker)") end
-    local where = ""
-    pcall(function() local typ, idx = item:GetTrackTypeAndIndex(); where = " on V" .. tostring(idx) end)
-    table.insert(report, t.name .. where)
-  else
-    table.insert(missing, t.name)
-  end
-end
-for i = 1, ntr do pcall(function() tl:SetTrackLock("video", i, wasLocked[i] and true or false) end) end
-
-local msg = "Placed " .. placed .. " of " .. #texts .. " texts, each at its marker.\\n" .. table.concat(report, "\\n")
-if #short > 0 then msg = msg .. "\\n\\nResolve did not let the script set these lengths:\\n" .. table.concat(short, "\\n") end
-if #missing > 0 then msg = msg .. "\\n\\nCould not place these. Check they are under Effects > Titles > Fusion Titles (run the installer, then restart Resolve):\\n" .. table.concat(missing, "\\n") end
-say(msg)
-`;
-}
+const dataFile=texts=>`-- Text style lab: the texts of one video, for the "${SCRIPT_NAME}" script in DaVinci Resolve.\n-- Leave it in Downloads. Times are in seconds from the start of the timeline; positions are shares of the 1080 x 1920 frame.\nreturn {\n  app = "Text style lab", version = 1, fps = ${fpsNow()},\n  texts = ${toLua(texts,'  ')},\n}\n`;
 const winBat=()=>[
- '@echo off','setlocal','cd /d "%~dp0"','echo Text style lab: installing your titles for DaVinci Resolve...','echo.',
+ '@echo off','setlocal','cd /d "%~dp0"','echo Text style lab: installing the titles for DaVinci Resolve...','echo.',
  'if not exist "'+ZF.titles+'" (echo Extract the zip first: right-click it and choose Extract All, then run this file from the extracted folder.& pause & exit /b 1)',
  'set "FD=%LocalAppData%\\Microsoft\\Windows\\Fonts"','if not exist "%FD%" mkdir "%FD%"',
  'for %%F in ("'+ZF.fonts+'\\*.ttf") do (',
@@ -1951,15 +1881,15 @@ const winBat=()=>[
  '  echo Font installed: %%~nxF',')',
  'set "DEST=%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles"',
  'if not exist "%DEST%" mkdir "%DEST%"',
- 'copy /Y "'+ZF.titles+'\\*.setting" "%DEST%\\" >nul',
- 'for %%T in ("'+ZF.titles+'\\*.setting") do echo Title added: %%~nT',
+ 'xcopy /E /I /Y /Q "'+ZF.titles+'" "%DEST%" >nul',
+ 'echo Titles added to Effects, Titles.',
  'set "SD=%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Scripts\\Utility"',
  'if not exist "%SD%" mkdir "%SD%"',
  'copy /Y "'+ZF.script+'\\*.lua" "%SD%\\" >nul',
  'echo Script added: '+SCRIPT_NAME,
- 'echo.','echo Done. Restart DaVinci Resolve, open your timeline, then choose Workspace, Scripts, '+SCRIPT_NAME+'.','pause',''].join('\r\n');
+ 'echo.','echo Done. Restart DaVinci Resolve. Then, for each video: download your texts from the app and choose Workspace, Scripts, '+SCRIPT_NAME+'.','pause',''].join('\r\n');
 const macCmd=()=>[
- '#!/bin/bash','cd "$(dirname "$0")" || exit 1','echo "Text style lab: installing your titles for DaVinci Resolve..."','echo',
+ '#!/bin/bash','cd "$(dirname "$0")" || exit 1','echo "Text style lab: installing the titles for DaVinci Resolve..."','echo',
  'mkdir -p "$HOME/Library/Fonts"',
  'for f in "'+ZF.fonts+'"/*.ttf; do [ -e "$f" ] || continue; cp -f "$f" "$HOME/Library/Fonts/"; echo "Font installed: $(basename "$f")"; done',
  '# Resolve from Blackmagic\'s site, and the Mac App Store version (which keeps its files in its own container).',
@@ -1968,76 +1898,34 @@ const macCmd=()=>[
  '  [ -d "$c" ] && BASE+=("$c/Data/Library/Application Support/Fusion")','done',
  'for b in "${BASE[@]}"; do',
  '  mkdir -p "$b/Templates/Edit/Titles" "$b/Scripts/Utility"',
- '  cp -f "'+ZF.titles+'"/*.setting "$b/Templates/Edit/Titles/"',
+ '  cp -Rf "'+ZF.titles+'"/. "$b/Templates/Edit/Titles/"',
  '  cp -f "'+ZF.script+'"/*.lua "$b/Scripts/Utility/"','done',
- 'for t in "'+ZF.titles+'"/*.setting; do echo "Title added: $(basename "$t" .setting)"; done','echo "Script added: '+SCRIPT_NAME+'"',
- 'echo','echo "Done. Restart DaVinci Resolve, open your timeline, then choose Workspace, Scripts, '+SCRIPT_NAME+'."',
+ 'echo "Titles added to Effects, Titles."','echo "Script added: '+SCRIPT_NAME+'"',
+ 'echo','echo "Done. Restart DaVinci Resolve. Then, for each video: download your texts from the app and choose Workspace, Scripts, '+SCRIPT_NAME+'."',
  'read -n 1 -s -r -p "Press any key to close this window."','echo',''].join('\n');
-const INSTALL_TXT=`The quick way: run the installer for your computer.\r\n   Windows: right-click the zip, choose Extract All, open the extracted folder and double-click "Install on Windows.bat".\r\n     If Windows protected your PC appears, click More info, then Run anyway.\r\n   Mac: open the zip, then double-click "Install on Mac.command".\r\n     If macOS says it can't check the file, open System Settings > Privacy & Security, scroll down and click Open Anyway.\r\n   It installs the fonts and copies the titles and a script into Resolve.\r\n   Then restart Resolve, open the timeline with your video, and choose Workspace > Scripts > ${SCRIPT_NAME}.\r\n   The script adds a marker and the title for each text at its time.\r\n\r\nOr by hand:\r\n`;
-const readMe=(nm,fams)=>`${nm}: a title for DaVinci Resolve (free version)\r\n\r\n${INSTALL_TXT}1. Install the fonts in the "${ZF.fonts}" folder.\r\n   Mac: double-click each font, then click Install Font.\r\n   Windows: right-click each font and choose Install.\r\n2. Move "${nm}.setting" (in "${ZF.titles}") into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n   If the Titles folder is not there, make one with that name.\r\n3. Restart Resolve. Set your timeline to 1080 x 1920 (vertical).\r\n4. Edit page > Effects > Titles. Find it under Fusion Titles and drag it onto a track above your video.\r\n   Change the words in the Inspector.\r\n\r\nFonts: ${fams.join(', ')}. They are free and come with their licenses in Fonts/licenses.\r\n`;
-/* Export: every text on the timeline. One text keeps the look's name; several are numbered in time order,
-   with a marker file so Resolve shows where each one goes and for how long. */
-const fpsNow=()=>parseFloat(st.fps||'30');
-const multi=()=>st.items.filter(i=>!isHidden(i)).length>1;
-const clean=t=>t.replace(/[^A-Za-z0-9 +'-]/g,' ').replace(/\s+/g,' ').trim();
-function itemNames(){
-  const order=st.items.filter(i=>!isHidden(i)).sort((a,b)=>spanOf(a).at-spanOf(b).at);
-  return order.map((it,k)=>({it,name:multi()?`${String(k+1).padStart(2,'0')} ${it.tm==='note'?'On-screen':'Title'} - ${clean(itemLabel(it)).slice(0,28).trim()||'text'}`:(it.id===st.cur?clean((isNote()?'On-screen ':'')+curRec().name):clean(itemLabel(it)))||'Title'}));
-}
-function tc(f,fps){const n=Math.round(fps),z=x=>String(x).padStart(2,'0');f+=3600*n;return [Math.floor(f/(3600*n)),Math.floor(f/(60*n))%60,Math.floor(f/n)%60,f%n].map(z).join(':')}
-function markersEDL(list){
-  const fps=fpsNow();
-  return `TITLE: Text style lab\r\nFCM: NON-DROP FRAME\r\n\r\n`+list.map(({it,name},k)=>{const sp=spanOf(it),a=Math.round(sp.at*fps),d=Math.max(1,Math.round(sp.dur*fps));
-    return `${String(k+1).padStart(3,'0')}  001      V     C        ${tc(a,fps)} ${tc(a+1,fps)} ${tc(a,fps)} ${tc(a+1,fps)}  \r\n |C:${it.tm==='note'?'ResolveColorGreen':'ResolveColorBlue'} |M:${name} |D:${d}\r\n\r\n`}).join('');
-}
-const readMeAll=(list,fams)=>`Your texts for DaVinci Resolve (free version)\r\n\r\n`+list.map(({it,name})=>{const sp=spanOf(it);return `- ${name}: from ${tfmt(sp.at)} for ${sp.dur} seconds`}).join('\r\n')+
- `\r\n\r\n${INSTALL_TXT}1. Install the fonts in the "${ZF.fonts}" folder.\r\n   Mac: double-click each font, then click Install Font.\r\n   Windows: right-click each font and choose Install.\r\n2. Move the .setting files in "${ZF.titles}" into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n   If the Titles folder is not there, make one with that name.\r\n3. Restart Resolve. Set your timeline to 1080 x 1920 (vertical) at ${st.fps||'30'} frames per second.\r\n4. In the Media Pool, right-click your timeline: Timelines > Import > Timeline Markers from EDL. Pick "${ZF.edl}".\r\n   The markers expect your video to start at the start of the timeline (01:00:00:00).\r\n5. Edit page > Effects > Titles > Fusion Titles. Drag each text onto a track above your video at its marker,\r\n   and trim it to the marker's length. Change the words in the Inspector.\r\n\r\nFonts: ${fams.join(', ')}. They are free and come with their licenses in Fonts/licenses.\r\n`;
-async function textsZip(){
-  saveCur();const cur=st.cur,list=itemNames(),files=[],fset=new Set(),fams=new Set(),missing=new Set();
-  for(const {it,name} of list){
-    if(it.id!==st.cur){st.cur=it.id;applyItem(it);draw();await document.fonts.ready}
-    files.push({name:ZF.titles+'/'+name+'.setting',data:settingFile(name)});const tf=titleFonts();tf.files.forEach(f=>fset.add(f));tf.fams.forEach(f=>fams.add(f));tf.missing.forEach(f=>missing.add(f));
-  }
-  if(st.cur!==cur){st.cur=cur;applyItem(curItem());draw()}
-  const L=(window.FONTFILES||{licenses:{}}).licenses,fl=[...fset];
-  const got=await Promise.all(fl.map(f=>fetch('fonts/'+f).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
-  got.forEach((d,i)=>{if(d)files.push({name:ZF.fonts+'/'+fl[i],data:d})});
-  const lic=[...new Set([...fams].map(f=>L[f]).filter(Boolean))],ld=await Promise.all(lic.map(l=>fetch('fonts/'+l).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null)));
-  ld.forEach((d,i)=>{if(d)files.push({name:ZF.fonts+'/'+lic[i],data:d})});
-  files.push({name:ZF.script+'/'+SCRIPT_NAME+'.lua',data:resolveScript(list)});
-  if(multi())files.push({name:ZF.edl,data:markersEDL(list)});
-  files.push({name:'Install on Windows.bat',data:winBat()},{name:'Install on Mac.command',data:macCmd(),mode:0o100755});
-  files.push({name:'How to install.txt',data:multi()?readMeAll(list,[...fams]):readMe(list[0].name,[...fams])});
-  return {blob:makeZip(files),name:multi()?'Text style lab texts.zip':list[0].name+'.zip',fonts:got.filter(Boolean).length,need:fl.length+missing.size};
-}
+const packReadMe=()=>`Text style lab for DaVinci Resolve (free version)\r\n\r\nInstall once:\r\n   Windows: right-click the zip, choose Extract All, open the extracted folder and double-click "Install on Windows.bat".\r\n     If Windows protected your PC appears, click More info, then Run anyway.\r\n   Mac: open the zip, then double-click "Install on Mac.command".\r\n     If macOS says it can't check the file, open System Settings > Privacy & Security, scroll down and click Open Anyway.\r\n   Then restart Resolve.\r\n\r\nOr by hand:\r\n1. Install the fonts in "${ZF.fonts}" (Mac: double-click each, then Install Font. Windows: right-click each, then Install).\r\n2. Copy the folder inside "${ZF.titles}" into Resolve's Titles folder:\r\n   Mac: ${OS.mac.path}\r\n   Windows: ${OS.win.path}\r\n3. Copy "${SCRIPT_NAME}.lua" from "${ZF.script}" into Resolve's Scripts folder (Fusion/Scripts/Utility, next to Templates).\r\n4. Restart Resolve.\r\n\r\nFor each video:\r\n1. In Text style lab, choose Export, then Download your texts. It saves "${DATA_NAME}" in Downloads; leave it there.\r\n2. In Resolve, open the timeline with your video (1080 x 1920) and choose Workspace, Scripts, ${SCRIPT_NAME}.\r\n   It adds a marker for each text, named for its look.\r\n3. On the Edit page, open Effects, then Titles. Drag each look onto a track above your video at its marker and trim it to the marker.\r\n4. Run the script again. It fills every title with your words, fonts, colors, sizes, places and effects.\r\n   Each line is its own text: retype it in the Inspector and it keeps its style.\r\n`;
 function expUI(){
-  const m=multi(),n=st.items.length,it=curItem(),sp=it?spanOf(it):{at:0,dur:3};
-  $('dlHead').textContent=m?`Download your ${n} texts and their fonts.`:`Download your ${isNote()?'on-screen text':'title'} and its fonts.`;
-  $('dlWhat').textContent=m?'One .zip with a title file for each text, the free fonts, an installer and a script that places them on your timeline.':'One .zip with the title file, the free fonts, an installer and a script that places it on your timeline.';
-  $('setBtn').textContent=m?`Download ${n} texts + fonts`:`Download ${isNote()?'text':'title'} + fonts`;
-  
-  
-  $('mkStep').classList.toggle('hidden',!m);$('expSub').textContent=`Works in the free version. Four steps, about two minutes the first time.`;
-  $('handPlace').innerHTML=m?'On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Under Fusion Titles, drag each text onto a track above your video at its marker, and trim it to the marker\'s length. Change the words in the Inspector.'
-    :`On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Find it under Fusion Titles and drag it onto a track above your video${sp.at>0?`, at ${tfmt(sp.at)}`:''}, then trim it to ${sp.dur} seconds. Change the words in the Inspector.`;
+  const n=st.items.filter(i=>!isHidden(i)).length;
+  $('setBtn').textContent=n>1?`Download your ${n} texts`:'Download your text';
+  $('expSub').textContent='Works in the free version. Install the pack once; after that, each video takes a minute.';
 }
 async function saveBlob(name,bl,msg){
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
   const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent=msg||'Downloading.'}
 /* Where Resolve looks for title files, and how to get there, for the creator's computer. */
-const OS={mac:{run:'Open the zip, then double-click <b>Install on Mac.command</b>.',warn:"If macOS says it can't check the file: open System Settings, Privacy & Security, scroll down and click Open Anyway.",path:'~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles',font:'Double-click each font, then click Install Font.',how:'In Finder, press Shift + Command + G, paste the folder and press Return. Move the .setting files into it. If the Titles folder is not there, make one with that name.'},
-  win:{run:'Right-click the zip and choose <b>Extract All</b>, open the new folder, then double-click <b>Install on Windows.bat</b>.',warn:'If "Windows protected your PC" appears: click More info, then Run anyway.',path:'%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles',font:'Right-click each font and choose Install.',how:'Open File Explorer, paste the folder into the address bar and press Enter. Move the .setting files into it. If the Titles folder is not there, make one with that name.'}};
+const OS={mac:{run:'Open the pack, then double-click <b>Install on Mac.command</b>.',warn:"If macOS says it can't check the file: open System Settings, Privacy & Security, scroll down and click Open Anyway.",path:'~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles',font:'Double-click each font, then click Install Font.',how:'In Finder, press Shift + Command + G, paste the folder and press Return. If the Titles folder is not there, make one with that name.'},
+  win:{run:'Right-click the pack and choose <b>Extract All</b>, open the new folder, then double-click <b>Install on Windows.bat</b>.',warn:'If "Windows protected your PC" appears: click More info, then Run anyway.',path:'%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles',font:'Right-click each font and choose Install.',how:'Open File Explorer, paste the folder into the address bar and press Enter. If the Titles folder is not there, make one with that name.'}};
 let osNow=/Win/i.test(navigator.platform||navigator.userAgent)?'win':'mac';
 function showOS(){$('osRun').innerHTML=OS[osNow].run;$('osWarn').textContent=OS[osNow].warn;$('osPath').textContent=OS[osNow].path;$('osFont').textContent=OS[osNow].font;$('osHow').textContent=OS[osNow].how;$('osPick').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.os===osNow))}
 $('osPick').querySelectorAll('button').forEach(b=>b.onclick=()=>{osNow=b.dataset.os;showOS()});showOS();
 $('pathCopy').onclick=()=>navigator.clipboard.writeText(OS[osNow].path).then(()=>$('pathCopy').textContent='Copied',()=>$('pathCopy').textContent='Select it to copy');
-$('packBtn').onclick=e=>{e.preventDefault();fetch($('packBtn').getAttribute('href')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>saveBlob('text-style-lab-resolve-presets.zip',bl,'Downloading. Unzip it and follow README.txt.'),()=>{$('copied').textContent="Couldn't get the presets here. Open the page in a browser on a computer to download them."})};
-$('setBtn').onclick=async()=>{if(!st.items.some(i=>!isHidden(i))){$('copied').textContent='Every text is on a hidden track. Show a track in the timeline to download it.';return}$('setBtn').disabled=true;try{noteRecent(st.items.filter(i=>!isHidden(i)&&i.tm!=='note').map(i=>i.id===st.cur?st.look:i.look).filter(Boolean));const z=await textsZip();saveBlob(z.name,z.blob,z.fonts<z.need?'Downloading. Some fonts could not be added: get them from Google Fonts, under Other ways.':'Downloading. Next: open the zip and follow the steps below.')}finally{$('setBtn').disabled=false}};
+$('packBtn').onclick=e=>{e.preventDefault();fetch($('packBtn').getAttribute('href')).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>saveBlob('text-style-lab-resolve-pack.zip',bl,'Downloading. Next: open it and run the installer (step 2).'),()=>{$('copied').textContent="Couldn't get the pack here. Open the page in a browser on a computer to download it."})};
+$('setBtn').onclick=async()=>{if(!st.items.some(i=>!isHidden(i))){$('copied').textContent='Every text is on a hidden track. Show a track in the timeline to download it.';return}$('setBtn').disabled=true;try{noteRecent(st.items.filter(i=>!isHidden(i)&&i.tm!=='note').map(i=>i.id===st.cur?st.look:i.look).filter(Boolean));const d=dataFile(await textsData());saveBlob(DATA_NAME,new Blob([d],{type:'text/plain'}),'Downloading to Downloads. Leave it there, then run the script in Resolve (step 4).')}finally{$('setBtn').disabled=false}};
 $('refBtn').onclick=()=>{refPng().toBlob(async bl=>{
   const name='text-reference-1080x1920.png';
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
   const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent='Downloading.'},'image/png')};
-$('copy').onclick=()=>{const r=curRec(),nm=(isNote()?'On-screen ':'')+r.name;navigator.clipboard.writeText(settingFile(nm)).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy title',2000)},()=>{$('copy').textContent='Copying was blocked here. Use the download in step 1 instead.'})};
+$('copy').onclick=()=>{saveCur();navigator.clipboard.writeText(templateSetting(tplName(),textData(tplName(),curItem()))).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy title',2000)},()=>{$('copy').textContent='Copying was blocked here. Use the steps above instead.'})};
 
 /* drag */
 let drag=null;
@@ -2133,11 +2021,177 @@ function loadFonts(){
 const fitPhone=()=>{const w=$('phone').clientWidth;$('layer').style.transform=`scale(${w/1080})`;draw()};
 new ResizeObserver(fitPhone).observe($('phone'));
 new ResizeObserver(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fit())).observe($('looks'));
-itemsInit();$('cat').value=st.cat;$('feel').textContent=FEEL[st.cat]||'';$('wT').value=st.wT;$('wS').value=st.wS;
+itemsInit();$('cat').value=st.cat;$('feel').textContent=FEEL[st.cat]||'';fillLines();
 if(!allLooks().some(r=>r.id===st.look)){st.look=topPick().id;st.tune={};st.y=null}
 loadFonts();renderLooks();fitPhone();
-window.__lab={TUNING,runs:()=>spans.flatMap(sp=>textLines(sp).map(L=>({t:L.c.map(o=>o.ch).join(''),cx:Math.round((L.x0+L.x1)/2),cy:Math.round(L.cy)}))),picks:()=>picks().four.map(x=>x.r.name),key:()=>drawKey(),lua:()=>{saveCur();return resolveScript(st.items.map(it=>({it,name:itemLabel(it)})))},spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,setting:()=>settingFile(clean((isNote()?'On-screen ':'')+curRec().name)),checks:()=>[...$('checks').children].map(l=>l.textContent)};
+window.__lab={TUNING,runs:()=>spans.flatMap(sp=>textLines(sp).map(L=>({t:L.c.map(o=>o.ch).join(''),cx:Math.round((L.x0+L.x1)/2),cy:Math.round(L.cy)}))),picks:()=>picks().four.map(x=>x.r.name),key:()=>drawKey(),lua:()=>fillScript(),data:async()=>dataFile(await textsData()),template:nm=>{saveCur();nm=nm||tplName();return templateSetting(nm,textData(nm,curItem()))},tplName,fonts:()=>titleFonts(),packFiles:()=>({bat:winBat(),cmd:macCmd(),readme:packReadMe()}),spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,checks:()=>[...$('checks').children].map(l=>l.textContent)};
 }
+</script>
+<script type="text/plain" id="fillLua">
+-- Text style lab - fill titles
+-- For DaVinci Resolve (the free version too): Workspace > Scripts > Text style lab - fill titles.
+-- It reads "Text style lab texts.txt", the newest one in your Downloads folder (the app saves it there).
+-- First run: adds a marker for each text, named for its look, as long as the text shows.
+-- Then drag each look's title (Effects > Titles) onto a track above your video at its marker.
+-- Run it again: it fills every title on a marker with its words, fonts, colors, sizes, places and effects.
+-- It only changes titles from the Text style lab pack. Run it as often as you like.
+
+local DATA = "Text style lab texts"
+
+local function say(msg)
+  print(msg)
+  pcall(function()
+    local ui = fu.UIManager
+    local disp = bmd.UIDispatcher(ui)
+    local win = disp:AddWindow({ID = "tsl", WindowTitle = "Text style lab", Geometry = {200, 200, 520, 320}},
+      ui:VGroup{ ui:TextEdit{ID = "msg", Text = msg, ReadOnly = true}, ui:Button{ID = "ok", Text = "OK"} })
+    function win.On.ok.Clicked(ev) disp:ExitLoop() end
+    function win.On.tsl.Close(ev) disp:ExitLoop() end
+    win:Show(); disp:RunLoop(); win:Hide()
+  end)
+end
+
+-- Run from Workspace > Scripts, Resolve hands the script its session as "resolve"; Resolve() is the way from outside.
+local resolve = resolve or (Resolve and Resolve()) or (bmd and bmd.scriptapp and bmd.scriptapp("Resolve"))
+local project = resolve and resolve:GetProjectManager():GetCurrentProject()
+local tl = project and project:GetCurrentTimeline()
+if not tl then say("Open the timeline with your video first, then run this again.") return end
+
+-- The data file: the newest "Text style lab texts*.txt" in Downloads (a browser adds (1), (2)... to repeats).
+local win = package.config:sub(1, 1) == "\\"
+local home = os.getenv(win and "USERPROFILE" or "HOME") or ""
+local sep = win and "\\" or "/"
+local dir = home .. sep .. "Downloads"
+local function exists(p) local f = io.open(p, "rb") if f then f:close() return true end return false end
+local function newest()
+  local ok, found = pcall(function()
+    local cmd = win and ('dir /b /o-d "' .. dir .. sep .. DATA .. '*.txt" 2>nul') or ('ls -t "' .. dir .. '"/"' .. DATA .. '"*.txt 2>/dev/null')
+    local pipe = io.popen(cmd)
+    if not pipe then return nil end
+    local first = pipe:read("*l")
+    pipe:close()
+    if first and first ~= "" then
+      first = first:gsub("\r", "")
+      if not first:find(sep, 1, true) then first = dir .. sep .. first end
+      if exists(first) then return first end
+    end
+  end)
+  if ok and found then return found end
+  for n = 40, 1, -1 do local p = dir .. sep .. DATA .. " (" .. n .. ").txt" if exists(p) then return p end end
+  local p = dir .. sep .. DATA .. ".txt"
+  if exists(p) then return p end
+end
+local path = newest()
+if not path then say("Couldn't find \"" .. DATA .. ".txt\" in " .. dir .. ".\n\nIn Text style lab, choose Export, then Download your texts. Leave the file in Downloads and run this again.") return end
+local f = io.open(path, "rb")
+local src = f:read("*a")
+f:close()
+-- The file is plain data (a table of texts); it runs with nothing else in reach.
+local chunk = (loadstring or load)(src, "texts")
+if chunk and setfenv then setfenv(chunk, {}) end
+local okData, data = pcall(chunk or error)
+if not okData or type(data) ~= "table" or type(data.texts) ~= "table" then say("The file " .. path .. " isn't a Text style lab texts file. Download your texts from the app again.") return end
+local texts = data.texts
+
+local fps = tonumber(tl:GetSetting("timelineFrameRate")) or data.fps or 30
+local start = tl:GetStartFrame()
+local function frame(sec) return math.floor(sec * fps + 0.5) end
+local function clock(sec) local s = math.floor(sec + 0.5) return string.format("%d:%02d", math.floor(s / 60), s % 60) end
+
+-- Markers: one per text, at its start, as long as it shows. Ones already there are left alone.
+local have, added = {}, 0
+pcall(function() for fr, mk in pairs(tl:GetMarkers() or {}) do have[tostring(fr) .. "|" .. (mk.name or "")] = true end end)
+for _, t in ipairs(texts) do
+  local name = t.n .. " " .. t.look
+  local fr = frame(t.at)
+  if not have[tostring(fr) .. "|" .. name] then
+    local note = {}
+    for _, L in ipairs(t.lines or {}) do note[#note + 1] = (L.text:gsub("\n", " ")) end
+    if pcall(function() return tl:AddMarker(fr, t.kind == "title" and "Blue" or "Green", name, table.concat(note, " / "), math.max(1, frame(t.dur)), "tsl") end) then added = added + 1 end
+  end
+end
+
+-- The pack's titles on the timeline: their Fusion comp has Line1 to Line3.
+local function compOf(item)
+  local ok, comp = pcall(function() if (item:GetFusionCompCount() or 0) < 1 then return nil end return item:GetFusionCompByIndex(1) end)
+  if ok and comp and comp:FindTool("Line1") and comp:FindTool("Turn") then return comp end
+end
+local placed = {}
+local ntr = 0
+pcall(function() ntr = tl:GetTrackCount("video") end)
+for v = 1, ntr do
+  for _, item in ipairs(tl:GetItemListInTrack("video", v) or {}) do
+    local comp = compOf(item)
+    if comp then placed[#placed + 1] = {item = item, comp = comp, v = v, at = item:GetStart() - start, len = item:GetDuration()} end
+  end
+end
+
+-- Each text takes the title that starts nearest its marker (within half a second), on its own track if there are two.
+local used, pairsFound = {}, {}
+for i, t in ipairs(texts) do
+  local best, bd = nil, nil
+  for k, p in ipairs(placed) do
+    if not used[k] then
+      local d = math.abs(p.at - frame(t.at)) + (p.v == t.v and 0 or 0.25)
+      if d <= fps / 2 + 0.25 and (not bd or d < bd) then best, bd = k, d end
+    end
+  end
+  if best then used[best] = true pairsFound[i] = placed[best] end
+end
+
+local function set(tool, key, v) pcall(function() tool:SetInput(key, v) end) end
+local function rgb(tool, pre, c) set(tool, pre .. "Red", c[1]) set(tool, pre .. "Green", c[2]) set(tool, pre .. "Blue", c[3]) end
+local function fill(comp, t)
+  pcall(function() comp:Lock() end)
+  for i = 1, 3 do
+    local tool, L = comp:FindTool("Line" .. i), (t.lines or {})[i]
+    if tool and L then
+      set(tool, "StyledText", L.text)
+      set(tool, "Font", L.font) set(tool, "Style", L.style)
+      set(tool, "Size", L.size) set(tool, "CharacterSpacing", L.track) set(tool, "LineSpacing", L.ls)
+      set(tool, "Center", {L.x, L.y})
+      if L.left == 1 then set(tool, "HorizontalLeftCenterRight", -1) set(tool, "HorizontalJustificationNew", 0)
+      else set(tool, "HorizontalLeftCenterRight", 0) set(tool, "HorizontalJustificationNew", 3) end
+      set(tool, "Red1", L.color[1]) set(tool, "Green1", L.color[2]) set(tool, "Blue1", L.color[3])
+      set(tool, "OutlineOn", L.outline.on) rgb(tool, "Outline", L.outline.c) set(tool, "OutlineThickness", L.outline.th)
+      set(tool, "ShadowOn", L.shadow.on) rgb(tool, "Shadow", L.shadow.c) set(tool, "ShadowX", L.shadow.x) set(tool, "ShadowY", L.shadow.y)
+      set(tool, "Softness3", L.shadow.soft) set(tool, "Opacity3", L.shadow.op)
+      set(tool, "BoxOn", L.box.on) rgb(tool, "Box", L.box.c)
+      set(tool, "Round4", L.box.round) set(tool, "ExtendHorizontal4", L.box.eh) set(tool, "ExtendVertical4", L.box.ev)
+    elseif tool then
+      set(tool, "StyledText", "")
+    end
+  end
+  local turn = comp:FindTool("Turn")
+  if turn then set(turn, "Center", {0.5, 0.5}) set(turn, "Size", 1) set(turn, "Pivot", {t.pivot[1], t.pivot[2]}) set(turn, "Angle", t.angle) end
+  pcall(function() comp:Unlock() end)
+end
+
+local filled, todo, trim = {}, {}, {}
+for i, t in ipairs(texts) do
+  local p = pairsFound[i]
+  local name = t.n .. " " .. t.look
+  if p then
+    fill(p.comp, t)
+    filled[#filled + 1] = name
+    local want = math.max(1, frame(t.dur))
+    if math.abs((p.len or want) - want) > 1 then trim[#trim + 1] = name .. ": trim to " .. string.format("%.1f", t.dur) .. " s (its marker's length)" end
+  else
+    todo[#todo + 1] = name .. " at " .. clock(t.at)
+  end
+end
+
+local out = {}
+if added > 0 then out[#out + 1] = "Added " .. added .. " marker" .. (added == 1 and "" or "s") .. ", one for each text, named for its look." end
+if #filled > 0 then out[#out + 1] = "Filled " .. #filled .. " of " .. #texts .. ": " .. table.concat(filled, ", ") .. "." end
+if #todo > 0 then
+  out[#out + 1] = "\nStill to place: " .. table.concat(todo, "; ") .. ".\nOn the Edit page, open Effects, then Titles, and drag each look onto a track above your video at its marker. Then run this again."
+else
+  out[#out + 1] = "\nEvery text is in. Change the words any time in the Inspector; each line keeps its style."
+end
+if #trim > 0 then out[#out + 1] = "\nLength: " .. table.concat(trim, "; ") .. "." end
+out[#out + 1] = "\nTexts from: " .. path
+say(table.concat(out, "\n"))
 </script>
 </body>
 </html>

@@ -18,11 +18,11 @@ button:hover{background:#eceae2}
 button:focus-visible,textarea:focus-visible{outline:3px solid #3d6bff;outline-offset:2px}
 .row{display:grid;grid-template-columns:200px repeat(4,180px) minmax(220px,1fr);gap:12px;align-items:start;padding:14px 0;border-top:1px solid #d9d6cb}
 .colh{display:grid;grid-template-columns:200px repeat(4,180px) minmax(220px,1fr);gap:12px;font-weight:600;font-size:12.5px;color:#5c5a52}
-.meta b{display:block;font-size:16px}
-.meta span{display:block;color:#5c5a52;font-size:12.5px}
-.meta .tag{display:inline-block;width:max-content;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;margin-top:5px}
+.info b{display:block;font-size:16px}
+.info span{display:block;color:#5c5a52;font-size:12.5px}
+.info .tag{display:inline-block;width:max-content;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600;margin-top:5px}
 .tag.new{background:#d3fb52;color:#141414}
-.meta .note{color:#8a4b00;margin-top:5px}
+.info .note{color:#8a4b00;margin-top:5px}
 .tile{flex-shrink:0;position:relative;width:180px;height:320px;border-radius:10px;overflow:hidden;border:1.5px solid #141414}
 .layer{position:absolute;left:0;top:0;width:1080px;height:1920px;transform:scale(.16667);transform-origin:0 0}
 .safe{position:absolute;left:0;top:0;width:1080px;height:1920px;display:none}
@@ -42,14 +42,14 @@ textarea{font:13px/1.4 inherit;font-family:inherit;border:1.5px solid #b9b5a8;bo
 .bench .tile{width:150px;height:267px}.bench .layer{transform:scale(.1389)}
 .benchgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(400px,1fr));gap:18px;margin-top:12px}
 .bcard{display:flex;gap:14px;align-items:flex-start}.bcard>div:last-child{flex:1;min-width:0}
-.bcard .meta b{font-size:14px}
+.bcard .info b{font-size:14px}
 #out{width:100%;min-height:160px;margin-top:10px;display:none}
 .phone .row,.phone .colh{grid-template-columns:200px repeat(4,390px) minmax(220px,1fr)}
 .phone .tile{width:390px;height:693px}.phone .layer{transform:scale(.3611)}
 .phone .wrap{max-width:none}
 .small{display:block;color:#bb3643!important;font-weight:600;margin-top:5px}
 .foot{margin-top:28px;color:#5c5a52;font-size:13px;max-width:90ch}
-.row.before{opacity:.8}.row.before .meta b{color:#6b6b6b}
+.row.before{opacity:.8}.row.before .info b{color:#6b6b6b}
 </style>
 </head>
 <body>
@@ -162,7 +162,7 @@ function controls(r,opts){
   ta.oninput=()=>{st.note=ta.value;save()};
   d.appendChild(btns);d.appendChild(ta);return d;
 }
-const meta=r=>{const m=document.createElement('div');m.className='meta';
+const infoBox=r=>{const m=document.createElement('div');m.className='info';
   m.innerHTML=`<b></b><span class="d"></span><span class="f"></span>${r.isNew?'<span class="tag new">New</span>':''}${r.note?'<span class="note"></span>':''}`;
   m.querySelector('b').textContent=r.name;m.querySelector('.d').textContent=`${r.direction} · app-style name: ${r.alias}`;
   m.querySelector('.f').textContent=(r.title.font===r.sub.font?r.title.font:`${r.title.font} + ${r.sub.font}`)+(r.title.acc?` · accent: “${r.title.acc.text}”${r.title.acc.font?' in '+r.title.acc.font:''}${r.title.acc.hl?' highlighted':''}`:'');
@@ -170,7 +170,7 @@ const meta=r=>{const m=document.createElement('div');m.className='meta';
   if(r.shared){const u=usedIn(r.id),s=document.createElement('span');s.className='tag';s.textContent=`Shared look · used in ${u.length} categor${u.length===1?'y':'ies'}`;s.title=u.map(c=>(window.CATNAMES||{})[c]||c).join(', ');m.appendChild(s)}
   const cap=f=>Math.round(f.px*(CAPS[f.font]||.7));const f=document.createElement('span');f.textContent=`Capitals: title ${cap(r.title)} px, subtext ${cap(r.sub)} px tall (min 38.4)`;m.appendChild(f);return m};
 const addRows=(list,el,start)=>list.forEach((r,i)=>{const row=document.createElement('div');row.className='row';
-  const m=meta(r);m.querySelector('b').textContent=`${start+i+1}. ${r.name}`;row.appendChild(m);
+  const m=infoBox(r);m.querySelector('b').textContent=`${start+i+1}. ${r.name}`;row.appendChild(m);
   row.appendChild(tile(r,'light'));row.appendChild(tile(r,'dark'));row.appendChild(tile(r,'busy'));row.appendChild(tile(r,'dark',true));
   row.appendChild(controls(r,[['ok','Approve','ok'],['chg','Change','chg']]));el.appendChild(row)});
 function build(c){
@@ -183,7 +183,7 @@ function build(c){
   const BR=(window.BOXROUND||{})[c]||{},all=[...looks,...more,...extra];$('boxWrap').hidden=!Object.keys(BR).length;
   Object.entries(BR).forEach(([id,x])=>{const now=all.find(r=>r.id===id);if(!now)return;
     [['Before (approved)',x.before,null],['After',now,x.note]].forEach(([lab,rec,note])=>{const row=document.createElement('div');row.className='row'+(note?'':' before');
-      const m=meta(rec);m.querySelector('b').textContent=`${rec.name}: ${lab}`;if(note){const n=document.createElement('span');n.className='note';n.textContent=note;m.appendChild(n)}row.appendChild(m);
+      const m=infoBox(rec);m.querySelector('b').textContent=`${rec.name}: ${lab}`;if(note){const n=document.createElement('span');n.className='note';n.textContent=note;m.appendChild(n)}row.appendChild(m);
       ['light','dark','busy'].forEach(k=>row.appendChild(tile(rec,k)));row.appendChild(tile(rec,'dark',true));
       if(note){const key='box:'+id;const tmp={id:key,name:rec.name};row.appendChild(controls(tmp,[['ok','Approve','ok'],['chg','Change','chg']]))}else row.appendChild(document.createElement('div'));
       $('boxrows').appendChild(row)})});$('out').style.display='none';$('copied').textContent='';
@@ -196,7 +196,7 @@ function build(c){
   addRows(extra,$('extra'),looks.length+more.length);$('extraWrap').hidden=!extra.length;
   $('benchWrap').hidden=!bench.length;
   bench.forEach(r=>{const d=document.createElement('div');d.className='bcard';d.appendChild(tile(r,'dark'));
-    const right=document.createElement('div');right.appendChild(meta(r));right.appendChild(controls(r,[['swap','Swap in','ok']]));d.appendChild(right);$('bench').appendChild(d)});
+    const right=document.createElement('div');right.appendChild(infoBox(r));right.appendChild(controls(r,[['swap','Swap in','ok']]));d.appendChild(right);$('bench').appendChild(d)});
   count();
   fontsReady.then(()=>setTimeout(()=>{fit();check();document.body.dataset.ready=1},200));
 }

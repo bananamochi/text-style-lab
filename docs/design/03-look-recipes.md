@@ -224,9 +224,8 @@ color presets: White + yellow, White, Cream and a pastel from the category (on l
 and a deep category color; on the caption look the presets change the background). Library looks keep the
 earlier presets.
 
-In Resolve: Enter starts a new line in Text+; the accent uses Character Level Styling (font, color, size of the
-selected letters); a highlight is a Solid Color with a rectangle mask behind the word; the caption look is
-Element 4 Background at Level Line.
+In Resolve: the accent is a whole line, its own Text+ (Line1 to Line3 of the template), with its own font, color
+and size; a highlighted accent line gets Element 4 Background at Level Line; the caption look is the same.
 
 ### At most 2 fonts per video
 
@@ -285,19 +284,21 @@ The Text library has two tabs, **Titles** and **On-screen text**, each with a on
 
 ## Resolve title files (.setting)
 
-Export's **Download title + fonts** zips the title file with the font files it uses (from `fonts/`, static TTFs
-so Resolve finds each weight by its style name; families without typographic names get them added) and a
-"How to install.txt". **Copy title** puts the same file on the clipboard to paste on Resolve's Fusion page. The title file works like Resolve's own titles (format tested in Resolve 21, free): a
-macro with one Text+ for the title (and one for the subtext), so the words can be retyped in the Inspector and still
-wrap. The accent word is styled inside the text with Character Level Styling, written as Resolve saves it: entries
-`{ code, first, last, ... }` with 0-based character positions (line breaks counted), codes 100 font, 109 style,
-102 size, 2401-2403 color, 2000 element on/off, 2010 and 2300 for a word's background; `Index` picks the element
-(0 fill, 1 outline, 2 shadow, 3 background). A script accent on an outlined title drops the outline and gets a dark
-glow, as in the preview; a highlighted accent gets a background behind the word. Text+ sizes a font by its line
-height (hhea ascent - descent), not its em, so each Size allows for the font's line height (`LINEH`,
-`tools/font-lineheights.py`). The Inspector has Text (words, font, color, size, tracking, line spacing; subtext
-words, font, color), Layout (position, tilt) and Shading (outline, shadow, box). Shading uses controls of the title's
-own that drive Elements 2-4, since Resolve shows an element's controls only while it is selected. Size, Position
-and Tilt are one Transform after the text, so the accent and subtext scale with the title. `resolve-presets/` holds the generated pack (every
-category's 4 looks, and the 3 on-screen text styles in each style's font) with install steps in its README.txt. Not yet checked
-inside Resolve itself: open one file there before sharing the pack widely.
+Every look is a three-line title template (format tested in Resolve 21, free): a macro with three Text+ tools,
+Line1 to Line3 from top to bottom, merged, then one Transform (Turn) for the whole text's Size, Position and Tilt
+(Center 0.5, 0.5 leaves it in place; Pivot is the point it turns about). A text's lines become blocks by style: the
+creator's Line 1, Line 2 (often the accent) and the subtitle; extra blocks join Line3. Each line keeps its style
+when retyped in Resolve, which Character Level Styling did not (a full retype dropped it).
+
+The Inspector has, per line: Text (words, font, color, size), Shading (outline on, color, thickness; shadow on,
+color; box on, color) and Layout (position); and Size, Position and Tilt for the whole text. Shading uses controls of
+each Text+ of its own (`OutlineOn`, `OutlineRed`..., `ShadowX`, `ShadowY`, `BoxOn`, `BoxRed`...) that drive Elements
+2-4 by expression, since Resolve shows an element's own controls only while it is selected. A script accent line on
+an outlined title has no outline and a dark glow, as in the preview.
+
+Text+ sizes a font by its line height (hhea ascent - descent), not its em, so each Size allows for the font's line
+height (`LINEH`, `tools/font-lineheights.py`, with `TUNING.dvEm`).
+
+The fill script sets the same inputs from the texts file, so any pack title can take any text: the template's look
+only matters until the script runs. **Copy title** puts the current text's template on the clipboard to paste on a
+Fusion Composition's Fusion page.

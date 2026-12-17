@@ -1,29 +1,53 @@
--- A stand-in for DaVinci Resolve: a timeline at 30 fps starting at 01:00:00:00 (frame 108000); titles default to 5 s.
--- Run: lua5.1 resolve-mock.lua "place texts.lua". Prints what the script did, then each placed title.
-local log = {}
-local tl = {start=108000, ph=108000, lock={}, markers={}, items={}, n=1}
-function tl:GetTrackCount(t) return self.n end
-function tl:GetIsTrackLocked(t,i) return self.lock[i] or false end
-function tl:AddTrack(t) self.n=self.n+1; table.insert(log,"add track "..t); return true end
+-- A stand-in for DaVinci Resolve, to run "Text style lab - fill titles" twice the way a creator does:
+--   lua5.1 resolve-mock.lua "fill titles.lua" HOME
+-- HOME holds Downloads/"Text style lab texts.txt". The timeline is 30 fps and starts at 01:00:00:00 (frame 108000).
+-- Run 1 adds the markers. Then a pack title is dropped on each marker (on V2, 4 s long), and run 2 fills them.
+-- Prints each marker, then each title's inputs as "set|item|tool|input|value".
+local HOME = arg[2]
+local getenv = os.getenv
+os.getenv = function(k) if k == "HOME" or k == "USERPROFILE" then return HOME end return getenv(k) end
+local out = {}
+local function val(v) if type(v) == "table" then return "{" .. tostring(v[1]) .. "," .. tostring(v[2]) .. "}" end return (tostring(v):gsub("\n", "\\n")) end
+local tl = {start = 108000, markers = {}, tracks = {{}, {}}}
 function tl:GetSetting(k) return "30" end
 function tl:GetStartFrame() return self.start end
 function tl:GetMarkers() return self.markers end
-function tl:SetTrackLock(t,i,v) self.lock[i]=v; table.insert(log,"lock V"..i.."="..tostring(v)); return true end
-function tl:AddMarker(f,c,n,note,d) self.markers[f]={name=n,color=c,duration=d}; table.insert(log,"marker "..f.." "..c.." "..n.." d"..d); return true end
-function tl:SetCurrentTimecode(t) local h,m,s,f=t:match("(%d+):(%d+):(%d+):(%d+)"); self.ph=((h*60+m)*60+s)*30+f; table.insert(log,"playhead "..t); return true end
-function tl:InsertFusionTitleIntoTimeline(n)
-
-  local tr=nil; for i=1,self.n do if not self.lock[i] then tr=i break end end
-  local it={s=self.ph,e=self.ph+150,name=n,tr=tr}
-  function it:GetStart() return self.s end
-  function it:SetEnd(e) self.e=e; return true end
-  function it:GetDuration() return self.e-self.s end
-  function it:GetTrackTypeAndIndex() return "video",self.tr end
-  table.insert(log,"insert "..n.." at "..self.ph); table.insert(self.items,it); return it end
-local proj={GetCurrentTimeline=function() return tl end}
+function tl:AddMarker(f, c, n, note, d, data) if self.markers[f] then return false end self.markers[f] = {name = n, color = c, note = note, duration = d, customData = data} return true end
+function tl:GetTrackCount(t) return #self.tracks end
+function tl:GetItemListInTrack(t, i) return self.tracks[i] end
+function tl:InsertFusionTitleIntoTimeline() error("the fill script must not insert titles (it shifts the audio)") end
+local function tool(item, name)
+  local t = {Name = name}
+  function t:SetInput(k, v) table.insert(out, "set|" .. item .. "|" .. name .. "|" .. k .. "|" .. val(v)) return true end
+  return t
+end
+local function packTitle(n, at, len)
+  local tools = {}
+  for _, nm in ipairs({"Line1", "Line2", "Line3", "Turn"}) do tools[nm] = tool(n, nm) end
+  local comp = {}
+  function comp:FindTool(nm) return tools[nm] end
+  function comp:Lock() end
+  function comp:Unlock() end
+  local it = {}
+  function it:GetStart() return at end
+  function it:GetDuration() return len end
+  function it:GetFusionCompCount() return 1 end
+  function it:GetFusionCompByIndex(i) return comp end
+  return it
+end
+-- Something else on the timeline: the video, and a plain title that is not from the pack.
+local clip = {GetStart = function() return 108000 end, GetDuration = function() return 900 end, GetFusionCompCount = function() return 0 end}
+tl.tracks[1] = {clip}
+local proj = {GetCurrentTimeline = function() return tl end}
 -- As in Resolve 21: a script run from Workspace > Scripts gets the session as the global "resolve"; Resolve() is not there.
-resolve={GetProjectManager=function() return {GetCurrentProject=function() return proj end} end, OpenPage=function() end}
-Resolve=nil
+resolve = {GetProjectManager = function() return {GetCurrentProject = function() return proj end} end}
+Resolve = nil
+print("run|1")
 dofile(arg[1])
-for _,l in ipairs(log) do print(l) end
-for _,it in ipairs(tl.items) do print("item|"..it.name.."|"..it.s.."|"..it.e.."|V"..tostring(it.tr)) end
+local fr = {}
+for f, m in pairs(tl.markers) do table.insert(fr, f) print("marker|" .. f .. "|" .. m.color .. "|" .. m.name .. "|" .. m.duration .. "|" .. m.note) end
+table.sort(fr)
+for k, f in ipairs(fr) do table.insert(tl.tracks[2], packTitle(k, tl.start + f, 120)) end
+print("run|2")
+dofile(arg[1])
+for _, l in ipairs(out) do print(l) end

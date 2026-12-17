@@ -1,32 +1,24 @@
-Text style lab: title presets for DaVinci Resolve (free version)
-=================================================================
+Text style lab for DaVinci Resolve (free version)
 
-What's inside
-- Titles/<category>/: each category's 4 recommended looks, with sample words.
-- On-screen text/<style> font/: 3 quiet styles (Plain text, Caption box, Highlight one word)
-  in each title style's font, for text partway through a video. Use the ones that match
-  your title's style, so the video stays at 2 fonts.
+Install once:
+   Windows: right-click the zip, choose Extract All, open the extracted folder and double-click "Install on Windows.bat".
+     If Windows protected your PC appears, click More info, then Run anyway.
+   Mac: open the zip, then double-click "Install on Mac.command".
+     If macOS says it can't check the file, open System Settings > Privacy & Security, scroll down and click Open Anyway.
+   Then restart Resolve.
 
-1. Install the fonts in the Fonts folder (all free; licenses in Fonts/licenses):
-   Mac: double-click each font, then click Install Font.
-   Windows: right-click each font and choose Install.
-
-2. Copy the Titles and On-screen text folders into Resolve's Titles folder:
-   Mac:     ~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles
+Or by hand:
+1. Install the fonts in "1 Fonts" (Mac: double-click each, then Install Font. Windows: right-click each, then Install).
+2. Copy the folder inside "2 Titles for Resolve" into Resolve's Titles folder:
+   Mac: ~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Templates/Edit/Titles
    Windows: %AppData%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\Edit\Titles
-   Linux:   ~/.local/share/DaVinciResolve/Fusion/Templates/Edit/Titles
-   Restart Resolve.
+3. Copy "Text style lab - fill titles.lua" from "3 Script for Resolve" into Resolve's Scripts folder (Fusion/Scripts/Utility, next to Templates).
+4. Restart Resolve.
 
-3. Set your timeline to 1080 x 1920 (vertical). The presets are laid out for it.
-
-4. On the Edit page, open Effects, Titles. The presets are under Fusion Titles.
-   Drag one onto a track above your video.
-
-5. Change the words in the Inspector: each line is its own field (the accent word has its
-   own field, so it keeps its font and color). If a new word is much longer or shorter,
-   open it on the Fusion page and nudge that line's Center.
-
-Good to know
-- Shadows and outlines are close to the app's preview but not pixel exact; adjust them on
-  the Fusion page (Shading tab: Element 2 outline, 3 shadow, 4 background) if you like.
-- For your own words and colors, use the app: Export, then "Download Resolve title (.setting)".
+For each video:
+1. In Text style lab, choose Export, then Download your texts. It saves "Text style lab texts.txt" in Downloads; leave it there.
+2. In Resolve, open the timeline with your video (1080 x 1920) and choose Workspace, Scripts, Text style lab - fill titles.
+   It adds a marker for each text, named for its look.
+3. On the Edit page, open Effects, then Titles. Drag each look onto a track above your video at its marker and trim it to the marker.
+4. Run the script again. It fills every title with your words, fonts, colors, sizes, places and effects.
+   Each line is its own text: retype it in the Inspector and it keeps its style.
