@@ -6,23 +6,25 @@
    font, w (weight), i (italic), px (size on a 1080 x 1920 frame), caps / lower, track (letter spacing, em),
    color, box, round (pill box), pad, stroke + strokeW (outline), shadow (soft shadow), bold,
    fx (several allowed, space separated: hollow, sticker, hard, long, glow, double, marker, wave),
-   fxc (effect color role), align, rotate, light / busy (own versions for light or busy footage).
+   fxc (effect color role), align, rotate, firm (a tighter, darker shadow for small or thin text).
    Color roles: white, ink, cream, plus accent, tint and deep taken from the creator's video.
    Boxes are a design choice (a label, tag or card), not a default: 6 of the 24 shared looks use one.
    As in the screenshot study (docs/design/08-screenshot-study.md): boxes are white with black text, shadows and
    outlines are dark, and yellow is the accent and the highlighter. No colored glows. */
 (() => {
-  const SUB = (o = {}) => Object.assign({ font: 'Inter', w: 600, px: 56, color: 'white', shadow: true }, o);
-  const CAPSUB = (o = {}) => SUB(Object.assign({ caps: 1, track: .2 }, o));
+  const BUTTER = '#ffd84d';
+  const SUB = (o = {}) => Object.assign({ font: 'Inter', w: 600, px: 56, color: 'white', shadow: true, firm: 1 }, o);
+  /* Small spaced capitals in yellow read thin on light footage: they are a step heavier. */
+  const CAPSUB = (o = {}) => SUB(Object.assign({ caps: 1, track: .2 }, o.color === 'tint' ? { w: 700 } : {}, o));
 
   const LIB = [
     /* Boxes & labels */
     { id: 'bold-label', name: 'Bold label', direction: 'Opinion', alias: 'Strong', words: ['HOT TAKE:', 'it was worth it'],
       title: { font: 'Montserrat', w: 800, px: 92, caps: 1, track: .04, color: 'ink', box: 'white' },
-      sub: { font: 'EB Garamond', w: 500, i: 1, px: 80, color: 'white', shadow: true } },
+      sub: { font: 'EB Garamond', w: 500, i: 1, px: 84, color: 'white', shadow: true, firm: 1 } },
     { id: 'pill-tag', name: 'Pill tag', direction: 'Tag', alias: 'Pill', words: ['GLASS SKIN', 'my 4-step routine'],
-      title: { font: 'Montserrat', w: 800, px: 86, caps: 1, track: .04, color: 'ink', box: 'white', round: 1 },
-      sub: { font: 'Inter', w: 600, px: 69, color: 'white', shadow: true } },
+      title: { font: 'Montserrat', w: 800, px: 80, caps: 1, track: .04, color: 'ink', box: 'white', round: 1 },
+      sub: { font: 'Inter', w: 600, px: 69, color: 'white', shadow: true, firm: 1 } },
     { id: 'highlighter', name: 'Highlighter', direction: 'Note', alias: 'Highlighter', words: ['remember this', 'it matters later'],
       title: { font: 'Kalam', w: 700, px: 100, color: 'ink', fx: 'marker', fxc: 'tint' },
       sub: SUB() },
@@ -36,7 +38,7 @@
       sub: SUB({ px: 54 }) },
     { id: 'comic-outline', name: 'Comic outline', direction: 'Reaction', alias: 'Comic', rotate: -2, words: ['ZOOMIES!', 'every night at 9'],
       title: { font: 'Bangers', w: 400, px: 140, track: .04, color: 'tint', stroke: 'ink', strokeW: .07 },
-      sub: SUB() },
+      sub: { font: 'Inter', w: 800, px: 52, caps: 1, track: .06, color: 'ink', box: 'white' } },
     { id: 'reverse-outline', name: 'Reverse outline', direction: 'Swatch', alias: 'Reverse outline', words: ['cherry red', 'on 3 skin tones'],
       title: { font: 'Shrikhand', w: 400, px: 116, color: 'deep', stroke: 'cream', strokeW: .06 },
       sub: SUB() },
@@ -53,7 +55,7 @@
       sub: CAPSUB({ px: 54, track: .18, color: 'tint' }) },
     { id: 'strong-caps', name: 'Strong caps', direction: 'Question', alias: 'Strong', words: ['WORTH IT?', '3 months later'],
       title: { font: 'Montserrat', w: 800, px: 120, caps: 1, track: .03, color: 'white', fx: 'long', fxc: 'deep' },
-      sub: { font: 'Montserrat', w: 500, px: 72, color: 'tint', shadow: true } },
+      sub: { font: 'Montserrat', w: 700, px: 72, color: 'tint', shadow: true, firm: 1 } },
     { id: 'editorial-serif', name: 'Editorial serif', direction: 'Editorial', alias: 'Elegant', words: ['5-minute snack plate', 'no stove needed'],
       title: { font: 'Playfair Display', w: 600, i: 1, px: 96, color: 'white', shadow: true },
       sub: CAPSUB({ px: 54 }) },
@@ -101,10 +103,10 @@
       sub: { font: 'Nunito', w: 800, px: 74, color: 'white', shadow: true } },
     { id: 'date-script', name: 'Script + serif caps', direction: 'Relationships', alias: 'Romantic', place: 'middle', words: ['Date night', 'IDEAS FOR FALL'],
       title: { font: 'Parisienne', w: 400, px: 180, color: 'white', shadow: true },
-      sub: { font: 'Playfair Display', w: 600, px: 70, caps: 1, track: .1, color: '#f4d6d0', shadow: true } },
+      sub: { font: 'Playfair Display', w: 700, px: 72, caps: 1, track: .1, color: 'white', shadow: true, firm: 1 } },
     { id: 'sport-italic', name: 'Sport italic', direction: 'Fitness', alias: 'Sporty', place: 'top', words: ['LEG DAY', '5 moves, no gym'],
       title: { font: 'Barlow Condensed', w: 800, i: 1, px: 210, caps: 1, track: .02, color: 'white', shadow: true },
-      sub: { font: 'Barlow Condensed', w: 600, px: 80, caps: 1, track: .08, color: '#ffd166', shadow: true } }
+      sub: { font: 'Barlow Condensed', w: 700, px: 72, caps: 1, track: .08, color: 'ink', box: BUTTER } }
   ];
   /* Trimmed for fewer choices: rare effects (Hollow, Double outline, Long shadow, Wave, Bold outline, Reverse outline)
      and one-offs (Sticky note, Typewriter, Warm slab). The renderer still supports their effects. */
@@ -283,12 +285,11 @@
      one word in a script or a different color, and a short lead-in above one big word. 7 styles; each category
      recommends 4. Shown on the review board next to today's 6, and only built into the app once approved.
      acc: the accent word or phrase (its text is set per category below). A line break in the title starts a new line. */
-  const BUTTER = '#ffd84d';
   /* The accent word defaults to a yellow script (Highlight one word keeps its highlight: that is the look). */
   const STYLES = [
     { id: 's-serif-script', name: 'Serif + script word', direction: 'Statement', alias: 'Elegant', words: ['Postcards\nfrom Japan', 'day 2, Kamakura'],
       title: { font: 'Instrument Serif', w: 400, px: 170, color: 'white', shadow: true, lh: .98, acc: { text: 'Japan', font: 'Yellowtail', w: 400, i: 0, color: BUTTER, scale: 1.1 } },
-      sub: { font: 'Instrument Serif', w: 400, px: 70, caps: 1, track: .12, color: 'white', shadow: true } },
+      sub: { font: 'Instrument Serif', w: 400, px: 78, caps: 1, track: .1, color: 'white', shadow: true, firm: 1 } },
     { id: 's-lead-big', name: 'Lead-in + big word', direction: 'Reveal', alias: 'Big word', subFirst: 1, gap: -4, words: ['Porto', 'hidden gem in'],
       title: { font: 'DM Serif Display', w: 400, px: 250, track: -.01, color: 'white', shadow: true },
       sub: { font: 'Inter', w: 600, px: 76, color: 'white', shadow: true } },
@@ -305,7 +306,7 @@
       title: { font: 'Inter', w: 700, px: 92, track: -.01, color: 'ink', box: 'white', perLine: 1 },
       sub: { font: 'Inter', w: 600, px: 70, color: 'ink', box: 'white' } },
     { id: 's-highlight', name: 'Highlight one word', direction: 'Tip', alias: 'Highlight', words: ['smart money\nhabits', '5 signs you have them'],
-      title: { font: 'Montserrat', w: 800, px: 118, track: -.01, color: 'white', shadow: true, lh: 1.08, acc: { text: 'smart', color: 'ink', hl: BUTTER } },
+      title: { font: 'Montserrat', w: 800, px: 118, track: -.01, color: 'white', shadow: true, lh: 1.08, acc: { text: 'smart money', color: 'ink', hl: BUTTER } },
       sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } }
   ];
   /* Each category: its 4 styles in order, with sample words [style, title, subtext, accent word]. */
@@ -330,11 +331,11 @@
       ['s-rounded', '5 best budget\ntravel tips', 'save this for later', 'travel tips'], ['s-marker', 'my trip,\nmapped', 'every stop', 'mapped']],
     tech: [['s-rounded', 'FIVE favorite\npieces of tech', 'in 2026', 'FIVE'], ['s-serif-script', 'My everyday\ntech essentials', 'carefully chosen', 'essentials'],
       ['s-lead-big', 'Setup', 'my desk'], ['s-caption', 'What if tech felt\nwhimsical again?', 'a new wave of creators']],
-    education: [['s-marker', 'how to\nlearn faster', 'the best free resources', 'learn faster'], ['s-highlight', 'how to *not*\nfall behind', 'back to school edition', '*not*'],
+    education: [['s-marker', 'how to\nlearn faster', 'the best free resources', 'learn faster'], ['s-highlight', 'how not to\nfall behind', 'back to school edition', 'fall behind'],
       ['s-condensed', 'How to get\nsmarter', 'and think critically', 'smarter'], ['s-caption', 'All of psychology\nin 1 minute', 'part 1']],
     work: [['s-rounded', 'my day\nin the life', 'as a 25 year old', 'in the life'], ['s-serif-script', 'Day in\nmy life', 'office job edition', 'my life'],
-      ['s-caption', 'How I plan\nmy week', '15 min every Sunday'], ['s-highlight', '5 habits that\nchanged work', 'small, but they add up', 'changed']],
-    money: [['s-highlight', 'smart money\nhabits', '5 signs you have them', 'smart'], ['s-rounded', '5 cash rules\nby 30', 'the simple version', 'by 30'],
+      ['s-caption', 'How I plan\nmy week', '15 min every Sunday'], ['s-highlight', '5 habits that\nchanged work', 'small, but they add up', 'changed work']],
+    money: [['s-highlight', 'smart money\nhabits', '5 signs you have them', 'smart money'], ['s-rounded', '5 cash rules\nby 30', 'the simple version', 'by 30'],
       ['s-lead-big', '25 vs 35', 'retirement account'], ['s-serif-script', '5 funds for\nmonthly cash', 'beginner friendly', 'monthly']],
     relationships: [['s-serif-script', 'Date night\nideas', 'for fall', 'ideas'], ['s-caption', 'Guy friendships\nbe like:', 'part 2'],
       ['s-rounded', 'how we\nmet', 'a group chat accident', 'met'], ['s-marker', 'bestie\ntest', 'who knows me better?', 'test']],

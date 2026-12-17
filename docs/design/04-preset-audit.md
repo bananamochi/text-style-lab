@@ -63,3 +63,13 @@ Gaps between ink, in px: title lines / title to subtext.
 | Pill tag | - / 29 | Serif + mono | subtext above / 44 |
 | Soft lowercase | - / 18 | Highlight one word | 15 / 28 |
 | Retro shadow | - / 19 | | |
+
+## Review board round 1 (looks over real scenes)
+
+- Small and thin subtitles get a firm shadow: tighter and darker (85%, softness 1 in Resolve). It barely shows on dark footage, so dark scenes look the same, and it holds the text on bright scenes.
+- Small yellow capitals are one weight heavier (Big number, Soft lowercase, Strong caps).
+- Pill tag: more room at each end of the pill (0.7 × text size).
+- Comic outline: the subtitle is a small white caption box with black capitals.
+- Sport italic: the subtitle sits on a yellow band.
+- Script + serif caps: the serif subtitle is white and bolder.
+- Highlight one word now highlights a whole line, because Resolve carries line-level highlights more reliably than single words.

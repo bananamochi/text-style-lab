@@ -39,8 +39,9 @@ window.TSL = (() => {
     if (spec.stroke) { el.style.webkitTextStroke = `${Math.round(px * (spec.strokeW || .08)) * 2}px ${col(spec.stroke, s)}`; el.style.paintOrder = 'stroke fill' }
     else if (spec.bold) { el.style.webkitTextStroke = `${Math.max(1, Math.round(px * spec.bold))}px ${col(spec.color, s)}` }
     const fc = spec.fxc ? col(spec.fxc, s) : '#000', hc = col(spec.shc || spec.fxc || 'ink', s), mc = col(spec.hl || spec.fxc || 'accent', s), o = n => Math.max(1, Math.round(px * n)), F = fxs(spec), ts = [], k = spec.shk || 1;
-    if (spec.shadow) ts.push(`0 ${Math.round(px * .06 * k)}px ${Math.round(px * .22 * k)}px rgba(0,0,0,.6)`);
-    if (spec.box && spec.round) { el.style.borderRadius = '999px'; el.style.padding = `${Math.round(px * .12)}px ${Math.round(px * .5)}px` }
+    /* A firm shadow (small or thin text) is tighter and darker than the soft one. */
+    if (spec.shadow) ts.push(spec.firm ? `0 ${Math.round(px * .05 * k)}px ${Math.round(px * .1 * k)}px rgba(0,0,0,.85)` : `0 ${Math.round(px * .06 * k)}px ${Math.round(px * .22 * k)}px rgba(0,0,0,.6)`);
+    if (spec.box && spec.round) { el.style.borderRadius = '999px'; el.style.padding = `${Math.round(px * .12)}px ${Math.round(px * .7)}px` }
     if (F.includes('hollow')) { el.style.color = 'transparent'; el.style.webkitTextStroke = `${o(spec.strokeW || .035)}px ${col(spec.color, s)}` }
     if (F.includes('sticker')) el.style.filter = `drop-shadow(0 ${o(.05)}px ${o(.06)}px rgba(0,0,0,.45))`;
     if (F.includes('double')) { const r = px * .12; ts.push(...Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2; return `${(Math.cos(a) * r).toFixed(1)}px ${(Math.sin(a) * r).toFixed(1)}px 0 ${fc}` })) }

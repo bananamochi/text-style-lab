@@ -1651,12 +1651,12 @@ function dvRows(r){
     if(r.rotate)rows.push(['Angle',`${-r.rotate} (Layout, Rotation)`]);
     rows.push(['g','Shading tab']);
     const pad=p.pad||1;
-    if(p.box)rows.push(['Element 4: Background',`On. Level ${lines.length>1&&!p.perLine?'Text':'Line'}${p.perLine&&lines.length>1?' (one rounded background per line)':''}, color ${sw(c(p.box))}, ${p.round?'fully rounded ends (Round 1)':'rounded corners (Round about 0.6)'}, extend about ${Math.round(px*(p.round?.5:.3*pad))} px past each end`]);
+    if(p.box)rows.push(['Element 4: Background',`On. Level ${lines.length>1&&!p.perLine?'Text':'Line'}${p.perLine&&lines.length>1?' (one rounded background per line)':''}, color ${sw(c(p.box))}, ${p.round?'fully rounded ends (Round 1)':'rounded corners (Round about 0.6)'}, extend about ${Math.round(px*(p.round?.7:.3*pad))} px past each end`]);
     if(has(p,'marker'))rows.push(['Element 4: Background',`On. Level Line, color ${sw(c(p.hl||p.fxc))}, no rounding. Move it down so it covers the lower ${['ink','deep'].includes(p.color)?'85':'60'}% of the letters`]);
     if(p.stroke)rows.push(['Element 2: Outline',`On, color ${sw(c(p.stroke))}, thickness about ${Math.round(px*(p.strokeW||.08))} px${has(p,'sticker')?', rounded joins':''}`]);
     if(has(p,'hollow'))rows.push(['Element 1: Text','Off'],['Element 2: Outline',`On, color ${sw(c(p.color))}, thin (about ${Math.round(px*(p.strokeW||.035))} px)`]);
     if(has(p,'double'))rows.push(['Element 5: Outline',`Add one more outline: color ${sw(c(p.fxc))}, about ${Math.round(px*.12)} px, behind the first`]);
-    if(p.shadow)rows.push(['Element 3: Shadow',`On, black at 60%, straight down about ${Math.round(px*.06*(p.shk||1))} px, soft`]);
+    if(p.shadow)rows.push(['Element 3: Shadow',p.firm?`On, black at 85%, straight down about ${Math.round(px*.05*(p.shk||1))} px, softness 1`:`On, black at 60%, straight down about ${Math.round(px*.06*(p.shk||1))} px, soft`]);
     if(has(p,'sticker'))rows.push(['Element 3: Shadow','On, black at 45%, straight down a little, a bit soft']);
     if(has(p,'hard'))rows.push(['Element 3: Shadow',`On, color ${sw(c(p.shc||p.fxc))}, softness 0, offset down and right about ${Math.round(px*.06*(p.shk||1))} px`]);
     if(has(p,'long'))rows.push(['Element 3: Shadow',`On, color ${sw(c(p.shc||p.fxc))}, softness 0, offset down and right about ${Math.round(px*.12*(p.shk||1))} px (add more shadow elements in between for the stepped look)`]);
@@ -1700,7 +1700,7 @@ function richLine(x,sp,opt){
     if(p.stroke&&!noEdge){x.lineJoin='round';x.lineWidth=Math.round(px*(p.strokeW||.08))*2;x.strokeStyle=C(p.stroke);x.strokeText(t,X,Y)}
     if(noEdge&&p.stroke){x.shadowColor='#1d1915';x.shadowBlur=o(.16)}
     else if(has(p,'glow')){x.shadowColor=C(p.shc||p.fxc);x.shadowBlur=o(.3*(p.shk||1));x.fillStyle=cs.color;x.fillText(t,X,Y);x.shadowBlur=o(.12*(p.shk||1))}
-    else if(p.shadow&&!(acc&&p.acc&&p.acc.hl)){x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=o(.22*(p.shk||1));x.shadowOffsetY=o(.06*(p.shk||1))}
+    else if(p.shadow&&!(acc&&p.acc&&p.acc.hl)){x.shadowColor=p.firm?'rgba(0,0,0,.85)':'rgba(0,0,0,.6)';x.shadowBlur=o((p.firm?.1:.22)*(p.shk||1));x.shadowOffsetY=o((p.firm?.05:.06)*(p.shk||1))}
     x.fillStyle=cs.color;x.fillText(t,X,Y);x.restore()});
 }
 /* reference image: the text alone on a clear 1080 x 1920 PNG */
@@ -1730,7 +1730,7 @@ function refPng(opt){opt=opt||{};
     if(has(p,'sticker')){x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=o(.06);x.shadowOffsetY=o(.05);stroke(C(p.stroke),Math.round(px*(p.strokeW||.08))*2);x.restore()}
     else if(p.stroke)stroke(C(p.stroke),Math.round(px*(p.strokeW||.08))*2);
     if(has(p,'hollow')){stroke(C(p.color),o(p.strokeW||.035));x.restore();return}
-    if(p.shadow){x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=o(.22*(p.shk||1));x.shadowOffsetY=o(.06*(p.shk||1))}
+    if(p.shadow){x.shadowColor=p.firm?'rgba(0,0,0,.85)':'rgba(0,0,0,.6)';x.shadowBlur=o((p.firm?.1:.22)*(p.shk||1));x.shadowOffsetY=o((p.firm?.05:.06)*(p.shk||1))}
     if(has(p,'glow')){x.shadowColor=C(p.shc||p.fxc);x.shadowBlur=o(.3*(p.shk||1));fill(C(p.color),0,0);x.shadowBlur=o(.12*(p.shk||1))}
     fill(C(p.color),0,0);x.restore();
   });
@@ -1831,14 +1831,14 @@ function blockData(B){
   const x0=Math.min(...B.lines.map(L=>L.x0)),x1=Math.max(...B.lines.map(L=>L.x1)),cy=(B.lines[0].cy+B.lines[B.lines.length-1].cy)/2;
   const lh=fpx*(LINEH[f.font]||1.22),ls=B.lines.length>1?(B.lines[B.lines.length-1].cy-B.lines[0].cy)/(B.lines.length-1)/lh:1;
   const ink=rgb(c('ink')),sh=p.shadow||has(p,'hard')||has(p,'long')||has(p,'glow'),k2=p.shk||1;
-  const off=has(p,'long')?[.12,.12]:has(p,'hard')?[.06,.06]:has(p,'glow')?[0,0]:[0,.06];
+  const off=has(p,'long')?[.12,.12]:has(p,'hard')?[.06,.06]:has(p,'glow')?[0,0]:[0,p.firm?.05:.06];
   const outline={on:p.stroke&&!scr?1:0,c:p.stroke?rgb(c(p.stroke)):ink,th:r4(p.strokeW||.08)};
   /* A script accent line on an outlined title has no outline; the preview gives it a dark glow instead. */
   const shadow=scr&&p.stroke?{on:1,c:rgb('#1d1915'),x:0,y:0,soft:5,op:1}
     :scr&&(has(p,'hard')||has(p,'long'))?{on:1,c:[0,0,0],x:0,y:r4(-.03*fpx/1920),soft:4,op:.45}
-    :{on:sh?1:0,c:sh&&!p.shadow?rgb(c(p.shc||p.fxc||'ink')):[0,0,0],x:r4(off[0]*k2*fpx/1080),y:r4(-off[1]*k2*fpx/1920),soft:has(p,'hard')||has(p,'long')?0:has(p,'glow')?8:2,op:p.shadow||!sh?0.6:1};
+    :{on:sh?1:0,c:sh&&!p.shadow?rgb(c(p.shc||p.fxc||'ink')):[0,0,0],x:r4(off[0]*k2*fpx/1080),y:r4(-off[1]*k2*fpx/1920),soft:has(p,'hard')||has(p,'long')?0:has(p,'glow')?8:p.firm?1:2,op:p.shadow?(p.firm?.85:.6):!sh?0.6:1};
   const bg=A&&A.hl?A.hl:(p.box||(has(p,'marker')?(p.hl||p.fxc):null));
-  const box={on:bg?1:0,c:bg?rgb(c(bg)):rgb(c('white')),round:A&&A.hl?.3:p.round?1:.3,eh:A&&A.hl?.12:p.round?.5:.25,ev:A&&A.hl?.06:.12};
+  const box={on:bg?1:0,c:bg?rgb(c(bg)):rgb(c('white')),round:A&&A.hl?.3:p.round?1:.3,eh:A&&A.hl?.12:p.round?.7:.25,ev:A&&A.hl?.06:.12};
   return {text,font:f.font,style:FACE(f),size:r4(dvSizeOf(f.font,fpx)),track:r4(p.track&&!(A&&A.font)?1+p.track:1),ls:r4(ls),
     x:r4((left?x0:(x0+x1)/2)/1080),y:r4(1-cy/1920),left:left?1:0,color:rgb(c(A?(A.hl?(A.color||'ink'):(A.color||p.color)):p.color)),outline,shadow,box};
 }
