@@ -4,8 +4,9 @@
 -- Run 1 adds the markers. Then a pack title is dropped on each marker (on V2, 4 s long), and run 2 fills them.
 -- Prints each marker, then each title's inputs as "set|item|tool|input|value".
 -- Optional: "win" as a third argument runs it as on Windows (USERPROFILE, no HOME, \ in paths); "notime" as a
--- fourth makes bmd.readdir give names only, with no file times.
-local HOME, WIN, NOTIME = arg[2], arg[3] == "win", arg[4] == "notime"
+-- fourth makes bmd.readdir give names only, with no file times. A fifth argument: "noread" takes bmd.readfile away
+-- (as in Resolve 21 free on Windows); "console" runs the first argument as a line pasted in the Console.
+local HOME, WIN, NOTIME, MODE = arg[2], arg[3] == "win", arg[4] == "notime", arg[5]
 local getenv = os.getenv
 os.getenv = function(k)
   if WIN then if k == "USERPROFILE" then return HOME elseif k == "OS" then return "Windows_NT" elseif k == "HOME" then return nil end
@@ -72,12 +73,16 @@ function bmd.readdir(pattern)
   pipe:close()
   return out
 end
+if MODE == "noread" or MODE == "console" then bmd.readfile = nil end
+local line
+if MODE == "console" then local f = realio.open(arg[1], "rb") line = f:read("*a") f:close() assert(not line:find("\n"), "the Console line is one line") end
+local function run() if line then assert(loadstring(line))() else dofile(arg[1]) end end
 print("run|1")
-dofile(arg[1])
+run()
 local fr = {}
 for f, m in pairs(tl.markers) do table.insert(fr, f) print("marker|" .. f .. "|" .. m.color .. "|" .. m.name .. "|" .. m.duration .. "|" .. m.note) end
 table.sort(fr)
 for k, f in ipairs(fr) do table.insert(tl.tracks[2], packTitle(k, tl.start + f, 120)) end
 print("run|2")
-dofile(arg[1])
+run()
 for _, l in ipairs(out) do print(l) end

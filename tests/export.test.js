@@ -114,6 +114,13 @@ module.exports = { name: 'Export', async run(t) {
   {const empty = path.join(TMP, 'emptyhome'); fs.mkdirSync(path.join(empty, 'Downloads'), { recursive: true });
    const e = spawnSync('lua5.1', [FIX, lf, empty]).stdout.toString();
    t.check(/marker\|60\|Red\|Text style lab: see note\|1\|Couldn't find/.test(e), 'with no texts file, it says so in a red marker at the playhead (the Console may not show it)')}
+  /* Resolve 21 free on Windows has neither io nor bmd.readfile: the red marker points to the Console line, which works. */
+  {const nr = spawnSync('lua5.1', [FIX, lf, home, 'mac', '', 'noread']).stdout.toString();
+   t.check(/marker\|60\|Red\|Text style lab: see note\|1\|Resolve won't let this script open/.test(nr) && /Copy for the Console/.test(nr), 'with no way to open files, a red marker says to use Copy for the Console')
+   const cl = path.join(TMP, 'console.txt'); fs.writeFileSync(cl, await q.evaluate(() => __lab.consoleLine()));
+   const cr = spawnSync('lua5.1', [FIX, cl, path.join(TMP, 'emptyhome'), 'mac', '', 'console']), co = cr.stdout.toString();
+   const cm = co.split('\n').filter(l => l.startsWith('marker|')).map(l => l.split('|')).sort((a, b) => a[1] - b[1]);
+   t.check(cr.status === 0 && /Filled 3 of 3/.test(co) && cm.length === marks.length && co.split('\n').filter(l => l.startsWith('set|')).join('\n') === sets.map(s => s.join('|')).join('\n'), `the one-line Console paste (${(fs.statSync(cl).size / 1024).toFixed(0)} KB, no files) adds the same markers and fills the same as the texts file${cr.status ? ': ' + cr.stderr.toString().slice(0, 300) : ''}`)}
   t.check(/Filled 3 of 3/.test(o), 'the script reports every text filled (in the Console, with no window, which the free version refuses)');
   t.check(/Still to place: .* at 0:01\.0/.test(o), 'run 1 lists the texts to place, with times to a tenth of a second');
   t.check(/trim to/.test(o), 'and says which titles to trim to their marker');

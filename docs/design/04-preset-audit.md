@@ -22,11 +22,12 @@ footage, no warning on a look's own words).
 Yellow accents stay yellow on every footage (a choice: they are the house accent).
 
 1. **Long script accents keep the hierarchy.** A script is for 1 to 3 words; an accent line longer than 3 words or 18
-   letters keeps its accent color in the title's font instead (the accent panel says so).
+   letters keeps its accent color in the title's font instead (the accent panel says so), on every look.
 2. **No hard shadow behind a script accent.** Retro shadow and other hard or long shadows give a script accent a soft
    shadow instead, in the preview and in Resolve.
-3. **Outlined looks on light footage** (Comic outline) fill their letters with the accent color, since a white fill
-   vanishes into light footage.
+3. **Light footage keeps white and yellow.** Creators mostly use white and yellow text on every footage, so on light
+   footage the letters stay light and get a dark edge: an outline on heavy fonts, a soft dark halo on the rest, and a
+   dark hard shadow on retro looks. Text no longer turns dark on light footage.
 4. **Long tracked subtext.** Wide letter spacing drops to 0.02 em on a subtext longer than 4 words.
 5. **Lead-in looks** (Lead-in + big word, Step label, Serif + mono) show a tip under Line 3 when it runs past 4 words:
    keep it short, like "STEP 01".

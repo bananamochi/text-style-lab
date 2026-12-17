@@ -489,9 +489,10 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
               <p class="small" id="osHow"></p>
               <p class="small" style="margin:4px 0 0">Copy the script in <b>3 Script for Resolve</b> into <b>Fusion/Scripts/Utility</b>, next to that Templates folder.</p></details></li>
           <li><b>Download your texts.</b> One small file with the words, fonts, colors, sizes and places of every text in this video. It saves to Downloads; leave it there.
-            <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download your text</button></div>
+            <div class="prow" style="justify-content:flex-start;margin-top:8px"><button class="primary big" id="setBtn">Download your text</button><button id="conBtn">Copy for the Console</button></div>
             <p class="small hidden" id="noVidNote" style="margin:6px 0 0">No video loaded, so the colors suit the sample footage. Load your video first and the colors suit it, as the preview shows.</p></li>
-          <li><b>Add the markers.</b> In Resolve, open the timeline with your video (1080 x 1920) and choose <b>Workspace</b>, <b>Scripts</b>, <b>Text style lab - fill titles</b>. It adds a marker for each text, named for its look and as long as it shows. Open <b>Workspace</b>, <b>Console</b> to read what it did: the free version shows its report there.</li>
+          <li><b>Add the markers.</b> In Resolve, open the timeline with your video (1080 x 1920) and choose <b>Workspace</b>, <b>Scripts</b>, <b>Text style lab - fill titles</b>. It adds a marker for each text, named for its look and as long as it shows. Open <b>Workspace</b>, <b>Console</b> to read what it did: the free version shows its report there.
+            <br><span class="small">If a red marker says Resolve won't let the script open your texts: choose <b>Copy for the Console</b> above, then in Resolve open <b>Workspace</b>, <b>Console</b>, choose <b>Lua</b>, paste and press Enter. Paste it again in step 6.</span></li>
           <li><b>Drop in the titles.</b> On the Edit page, open <b>Effects</b>, then <b>Titles</b>. Drag the look named on each marker onto a track above your video at that marker, and trim it to the marker.</li>
           <li><b>Run the script again.</b> It fills every title with your words, fonts, colors, sizes, places and effects. Each line is its own text: retype it in the Inspector and it keeps its style.</li>
         </ol>
@@ -721,7 +722,7 @@ function ranked(pool){
     const t=x.title,L=layersOf(t),sc=sceneFor(TOPS[place(x)],300),k=sc.kind,why=[];let v=six.has(x.id)?1:.4;
     const own=!!(L.bg||['outline','routline','sticker','double'].includes(L.edge)),darkText=!isLight(t.color);
     if(k==='busy'){if(own){v+=L.bg?1.2:2;why.push('Has its own '+(L.bg?'background':'outline')+', so it stays clear on busy footage.')}else{v+=.3;why.push('Gets an outline and soft shadow to stay clear on busy footage.')}}
-    if(k==='light'){if(own||darkText){v+=1.5;why.push(darkText&&!L.bg?'Dark letters, made for light footage like yours.':'Its '+(L.bg?'background':'outline')+' keeps it clear on light footage.')}else v-=1}
+    if(k==='light'){if(own){v+=1.5;why.push('Its '+(L.bg?'background':'outline')+' keeps it clear on light footage.')}else if(darkText)v-=.5;else{v+=.3;why.push('Keeps light letters with a dark edge, clear on light footage.')}}
     if(k==='dark'){if(!L.bg&&!darkText){v+=1;why.push(L.sh==='glow'?'A glow look, made for dark footage like yours.':'Light letters that stand out on dark footage like yours.')}if(darkText&&!L.bg)v-=1}
     if(calm&&place(x)===calm){v+=1;why.push(`Sits in the calmest part of your video (${calm==='bottom'?'lower':calm}).`)}
     if(vpal&&[t.color,t.box,t.hl,t.shc,t.fxc,t.stroke].some(c=>['accent','tint','deep'].includes(c))){v+=.5;if(why.length<2)why.push('Uses a color from your video.')}
@@ -912,7 +913,7 @@ function withAcc(T,title){
     else{if(A.hl){A.color=A.hl;delete A.hl}delete A.font;delete A.w;delete A.i;A.scale=1;if(!A.color||A.color==='ink')A.color=BUTTER}}
   /* A script is for 1 to 3 words: a longer accent line shrinks below the rest of the title and loses the hierarchy,
      so it keeps its color in the title's font instead. */
-  if(A&&A.font&&SCRIPT.includes(A.font)&&!ownScript(T)&&isLongAcc(A.text)){delete A.font;delete A.w;delete A.i;A.scale=1;A._long=1}
+  if(A&&A.font&&SCRIPT.includes(A.font)&&isLongAcc(A.text)){delete A.font;delete A.w;delete A.i;A.scale=1;A._long=1}
   if(A&&T.accC&&!cardView){if(A.hl)A.hl=T.accC;else A.color=T.accC}
   else if(A&&!A.hl)accContrast(T,A);
   return Object.assign({},T,{acc:A})}
@@ -930,10 +931,9 @@ function simplePresets(r,sc){const base=curRec(),B=adapt(base,'title',sc.kind),C
   const A=B.acc,ac=A?C(A.hl||A.color):null;
   const out=[{name:'Original',orig:1,simple:1,dots:[B.box?C(B.box):C(B.color),ac].filter(Boolean)}];
   const sets=B.box?[['White',ink,'#ffffff'],['Cream',ink,'#f6efe3'],['Butter',ink,BUTTER],[cc[0],ink,pastel]]
-    :sc.kind==='light'?[['Ink + gold',ink,'#8a5e00'],['Ink',ink,A&&A.hl?BUTTER:ink],[cc[0],ink,A&&A.hl?pastel:deep]]
     :[['White + yellow','#ffffff',BUTTER],['White','#ffffff','#ffffff'],['Cream','#f6efe3','#f2c14e'],[cc[0],'#ffffff',A&&A.hl?fromHsv(h,.62,.98):pastel]];
   /* A white highlight next to white letters blurs together: no plain White preset on a highlight. */
-  sets.filter(([n])=>!(A&&A.hl&&n==='White')).forEach(([n,t,a])=>out.push({name:n,simple:1,t,a,box:!!B.box,s:B.box?null:sc.kind==='light'?ink:n==='Cream'?'#f6efe3':'#ffffff',dots:B.box?[a,t]:[t,a]}));
+  sets.filter(([n])=>!(A&&A.hl&&n==='White')).forEach(([n,t,a])=>out.push({name:n,simple:1,t,a,box:!!B.box,s:B.box?null:n==='Cream'?'#f6efe3':'#ffffff',dots:B.box?[a,t]:[t,a]}));
   return out}
 const SERIFS=['Playfair Display','Instrument Serif','EB Garamond','Aboreto','Special Elite','Roboto Slab','Fraunces','DM Serif Display','Courier Prime'];
 function lookKind(r){const t=r.title,L=layersOf(t);if(L.bg==='marker')return'marker';if(L.bg||r.panel)return'box';if(L.edge&&L.edge!=='hollow')return'outline';
@@ -1948,7 +1948,7 @@ const winBat=()=>[
  '    reg add "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts" /v "%%~nF (TrueType)" /t REG_SZ /d "%FD%\\%%~nxF" /f >nul',
  '    echo Font installed: %%~nxF',
  '  ) || (set "BUSY=1"& echo Font in use, not updated: %%~nxF)',')',
- 'if "%BUSY%"=="1" (echo.& echo Some fonts are in use. Close DaVinci Resolve (or restart Windows if it still says so) and run this installer again to update them.& echo.)',
+ 'if "%BUSY%"=="0" goto fontsdone','echo.','echo Some fonts are in use. Close DaVinci Resolve, or restart Windows if it still says so, and run this installer again to update them.','echo.',':fontsdone',
  'set "DEST=%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles"',
  'if not exist "%DEST%" mkdir "%DEST%"',
  'xcopy /E /I /Y /Q "'+ZF.titles+'" "%DEST%" >nul',
@@ -1995,6 +1995,11 @@ $('refBtn').onclick=()=>{refPng().toBlob(async bl=>{
   const name='text-reference-1080x1920.png';
   if(dl){try{await dl.save({filename:name,data:bl});$('copied').textContent='Saved.'}catch(e){$('copied').textContent=e&&e.code==='declined'?'Not saved.':e&&e.code==='rate_limited'?'A save is already waiting. Try again in a moment.':"Saving isn't available in this view. Open the page in a browser on a computer to save it."}return}
   const u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);$('copied').textContent='Downloading.'},'image/png')};
+/* One line for Resolve's Console: the texts and the script together, for a Resolve that won't let scripts open files.
+   Strings escape their newlines, so joining the lines keeps every word as it was. */
+const consoleLine=async()=>'TSL_TEXTS='+dataFile(await textsData()).trim().replace(/\n\s*/g,' ')+'; (loadstring or load)('+luaStr(fillScript())+')(); TSL_TEXTS=nil';
+const copyText=t=>navigator.clipboard.writeText(t).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)throw 0});
+$('conBtn').onclick=async()=>{if(!st.items.some(i=>!isHidden(i)))return;$('conBtn').disabled=true;try{await copyText(await consoleLine());$('copied').textContent='Copied. In Resolve: Workspace, Console, Lua, then paste and press Enter.'}catch(e){$('copied').textContent='Copying was blocked here. Use Download your texts instead.'}finally{$('conBtn').disabled=false}};
 $('copy').onclick=()=>{saveCur();navigator.clipboard.writeText(templateSetting(tplName(),textData(tplName(),curItem()))).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy title',2000)},()=>{$('copy').textContent='Copying was blocked here. Use the steps above instead.'})};
 
 /* drag */
@@ -2105,7 +2110,7 @@ function dvShow(){const f=$('dvFrame'),m=+$('dvMix').value,on=!!dvc.url;$('phone
 $('dvFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(dvc.url)URL.revokeObjectURL(dvc.url);dvc.url=URL.createObjectURL(f);const im=$('dvFrame');im.onload=()=>{const r=im.naturalWidth/im.naturalHeight;if(Math.abs(r-9/16)>.02)toast(`That frame is ${im.naturalWidth} x ${im.naturalHeight}, not 9:16, so it won't line up. Export it from a 1080 x 1920 timeline.`)};im.src=dvc.url;dvShow()});
 $('dvClear').onclick=()=>{if(dvc.url)URL.revokeObjectURL(dvc.url);dvc.url=null;$('dvFrame').removeAttribute('src');dvShow()};
 $('dvMix').oninput=dvShow;$('dvMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{dvc.mode=b.dataset.m;dvShow()});dvShow();
-window.__lab={TUNING,ink:()=>{const L=$('layer').getBoundingClientRect(),k=1080/L.width;return [...spans].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(sp=>({role:sp._role,px:parseFloat(sp.style.fontSize),box:!!(sp._spec&&sp._spec.box),lines:inkLines(sp).map(l=>[(l.top-L.top)*k,(l.bot-L.top)*k])}))},runs:()=>spans.flatMap(sp=>textLines(sp).map(L=>({t:L.c.map(o=>o.ch).join(''),cx:Math.round((L.x0+L.x1)/2),cy:Math.round(L.cy)}))),picks:()=>picks().four.map(x=>x.r.name),key:()=>drawKey(),lua:()=>fillScript(),data:async()=>dataFile(await textsData()),template:nm=>{saveCur();nm=nm||tplName();return templateSetting(nm,textData(nm,curItem()))},tplName,fonts:()=>titleFonts(),packFiles:()=>({bat:winBat(),cmd:macCmd(),readme:packReadMe()}),spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,checks:()=>[...$('checks').children].map(l=>l.textContent)};
+window.__lab={TUNING,ink:()=>{const L=$('layer').getBoundingClientRect(),k=1080/L.width;return [...spans].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(sp=>({role:sp._role,px:parseFloat(sp.style.fontSize),box:!!(sp._spec&&sp._spec.box),lines:inkLines(sp).map(l=>[(l.top-L.top)*k,(l.bot-L.top)*k])}))},runs:()=>spans.flatMap(sp=>textLines(sp).map(L=>({t:L.c.map(o=>o.ch).join(''),cx:Math.round((L.x0+L.x1)/2),cy:Math.round(L.cy)}))),picks:()=>picks().four.map(x=>x.r.name),key:()=>drawKey(),lua:()=>fillScript(),data:async()=>dataFile(await textsData()),consoleLine,template:nm=>{saveCur();nm=nm||tplName();return templateSetting(nm,textData(nm,curItem()))},tplName,fonts:()=>titleFonts(),packFiles:()=>({bat:winBat(),cmd:macCmd(),readme:packReadMe()}),spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,checks:()=>[...$('checks').children].map(l=>l.textContent)};
 }
 </script>
 <script type="text/plain" id="fillLua">
@@ -2119,6 +2124,7 @@ window.__lab={TUNING,ink:()=>{const L=$('layer').getBoundingClientRect(),k=1080/
 -- It reports in the Console (Workspace > Console): the free version doesn't let scripts open windows. If something
 -- stops it, it also adds a red marker at the playhead saying why (it goes away on the next run).
 -- Resolve gives its scripts no io library, so files are found and read with Resolve's own bmd.readdir and bmd.readfile.
+-- If Resolve has neither, the app's "Copy for the Console" pastes the texts and this script in one line instead.
 
 local DATA = "Text style lab texts"
 
@@ -2190,11 +2196,14 @@ local function newest()
   local p = dir .. sep .. DATA .. ".txt"
   if exists(p) then return p end
 end
-local path = newest()
+-- Pasted in the Console with the app's "Copy for the Console", the texts come with the script.
+local pasted = type(TSL_TEXTS) == "table" and TSL_TEXTS or nil
+local path = pasted and "the texts you pasted" or newest()
 if not path then stop("Couldn't find \"" .. DATA .. ".txt\" in " .. dir .. ".\n\nIn Text style lab, choose Export, then Download your texts. Leave the file in Downloads and run this again.") return end
 print("Text style lab: reading " .. path)
 -- The file is one plain Lua table. Resolve's reader first; with io (outside Resolve), as data with nothing in reach.
-local okData, data = pcall(function() return bmd.readfile(path) end)
+local okData, data = true, pasted
+if not pasted then okData, data = pcall(function() return bmd.readfile(path) end) end
 if not (okData and type(data) == "table") then
   okData, data = pcall(function()
     local f = io.open(path, "rb") local src = f:read("*a") f:close()
@@ -2203,7 +2212,10 @@ if not (okData and type(data) == "table") then
     return chunk()
   end)
 end
-if not okData or type(data) ~= "table" or type(data.texts) ~= "table" then stop("The file " .. path .. " isn't a Text style lab texts file. Download your texts from the app again.") return end
+if not okData or type(data) ~= "table" or type(data.texts) ~= "table" then
+  if not (io or (bmd and bmd.readfile)) then stop("Resolve won't let this script open " .. path .. ".\n\nIn Text style lab, choose Export, then Copy for the Console. In Resolve open Workspace > Console, choose Lua, paste and press Enter.") return end
+  stop("The file " .. path .. " isn't a Text style lab texts file. Download your texts from the app again.") return
+end
 local texts = data.texts
 
 local fps = tonumber(tl:GetSetting("timelineFrameRate")) or data.fps or 30
