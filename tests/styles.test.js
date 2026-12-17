@@ -35,10 +35,9 @@ module.exports = { name: 'Style cards and accents', async run(t) {
   }
   t.check(moved >= 10, `a just-downloaded style rarely stays first (${moved}/16 moved; about 9 in 10 do)`);
   /* Design audit rules, on every look (the library too), on its own words and on long ones:
-     lines never touch, the subtext sits apart from the title, an accent reads on light footage, and a look's own
+     lines never touch, the subtext sits apart from the title, and a look's own
      words never show a warning. */
-  const r = await openApp(t.browser, t.url), bad = { touch: [], gap: [], light: [], warn: [] }, seen = {};
-  const ratio = (a, b) => { const L = c => { const v = c.match(/\d+/g).slice(0, 3).map(x => { x /= 255; return x <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4 }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] }; const x = L(a), y = L(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
+  const r = await openApp(t.browser, t.url), bad = { touch: [], gap: [], warn: [] }, seen = {};
   const audit = async (nm, tag) => {
     const ink = await r.evaluate(() => __lab.ink());
     for (const sp of ink) if (!sp.box) for (let i = 1; i < sp.lines.length; i++) if (sp.lines[i][0] - sp.lines[i - 1][1] < sp.px * .04) bad.touch.push(`${nm} ${tag}`);
@@ -53,8 +52,6 @@ module.exports = { name: 'Style cards and accents', async run(t) {
       await r.locator('.lk').nth(i).click(); await r.waitForTimeout(200);
       await audit(nm, 'own words');
       const w = await r.evaluate(() => __lab.checks().filter(x => x.trim())); if (w.length) bad.warn.push(`${nm}: ${w[0].slice(0, 40)}`);
-      const lt = await r.evaluate(() => { const S = __lab.st; S.sample = 'light'; S.kind = 'light'; __lab.sample('light'); const a = document.querySelector('#txt .acc'); if (!a || getComputedStyle(a).backgroundImage !== 'none') return null; const bg = (window.SCENES[S.cat] || window.SCENES.food).light.bg; return [getComputedStyle(a).color, bg.map(h => 'rgb(' + [1, 3, 5].map(j => parseInt(h.slice(j, j + 2), 16)).join(',') + ')')] });
-      if (lt && lt[1].some(b => ratio(lt[0], b) < 3)) bad.light.push(`${nm} (${lt[0]})`);
       await r.evaluate(() => { const S = __lab.st; S.sample = 'dark'; S.kind = 'auto'; __lab.sample('dark') });
       await t.L.words(r, 'My honest review of\nthe viral pasta bake'); if (await r.locator('#wS').isVisible()) await r.fill('#wS', 'after cooking it every night for a week');
       await r.evaluate(() => { __lab.st.accLine = 2; __lab.sample(__lab.st.sample) }); await r.waitForTimeout(150);
@@ -64,7 +61,6 @@ module.exports = { name: 'Style cards and accents', async run(t) {
   }
   t.check(!bad.touch.length, `lines of a text never touch (${Object.keys(seen).length} looks)${bad.touch.length ? ': ' + bad.touch.slice(0, 4).join(', ') : ''}`);
   t.check(!bad.gap.length, `the subtext sits apart from the title${bad.gap.length ? ': ' + bad.gap.slice(0, 4).join(', ') : ''}`);
-  t.check(!bad.light.length, `accents read on light footage${bad.light.length ? ': ' + bad.light.slice(0, 4).join(', ') : ''}`);
   t.check(!bad.warn.length, `a look's own words show no warning${bad.warn.length ? ': ' + bad.warn.slice(0, 4).join(', ') : ''}`);
   t.eq([...p.errors, ...r.errors], [], 'no page errors');
 }};

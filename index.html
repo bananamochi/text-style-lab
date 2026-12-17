@@ -19,6 +19,8 @@ h1{font-size:clamp(30px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:
 .stage{display:flex;flex-direction:column;align-items:center;gap:12px;position:sticky;top:16px;width:100%;max-width:min(320px,calc((100vh - 330px) * .5625));min-width:200px;margin:0 auto}
 /* Exactly 9:16 inside: the frame is drawn with a ring shadow, not a border, so it takes no room from the video. */
 .phone{position:relative;width:100%;aspect-ratio:9/16;background:#0d0d0d;overflow:hidden;box-shadow:0 0 0 2px var(--shadow),5px 5px 0 2px var(--shadow);touch-action:none;border-radius:6px}
+.phone #dvFrame{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;z-index:5}
+.phone.cmp #ui,.phone.cmp #sz,.phone.cmp .tag{visibility:hidden}
 .phone video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .scene{position:absolute;inset:0}
 .layer{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}
@@ -342,6 +344,7 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             </g>
           </svg>
         </div>
+        <img id="dvFrame" class="hidden" alt="Frame from Resolve, laid over the preview">
         <span class="tag" id="tag">Sample footage</span>
         <div class="empty" id="empty"><label class="btn primary" for="file">Choose your video<input type="file" id="file" accept="video/*"></label></div>
         <div class="drop hidden" id="drop"></div>
@@ -406,6 +409,7 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <div class="splittip readtip hidden" id="readTip" role="status"><span id="readTipT"></span><button type="button" class="mini" id="readFix"></button></div>
             <div id="wSwrap"><label class="lbl" for="wS">Line 3 <i>(subtitle, optional)</i></label>
             <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext">
+            <p class="small hidden" id="leadNote" style="margin:4px 0 0">This look puts Line 3 above the title as a small lead-in. Keep it short, like "STEP 01" or "TECH TIP 04".</p>
             <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div></div>
             <div id="accWrap">
               <span class="lbl">Accent line</span>
@@ -456,6 +460,14 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <span class="lbl">Footage behind the text</span>
             <div class="seg" role="group" aria-label="Footage behind the text" id="kindPick"><button data-k="auto">Auto</button><button data-k="light">Light</button><button data-k="dark">Dark</button><button data-k="busy">Busy</button></div>
             <p class="small" id="kindNote"></p>
+            <span class="lbl">Compare with Resolve</span>
+            <p class="small" style="margin-top:0">Lay a frame from Resolve over the preview to check they match. In Resolve, put the playhead on a frame with your text. On the Color page, right-click the viewer and choose <b>Grab Still</b>; in the Gallery, right-click the still, choose <b>Export</b> and save it as a PNG. Then put the playhead here on the same moment.</p>
+            <div class="prow" style="justify-content:flex-start"><label class="btn mini" for="dvFile">Load a Resolve frame</label><input type="file" id="dvFile" accept="image/*" class="hidden"><button class="mini hidden" id="dvClear">Remove it</button></div>
+            <div id="dvCtl" class="hidden">
+              <div class="seg" role="group" aria-label="How to compare" id="dvMode" style="margin-top:8px"><button data-m="fade">Fade</button><button data-m="wipe">Wipe</button><button data-m="diff">Difference</button></div>
+              <div class="prow" style="justify-content:flex-start;margin-top:6px"><label for="dvMix" id="dvMixL">Resolve frame</label><input type="range" id="dvMix" min="0" max="100" value="50" style="flex:1"></div>
+              <p class="small" id="dvHint"></p>
+            </div>
             </div>
             <div class="nextrow"><button class="primary big" id="next">Next: Export</button></div>
           </section>
@@ -886,6 +898,7 @@ function defaultAcc(t){const L=t.trim().split('\n').map(x=>x.trim()).filter(Bool
 const accStyleOf=A=>!A?null:A.hl?'hl':A.font&&SCRIPT.includes(A.font)?'script':'color';
 /* The title's accent for this look: the creator's pick (st.acc: words, '' for none; st.accS: script, color or hl),
    else the look's own accent moved onto the last line or word of their title. Box looks have no accent: the box is the accent. */
+const isLongAcc=t=>String(t||'').trim().split(/\s+/).filter(Boolean).length>3||String(t||'').trim().length>18;
 function withAcc(T,title){
   if(T.box)return T.acc?Object.assign({},T,{acc:null}):T;
   const inT=t=>!!t&&title.toLowerCase().includes(t.toLowerCase());
@@ -897,6 +910,9 @@ function withAcc(T,title){
     if(k==='script'){if(!ownScript(T)){const P=scriptFor(T);A.font=P.font;A.w=P.w;A.i=0;A.scale=P.scale}if(A.hl){A.color=A.hl;delete A.hl}if(!A.color||A.color==='ink')A.color=BUTTER}
     else if(k==='hl'){A.hl=A.hl||(A.color&&!['ink','deep'].includes(A.color)?A.color:BUTTER);A.color='ink';delete A.font;delete A.w;delete A.i;A.scale=1}
     else{if(A.hl){A.color=A.hl;delete A.hl}delete A.font;delete A.w;delete A.i;A.scale=1;if(!A.color||A.color==='ink')A.color=BUTTER}}
+  /* A script is for 1 to 3 words: a longer accent line shrinks below the rest of the title and loses the hierarchy,
+     so it keeps its color in the title's font instead. */
+  if(A&&A.font&&SCRIPT.includes(A.font)&&!ownScript(T)&&isLongAcc(A.text)){delete A.font;delete A.w;delete A.i;A.scale=1;A._long=1}
   if(A&&T.accC&&!cardView){if(A.hl)A.hl=T.accC;else A.color=T.accC}
   else if(A&&!A.hl)accContrast(T,A);
   return Object.assign({},T,{acc:A})}
@@ -906,11 +922,8 @@ function accContrast(T,A){
   if(has(T,'marker')){A.color='deep';return}
   const hx=x=>typeof x==='string'&&/^#[0-9a-f]{6}$/i.test(x),rc=x=>{if(hx(x))return x;try{const y=col(x,scNow);return hx(y)?y:null}catch(e){return null}};
   const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]},far=(a,b)=>{if(!a||!b)return a!==b;const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])>=130};
-  /* The accent must also read on the footage behind it (not only differ from the title): yellow on cream fails. */
-  const bgs=T.stroke?[]:((scNow&&scNow.bg)||[]).filter(hx),reads=x=>{const c=rc(x);return !!c&&bgs.every(b=>ratio(c,b)>=3)};
-  const tc=rc(T.color);if(far(rc(A.color||T.color),tc)&&reads(A.color||T.color))return;
-  const C=[BUTTER,'white','accent','tint','deep'];
-  A.color=C.find(k=>far(rc(k),tc)&&reads(k))||C.find(k=>reads(k)&&rc(k)!==tc)||C.find(k=>far(rc(k),tc))||'white'}
+  const tc=rc(T.color);if(far(rc(A.color||T.color),tc))return;
+  A.color=[BUTTER,'white','accent','tint','deep'].find(k=>far(rc(k),tc))||'white'}
 /* Simple color presets for the simplified looks: white plus one accent, cream, and a pastel from the category. */
 function simplePresets(r,sc){const base=curRec(),B=adapt(base,'title',sc.kind),C=k=>col(k,sc),ink='#1d1915';
   const cc=(CATCOL[st.cat]||[['Pastel','#c9b6ff']]).find(([,c])=>hsv(c).s>.3)||CATCOL[st.cat][0],h=hsv(cc[1]).h,pastel=fromHsv(h,.36,1),deep=fromHsv(h,.85,.42);
@@ -1112,7 +1125,9 @@ function build(el,r,sc){
   if(inCard&&!W[0].includes('\n')&&W[0].trim().split(/\s+/).length>=2&&textW(W[0],T)>TUNING.maxLine*.98){W=[balance(W[0],2),W[1]];el._split=1}
   T=withAcc(T,W[0]);
   /* At most 2 fonts per video: with an accent in its own font, the subtext uses the title's font. */
-  const S=TSL.twoFonts(T,adapt(r,'sub',sc.kind));
+  let S=TSL.twoFonts(T,adapt(r,'sub',sc.kind));
+  /* Wide letter spacing suits a short label; on a longer subtext it widens the line until it shrinks too small. */
+  if(S&&S.track>.03&&(W[1]||'').trim().split(/\s+/).length>4)S=Object.assign({},S,{track:.02});
   let host=el,s2=sc;
   if(r.panel){const pc=col(r.panel.color,sc);host=document.createElement('div');host.className='panel';host.style.cssText=`display:flex;flex-direction:column;align-items:center;background:${pc};padding:${r.panel.py||36}px ${r.panel.px||56}px;border-radius:${r.panel.r??32}px`;el.appendChild(host);s2=Object.assign({},sc,{bg:[pc]})}
   const a=lineEl(T,s2);a._set(W[0]);a._spec=T;a._role=isNote()?'On-screen text':'Title';a._text=W[0];a._accText=T.acc&&T.acc.text;host.appendChild(a);const out=[a];
@@ -1129,23 +1144,32 @@ function fitLines(spans){spans.forEach(sp=>{const w=sp.offsetWidth;if(w>TUNING.m
    descenders overflow its line box), and the subtext sits apart from the title, so the two read as two groups. */
 const inkCtx=document.createElement('canvas').getContext('2d');
 function inkLines(sp){
+  /* A tilted text: measure along its own lines, turning each letter's place back by the tilt. */
+  let th=0;try{const h=sp.closest('#txt')||sp.parentElement,m=new DOMMatrix(getComputedStyle(h).transform);th=Math.atan2(m.b,m.a)}catch(e){}
+  const un=(x,y)=>-Math.sin(th)*x+Math.cos(th)*y;
   const runs=[];const walk=n=>{if(n.nodeType===3){const el=n.parentElement,cs=getComputedStyle(el);inkCtx.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
       const bgEl=el.closest('.acc,.ln')||(el===sp?null:null),hasBg=(bgEl&&getComputedStyle(bgEl).backgroundImage!=='none')||cs.backgroundImage!=='none'||(cs.backgroundColor!=='rgba(0, 0, 0, 0)'&&cs.backgroundColor!=='transparent');
       for(let i=0;i<n.data.length;i++){const ch=n.data[i];if(!ch.trim())continue;const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const q=r.getClientRects()[0];if(!q)continue;
         const m=inkCtx.measureText(ch),A=m.fontBoundingBoxAscent,D=m.fontBoundingBoxDescent,k=q.height/((A+D)||1),base=q.top+A*k;
-        runs.push({top:hasBg?q.top:base-m.actualBoundingBoxAscent*k,bot:hasBg?q.bottom:base+m.actualBoundingBoxDescent*k,mid:(q.top+q.bottom)/2,h:q.height})}}
+        /* An outline drawn outside the letters adds half its width. */
+        const ow=(parseFloat(cs.webkitTextStrokeWidth)||0)/2*k;
+        const cy=(q.top+q.bottom)/2,d=un((q.left+q.right)/2,cy)-cy,hh=q.height*Math.cos(th)||q.height;
+        runs.push({top:(hasBg?q.top:base-m.actualBoundingBoxAscent*k-ow)+d,bot:(hasBg?q.bottom:base+m.actualBoundingBoxDescent*k+ow)+d,mid:cy+d,h:hh})}}
     else n.childNodes.forEach(walk)};walk(sp);
   const L=[];runs.sort((a,b)=>a.mid-b.mid).forEach(o=>{const l=L[L.length-1];if(l&&o.mid<l.mid+l.h*.5){l.top=Math.min(l.top,o.top);l.bot=Math.max(l.bot,o.bot)}else L.push({top:o.top,bot:o.bot,mid:o.mid,h:o.h})});
   return L;
 }
 function spaceLines(spans){
   if(!spans.length||!spans[0].isConnected)return;
-  const k=spans[0].getBoundingClientRect().height/(spans[0].offsetHeight||1)||1,px=sp=>parseFloat(sp.style.fontSize)||60;
+  /* Screen px per frame px: from the frame's width (a tilted text's own box is taller than the text). */
+  const k=$('layer').getBoundingClientRect().width/1080||1,px=sp=>parseFloat(sp.style.fontSize)||60;
   spans.forEach(sp=>{
     /* Lines of one text: at least 6% of the font size of clear space; a box per line is meant to touch. */
     if(sp._spec&&sp._spec.box&&sp._spec.perLine)return;
-    for(let n=0;n<4;n++){const L=inkLines(sp);let need=0;for(let i=1;i<L.length;i++)need=Math.max(need,(px(sp)*.06*k-(L[i].top-L[i-1].bot))/k);
-      if(need<=.5||L.length<2)break;const lh=parseFloat(getComputedStyle(sp).lineHeight)||px(sp)*1.04;sp.style.lineHeight=(lh+need/(L.length-1)*1.0+.5)/px(sp)+''}
+    for(let n=0;n<4;n++){const L=inkLines(sp);let need=0;for(let i=1;i<L.length;i++)need=Math.max(need,(px(sp)*.07*k-(L[i].top-L[i-1].bot))/k);
+      if(need<=.5||L.length<2)break;const lh=(L[L.length-1].mid-L[0].mid)/(L.length-1)/k;const v=(lh+need/(L.length-1)+.5)/px(sp);sp.style.lineHeight=v+'';
+      /* The accent is its own inline block with its own line height, so it opens up too (relative to its size). */
+      sp.querySelectorAll('span:not(.ch)').forEach(c=>{c.style.lineHeight=v+''})}
   });
   /* Title and subtext: a clear gap of at least 0.28 of the subtext size, whichever comes first. */
   const order=[...spans].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
@@ -1258,7 +1282,7 @@ function tmUI(){tabUI();
   $('custH').textContent=n?'Edit on-screen text':'Edit title';
   {const W=tuned(curRec()).words||['',''],S=(W[0]||'').split('\n');$('wL1').placeholder=(S[0]||'')+'   (sample)';$('wL2').placeholder=S[1]?S.slice(1).join(' ')+'   (sample)':'Optional';$('wS').placeholder=W[1]?W[1]+'   (sample)':'Optional'}
   $('fontL').textContent=n?'Font':'Title font';
-  $('wSwrap').classList.toggle('hidden',n);$('saveSig').classList.toggle('hidden',n);
+  $('wSwrap').classList.toggle('hidden',n);{const r0=tuned(curRec());$('leadNote').classList.toggle('hidden',!r0.subFirst||(st.wS||'').trim().split(/\s+/).filter(Boolean).length<=4)}$('saveSig').classList.toggle('hidden',n);
   $('nAt').textContent=tfmt(a);
   if(document.activeElement!==$('nDur'))$('nDur').value=d;
   $('nHint').textContent='Move the playhead to the moment, then use the playhead, or drag the clip on the timeline. '+`Suggested: ${noteSugg()} seconds for ${w} word${w===1?'':'s'}, long enough to read twice. Shortest: ${minDur(curItem())} seconds (6 words a second).`;
@@ -1563,7 +1587,7 @@ function renderTune(r){
    $('accWrap').classList.toggle('hidden',!!D.box);
    const [l1,l2]=linesOf(),al=st.accLine;
    document.querySelectorAll('#accLine button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.l===(typed?al:-1));b.disabled=!typed||(b.dataset.l==='1'&&!l1)||(b.dataset.l==='2'&&!l2)});
-   $('accHint').textContent=!typed?`Type your words to choose an accent line.`:!l2?'Add a Line 2 to give one line an accent: a script, a color or a highlight.':al?`Line ${al} is the accent.`:'No accent line.';
+   $('accHint').textContent=!typed?`Type your words to choose an accent line.`:!l2?'Add a Line 2 to give one line an accent: a script, a color or a highlight.':al?`Line ${al} is the accent.`+(A&&A._long?' A script works for 1 to 3 words, so this longer line keeps the accent color in the title font.':''):'No accent line.';
    const as=accStyleOf(A);$('accStyle').classList.toggle('hidden',!A||!typed);
    $('accStyle').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.a===as);b.onclick=()=>{st.accS=b.dataset.a;draw();renderLooksSoon()}});
    const accOn=!!A&&!D.box;$('cAccL').classList.toggle('hidden',!accOn);$('cAcc').classList.toggle('hidden',!accOn);
@@ -1667,6 +1691,9 @@ function richLine(x,sp,opt){
     L.forEach(l=>{const b=rel(l.getBoundingClientRect());x.fillStyle=getComputedStyle(l).backgroundColor;x.beginPath();x.roundRect(b.x,b.y,b.w,b.h,parseFloat(l.style.borderRadius)||0);x.fill()});
     if(!L.length&&p.box){const b=rel(sp.getBoundingClientRect());x.fillStyle=C(p.box);x.beginPath();x.roundRect(b.x,b.y,b.w,b.h,parseFloat(sp.style.borderRadius)||0);x.fill()}
     if(p.acc&&p.acc.hl)sp.querySelectorAll('.acc').forEach(a=>{const b=rel(a.getBoundingClientRect());x.fillStyle=C(p.acc.hl);x.beginPath();x.roundRect(b.x,b.y+b.h*.12,b.w,b.h*.84,parseFloat(a.style.borderRadius)||0);x.fill()})}
+  /* A tilted text: measure along its own lines, turning each letter's place back by the tilt. */
+  let th=0;try{const h=sp.closest('#txt')||sp.parentElement,m=new DOMMatrix(getComputedStyle(h).transform);th=Math.atan2(m.b,m.a)}catch(e){}
+  const un=(x,y)=>-Math.sin(th)*x+Math.cos(th)*y;
   const runs=[];const walk=n=>{if(n.nodeType===3){let off=0;n.data.split('\n').forEach(seg=>{if(seg.trim()){const rg=document.createRange();rg.setStart(n,off);rg.setEnd(n,off+seg.length);runs.push({t:seg,el:n.parentElement,b:rel(rg.getBoundingClientRect())})}off+=seg.length+1})}else n.childNodes.forEach(walk)};walk(sp);
   runs.forEach(R=>{const cs=getComputedStyle(R.el),acc=R.el.classList.contains('acc'),noEdge=acc&&/^0/.test(R.el.style.webkitTextStroke||'');
     x.save();x.font=`${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize)}px ${cs.fontFamily}`;x.textAlign='center';x.textBaseline='middle';
@@ -1810,6 +1837,7 @@ function blockData(B){
   const outline={on:p.stroke&&!scr?1:0,c:p.stroke?rgb(c(p.stroke)):ink,th:r4(p.strokeW||.08)};
   /* A script accent line on an outlined title has no outline; the preview gives it a dark glow instead. */
   const shadow=scr&&p.stroke?{on:1,c:rgb('#1d1915'),x:0,y:0,soft:5,op:1}
+    :scr&&(has(p,'hard')||has(p,'long'))?{on:1,c:[0,0,0],x:0,y:r4(-.03*fpx/1920),soft:4,op:.45}
     :{on:sh?1:0,c:sh&&!p.shadow?rgb(c(p.shc||p.fxc||'ink')):[0,0,0],x:r4(off[0]*k2*fpx/1080),y:r4(-off[1]*k2*fpx/1920),soft:has(p,'hard')||has(p,'long')?0:has(p,'glow')?8:2,op:p.shadow||!sh?0.6:1};
   const bg=A&&A.hl?A.hl:(p.box||(has(p,'marker')?(p.hl||p.fxc):null));
   const box={on:bg?1:0,c:bg?rgb(c(bg)):rgb(c('white')),round:A&&A.hl?.3:p.round?1:.3,eh:A&&A.hl?.12:p.round?.5:.25,ev:A&&A.hl?.06:.12};
@@ -2066,6 +2094,17 @@ new ResizeObserver(()=>document.querySelectorAll('.lk').forEach(b=>b._fit&&b._fi
 itemsInit();$('cat').value=st.cat;$('feel').textContent=FEEL[st.cat]||'';fillLines();
 if(!allLooks().some(r=>r.id===st.look)){st.look=topPick().id;st.tune={};st.y=null}
 loadFonts();renderLooks();fitPhone();
+/* Compare with Resolve: a still exported from Resolve laid over the preview (app buttons and safe zone hidden), as a
+   fade, a wipe or a difference (what matches turns black). Nothing is uploaded or kept. */
+const dvc={url:null,mode:'fade'};
+function dvShow(){const f=$('dvFrame'),m=+$('dvMix').value,on=!!dvc.url;$('phone').classList.toggle('cmp',on);f.classList.toggle('hidden',!on);$('dvCtl').classList.toggle('hidden',!on);$('dvClear').classList.toggle('hidden',!on);
+  f.style.opacity=dvc.mode==='fade'?m/100:1;f.style.mixBlendMode=dvc.mode==='diff'?'difference':'normal';f.style.clipPath=dvc.mode==='wipe'?`inset(0 0 0 ${m}%)`:'none';
+  $('dvMixL').textContent=dvc.mode==='wipe'?'Wipe':dvc.mode==='diff'?'Difference':'Resolve frame';$('dvMix').disabled=dvc.mode==='diff';
+  $('dvHint').textContent=dvc.mode==='diff'?'What matches turns black; whatever differs shows bright. Line up the playhead first, so the footage matches too.':dvc.mode==='wipe'?'Left of the line: the preview. Right of it: Resolve.':'Slide to fade between the preview and Resolve.';
+  $('dvMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===dvc.mode))}
+$('dvFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(dvc.url)URL.revokeObjectURL(dvc.url);dvc.url=URL.createObjectURL(f);const im=$('dvFrame');im.onload=()=>{const r=im.naturalWidth/im.naturalHeight;if(Math.abs(r-9/16)>.02)toast(`That frame is ${im.naturalWidth} x ${im.naturalHeight}, not 9:16, so it won't line up. Export it from a 1080 x 1920 timeline.`)};im.src=dvc.url;dvShow()});
+$('dvClear').onclick=()=>{if(dvc.url)URL.revokeObjectURL(dvc.url);dvc.url=null;$('dvFrame').removeAttribute('src');dvShow()};
+$('dvMix').oninput=dvShow;$('dvMode').querySelectorAll('button').forEach(b=>b.onclick=()=>{dvc.mode=b.dataset.m;dvShow()});dvShow();
 window.__lab={TUNING,ink:()=>{const L=$('layer').getBoundingClientRect(),k=1080/L.width;return [...spans].sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top).map(sp=>({role:sp._role,px:parseFloat(sp.style.fontSize),box:!!(sp._spec&&sp._spec.box),lines:inkLines(sp).map(l=>[(l.top-L.top)*k,(l.bot-L.top)*k])}))},runs:()=>spans.flatMap(sp=>textLines(sp).map(L=>({t:L.c.map(o=>o.ch).join(''),cx:Math.round((L.x0+L.x1)/2),cy:Math.round(L.cy)}))),picks:()=>picks().four.map(x=>x.r.name),key:()=>drawKey(),lua:()=>fillScript(),data:async()=>dataFile(await textsData()),template:nm=>{saveCur();nm=nm||tplName();return templateSetting(nm,textData(nm,curItem()))},tplName,fonts:()=>titleFonts(),packFiles:()=>({bat:winBat(),cmd:macCmd(),readme:packReadMe()}),spans:()=>st.items.map(i=>({id:i.id,...getT(i)})),get st(){return st},sample:k=>{st.sample=k;draw();renderLooks()},tuned,curRec,refPng,checks:()=>[...$('checks').children].map(l=>l.textContent)};
 }
 </script>

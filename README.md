@@ -56,6 +56,10 @@ or None. The accent is a whole line, so in Resolve every line is its own text th
 5. **Run it again:** it fills every pack title that starts within half a second of a marker with its text, and lists
    any still to place or to trim. Each line is its own Text+, so it can be retyped and keeps its style.
 
+**Compare with Resolve** (Place & time tab): load a still exported from Resolve (Color page, Grab Still, then Export
+from the Gallery) and it lies over the preview as a fade, a wipe or a difference (what matches turns black), with the
+app buttons and safe zone hidden. Nothing is uploaded.
+
 Checked against a stand-in for Resolve's scripting API (`tests/fixtures/resolve-mock.lua`); the template format and
 filling a placed title were checked in Resolve 21 (free). Both systems warn before running a downloaded installer;
 the steps say how to allow it, and the folders can be copied by hand.

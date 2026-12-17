@@ -29,6 +29,8 @@ window.TSL = (() => {
     /* A panel behind both lines is the background, so the footage doesn't change the text. */
     if (r.panel) return base;
     if (own) return Object.assign({}, base, own);
+    /* An outlined look with a white or cream fill: on light footage the fill vanishes into it, so it takes the accent color. */
+    if (base.stroke && kind === 'light' && isLight(base.color)) return Object.assign({}, base, { color: 'accent' });
     if (base.box || base.stroke || kind === 'dark') return base;
     const lc = isLight(base.color);
     if (kind === 'light') {
@@ -93,6 +95,8 @@ window.TSL = (() => {
         a.style.textTransform = 'none'; a.style.letterSpacing = '0';
         /* An outline fills in script joins: a script accent in an outlined title gets the dark halo instead. */
         if (spec.stroke) { a.style.webkitTextStroke = '0'; a.style.textShadow = `0 0 ${o(.05)}px #1d1915,0 0 ${o(.16)}px #1d1915` }
+        /* A hard or long offset shadow muddies thin script strokes: a soft one instead. */
+        else if (F.includes('hard') || F.includes('long')) a.style.textShadow = `0 ${o(.03)}px ${o(.1)}px rgba(0,0,0,.45)`;
       }
       if (A.hl) { a.style.background = `linear-gradient(transparent 0 12%,${col(A.hl, s)} 12% 96%,transparent 96%)`; a.style.padding = `0 ${o(.1)}px`; a.style.textShadow = 'none'; a.style.webkitTextStroke = '0'; a.style.borderRadius = o(.08) + 'px' }
       return a;
