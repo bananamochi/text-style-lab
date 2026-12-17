@@ -19,16 +19,21 @@ function checkZip(t, file, label, { multi = false } = {}) {
   for (const s of sets) {
     const src = z[s].data.toString('utf8');
     if (has('lua5.1')) { const ok = luaParses(src); if (ok !== true) bad.push(`${s} is not valid: ${ok}`) }
-    const used = [...src.matchAll(/Font = Input \{ Value = "([^"]+)", \},\s*Style = Input \{ Value = "([^"]+)", \}/g)].map(m => [m[1], m[2]]);
+    const used = [...src.matchAll(/Font = Input \{ Value = "([^"]+)", \},\s*Style = Input \{ Value = "([^"]+)", \}/g)].map(m => [m[1], m[2]])
+      /* Accent fonts set by character styling: { 100, first, last, String = font } then { 109, ..., String = style }. */
+      .concat([...src.matchAll(/\{ 100, \d+, \d+, String = "([^"]+)" \},\s*\{ 109, \d+, \d+, String = "([^"]+)" \}/g)].map(m => [m[1], m[2]]));
     if (!used.length) bad.push(`${s} names no font`);
     const fams = new Set(used.map(u => u[0])); if (fams.size > 2) bad.push(`${s} uses ${fams.size} fonts`);
     for (const [f, st] of used) if (!fonts.some(x => (x.family === f && x.style === st) || (x.legacy[0] === f && x.legacy[1] === st))) bad.push(`${s}: no bundled font for "${f}" ${st}`);
     if (/\.png/i.test(src)) bad.push(`${s} refers to an image`);
     /* Inspector controls and the links between texts point at nodes that exist. */
-    const nodes = new Set([...src.matchAll(/^\t+(\w+) = (?:TextPlus|Merge|Transform) \{/gm)].map(m => m[1]));
+    const nodes = new Set([...src.matchAll(/^\t+(\w+) = (?:TextPlus|Merge|Transform|StyledTextCLS) \{/gm)].map(m => m[1]));
+    const own = new Set([...src.matchAll(/^\t+(\w+) = \{ (?:LINKS_Name|LINKID_DataType)/gm)].map(m => m[1]));
     for (const m of src.matchAll(/SourceOp = "(\w+)"/g)) if (!nodes.has(m[1])) bad.push(`${s}: control on missing node ${m[1]}`);
-    for (const m of src.matchAll(/Expression = "([^"]+)"/g)) for (const r of m[1].matchAll(/\b([A-Za-z]\w*)\.\w+/g)) if (!nodes.has(r[1])) bad.push(`${s}: link to missing node ${r[1]}`);
-    for (const need of ['"Size"', '"Text color"', '"Position"', '"Tilt"']) if (!src.includes(`Name = ${need}`)) bad.push(`${s}: no ${need} control`);
+    for (const m of src.matchAll(/Expression = "([^"]+)"/g)) for (const r of m[1].replace(/Point\(/g, '(').matchAll(/\b([A-Za-z]\w*)\b/g)) if (!own.has(r[1])) bad.push(`${s}: link to missing control ${r[1]}`);
+    /* One editable text: the words sit in a character-styling node, so they can be retyped and keep their accent. */
+    if (!/TitleWords = StyledTextCLS/.test(src)) bad.push(`${s}: words not editable as one text`);
+    for (const need of ['"Size"', '"Color"', '"Font"', '"Outline"', '"Shadow"', '"Position"', '"Tilt"']) if (!src.includes(`Name = ${need}`)) bad.push(`${s}: no ${need} control`);
   }
   if (multi) {
     const e = z['4 Timeline markers.edl']?.data.toString() || '';

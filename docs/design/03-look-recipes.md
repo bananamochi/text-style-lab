@@ -287,11 +287,17 @@ The Text library has two tabs, **Titles** and **On-screen text**, each with a on
 
 Export's **Download title + fonts** zips the title file with the font files it uses (from `fonts/`, static TTFs
 so Resolve finds each weight by its style name; families without typographic names get them added) and a
-"How to install.txt". **Copy title** puts the same file on the clipboard to paste on Resolve's Fusion page. The title file is a Fusion macro of Text+ nodes, one per run of text: each line,
-with the accent word split out so it keeps its own font, color and size (Text+ can only do that inside one node
-through Character Level Styling, which is hard to write into a file reliably). Each run sits where the preview has
-it, so the file matches the preview on a 1080 x 1920 timeline; the macro exposes each run's words in the Inspector.
-Shading: Element 2 outline, 3 shadow, 4 background (Level Line for boxes and per-line caption boxes, Level Text for
-a highlighted word). Shadows and outline thickness are approximate. `resolve-presets/` holds the generated pack (every
+"How to install.txt". **Copy title** puts the same file on the clipboard to paste on Resolve's Fusion page. The title file works like Resolve's own titles (format tested in Resolve 21, free): a
+macro with one Text+ for the title (and one for the subtext), so the words can be retyped in the Inspector and still
+wrap. The accent word is styled inside the text with Character Level Styling, written as Resolve saves it: entries
+`{ code, first, last, ... }` with 0-based character positions (line breaks counted), codes 100 font, 109 style,
+102 size, 2401-2403 color, 2000 element on/off, 2010 and 2300 for a word's background; `Index` picks the element
+(0 fill, 1 outline, 2 shadow, 3 background). A script accent on an outlined title drops the outline and gets a dark
+glow, as in the preview; a highlighted accent gets a background behind the word. Text+ sizes a font by its line
+height (hhea ascent - descent), not its em, so each Size allows for the font's line height (`LINEH`,
+`tools/font-lineheights.py`). The Inspector has Text (words, font, color, size, tracking, line spacing; subtext
+words, font, color), Layout (position, tilt) and Shading (outline, shadow, box). Shading uses controls of the title's
+own that drive Elements 2-4, since Resolve shows an element's controls only while it is selected. Size, Position
+and Tilt are one Transform after the text, so the accent and subtext scale with the title. `resolve-presets/` holds the generated pack (every
 category's 4 looks, and the 3 on-screen text styles in each style's font) with install steps in its README.txt. Not yet checked
 inside Resolve itself: open one file there before sharing the pack widely.
