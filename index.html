@@ -1974,8 +1974,8 @@ const PACK_ZIP='resolve-presets/text-style-lab-resolve-pack.zip';
 const fpsNow=()=>parseFloat(st.fps||'30');
 function tc(f,fps){const n=Math.round(fps),z=x=>String(x).padStart(2,'0');f+=3600*n;return [Math.floor(f/(3600*n)),Math.floor(f/(60*n))%60,Math.floor(f/n)%60,f%n].map(z).join(':')}
 const clean=t=>t.replace(/[^A-Za-z0-9 +'-]/g,' ').replace(/\s+/g,' ').trim();
-/* The template's name: the look's (and "On-screen" for on-screen text), as the pack names its files. */
-const tplName=()=>clean((isNote()?'On-screen ':'')+curRec().name).replace(/\+/g,'and')||'Title';
+/* The template's name: the look's, as the pack names its files. */
+const tplName=()=>clean(curRec().name).replace(/\+/g,'and')||'Title';
 /* Every text on the timeline, in time order, as data for the fill script (one Lua table). */
 async function textsData(){
   saveCur();const cur=st.cur,order=st.items.filter(i=>!isHidden(i)).sort((a,b)=>spanOf(a).at-spanOf(b).at),texts=[];
@@ -1999,6 +1999,7 @@ const winBat=()=>[
  'if "%BUSY%"=="0" goto fontsdone','echo.','echo Some fonts are in use. Close DaVinci Resolve, or restart Windows if it still says so, and run this installer again to update them.','echo.',':fontsdone',
  'set "DEST=%AppData%\\Blackmagic Design\\DaVinci Resolve\\Support\\Fusion\\Templates\\Edit\\Titles"',
  'if not exist "%DEST%" mkdir "%DEST%"',
+ 'if exist "%DEST%\\Text style lab" rmdir /S /Q "%DEST%\\Text style lab"',
  'xcopy /E /I /Y /Q "'+ZF.titles+'" "%DEST%" >nul',
  'echo Titles added to Effects, Titles.',
  'echo.','echo Done. Restart DaVinci Resolve. The looks are in Effects, Titles, Text style lab.','pause',''].join('\r\n');
@@ -2012,6 +2013,7 @@ const macCmd=()=>[
  '  [ -d "$c" ] && BASE+=("$c/Data/Library/Application Support/Fusion")','done',
  'for b in "${BASE[@]}"; do',
  '  mkdir -p "$b/Templates/Edit/Titles"',
+ '  rm -rf "$b/Templates/Edit/Titles/Text style lab"',
  '  cp -Rf "'+ZF.titles+'"/. "$b/Templates/Edit/Titles/"',
  'done',
  'echo "Titles added to Effects, Titles."',

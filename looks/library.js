@@ -310,6 +310,20 @@
       sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } }
   ];
   /* Each category: its 4 styles in order, with sample words [style, title, subtext, accent word]. */
+  /* Preset names: a number, then the group, then what the look shows. The same name is the card in the app, the
+     title in DaVinci's Titles list (sorted by its number) and the line in Export. Looks made for two categories are
+     named for them. */
+  const NAMES = {
+    's-caption': '01 Box - White caption', 'bold-label': '02 Box - Label with italic caption', 'pill-tag': '03 Box - Rounded pill',
+    'big-number': '04 Bold - Tall caps', 'strong-caps': '05 Bold - Caps with long shadow', 's-condensed': '06 Bold - Condensed with script line',
+    's-rounded': '07 Bold - Rounded with script line', 's-highlight': '08 Bold - Highlighted line', 'soft-lowercase': '09 Clean - Lowercase',
+    'editorial-serif': '10 Serif - Classic', 's-lead-big': '11 Serif - Big word with intro', 's-serif-script': '12 Serif - With script line',
+    'date-script': '13 Script - Elegant', 'recipe-card': '14 Handwritten - Casual', 's-marker': '15 Handwritten - Marker',
+    'highlighter': '16 Handwritten - Yellow highlighter', 'comic-outline': '17 Fun - Comic', 'retro-shadow': '18 Fun - Retro',
+    'menu-plaque': '19 Food and Home - Bold serif menu', 'sport-italic': '20 Fitness and Outdoor - Sporty italic',
+    'playful-pet': '21 Pets and Daily - Bubbly', 'mono-step': '22 DIY and Education - Step number', 'serif-mono': '23 Tech and Work - Serif with tech label'
+  };
+  [...LIB, ...STYLES].forEach(r => { if (NAMES[r.id]) r.name = NAMES[r.id] });
   const SIMPLE_CATS = {
     food: [['s-serif-script', 'Sunday\nsoup', 'one pot, 30 min', 'soup'], ['s-marker', 'jasmine\nlatte', 'at home, 5 minutes', 'latte'],
       ['s-rounded', 'salmon\nrice bowl', 'my weeknight dinner', 'rice bowl'], ['s-lead-big', 'Noodles', 'the 10-minute']],
@@ -350,9 +364,9 @@
     const cap = (window.CAPS || {})[F.font] || .7, px = Math.ceil(50 / cap), W = ['the step most people skip', ''], sfx = tag ? '-' + tag : '';
     const base = o => Object.assign({ font: F.font, w: F.w, i: F.i || 0, px, lh: 1.08 }, o), sub = base({ color: 'white', shadow: true });
     return [
-      { id: 'n-plain' + sfx, name: 'Plain text', direction: 'Note', alias: 'Plain', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true }), sub },
-      { id: 'n-caption' + sfx, name: 'Caption box', direction: 'Note', alias: 'Caption box', simple: 1, place: 'bottom', words: W, title: base({ color: 'ink', box: 'white', perLine: 1 }), sub },
-      { id: 'n-highlight' + sfx, name: 'Highlight one word', direction: 'Note', alias: 'Highlight', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true, acc: { text: 'skip', color: 'ink', hl: BUTTER } }), sub }];
+      { id: 'n-plain' + sfx, name: '24 On-screen - Plain', direction: 'Note', alias: 'Plain', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true }), sub },
+      { id: 'n-caption' + sfx, name: '25 On-screen - Box', direction: 'Note', alias: 'Caption box', simple: 1, place: 'bottom', words: W, title: base({ color: 'ink', box: 'white', perLine: 1 }), sub },
+      { id: 'n-highlight' + sfx, name: '26 On-screen - Highlighted', direction: 'Note', alias: 'Highlight', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true, acc: { text: 'skip', color: 'ink', hl: BUTTER } }), sub }];
   };
   window.STYLES = STYLES; window.SIMPLE = {};
   const styleBy = Object.fromEntries(STYLES.map(r => [r.id, r]));
