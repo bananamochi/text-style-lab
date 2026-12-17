@@ -175,6 +175,8 @@ ol.steps li::marker{font-weight:700}
 .morefx{margin-top:18px}
 .splittip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:#fff6d6;font-size:13px;line-height:1.4}
 .splittip span{flex:1 1 180px}
+.readtip{background:#ffe7e2}
+.clip.slow{border-color:#d0442b;border-style:dashed;border-width:2px}
 .morefx>summary{cursor:pointer;font-weight:650;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 16px;border:1.5px solid var(--ink);border-radius:12px;background:var(--card);list-style:none}
 .morefx>summary::-webkit-details-marker{display:none}
 .morefx>summary::after{content:"";width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px);transition:transform .15s}
@@ -399,6 +401,7 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
             <textarea id="wT" rows="2" spellcheck="true" placeholder="Type your title"></textarea>
             <p class="small hint">Enter starts a new line.</p>
             <div class="splittip hidden" id="splitTip" role="status"><span><b>Long line.</b> Titles read faster on 2 shorter lines, and the letters can stay bigger.</span><button type="button" class="mini" id="splitBtn2">Split into 2 lines</button></div>
+            <div class="splittip readtip hidden" id="readTip" role="status"><span id="readTipT"></span><button type="button" class="mini" id="readFix"></button></div>
             <div id="wSwrap"><label class="lbl" for="wS">Subtext <i>(optional)</i></label>
             <input type="text" id="wS" spellcheck="true" placeholder="Type your subtext">
             <div class="seg" role="group" aria-label="Subtext position" id="subPos"><button data-s="above">Above the title</button><button data-s="below">Below the title</button></div></div>
@@ -598,12 +601,19 @@ function itemsInit(){
 }
 function saveCur(){
   stash();const it=curItem();Object.assign(it,pickKeys());
-  if(it.tm!=='note'){const T=tuned(curRec()).title;it.font={font:T.font,w:T.w,i:T.i?1:0}}
+  if(it.tm!=='note'){const R0=tuned(curRec()),T=R0.title;it.font={font:T.font,w:T.w,i:T.i?1:0};it.nfont=noteFontFor(R0)}
 }
+/* On-screen text is small, so it uses the title's font only when that font reads well small. A script, thin display
+   serif or comic/condensed display font hands over to the look's subtext font (or Inter when that isn't a clear sans either), unless the title already uses 2 fonts
+   (an accent in its own font), which keeps the video at 2 fonts. */
+const SMALL_OK=['Inter','Poppins','Montserrat','Nunito','League Spartan','Syne','Roboto Mono','Kalam','Caveat Brush','EB Garamond','Fraunces','Playfair Display'];
+function noteFontFor(R0){const T=R0.title,F={font:T.font,w:T.w,i:T.i?1:0};if(SMALL_OK.includes(T.font)||!R0.sub)return F;
+  const tS=(spans||[]).find(sp=>sp._role==='Title');if(tS&&tS._spec.acc&&tS._spec.acc.font&&tS._spec.acc.font!==T.font&&tS.querySelector('.acc'))return F;
+  const S=R0.sub;return S&&S.font&&S.font!==T.font&&SMALL_OK.includes(S.font)?{font:S.font,w:S.w||400,i:S.i?1:0}:{font:'Inter',w:600,i:0}}
 function applyItem(it){
   const o=clone(it);Object.keys(o).forEach(k=>{if(o[k]===null)delete o[k]});
   Object.assign(st,ITEM_DEF,{tune:{}},o);
-  if(st.tm==='note'){st.mode='one';const T=titleItem();if(T&&T.font)st.noteFont=T.font}
+  if(st.tm==='note'){st.mode='one';const T=titleItem();if(T&&T.font)st.noteFont=T.nfont||T.font}
   if(!st.look||!allLooks().some(r=>r.id===st.look))restore(topPick());
   $('wT').value=st.wT||'';$('wS').value=st.wS||'';
 }
@@ -1074,8 +1084,10 @@ const wordsFor=r=>{const t=st.wT.trim(),s=st.wS.trim();if(!t&&!s)return r.words;
 /* Builds the text block for a recipe into box el. Returns the line spans. */
 /* A look's lines. A look can have a panel behind both lines (r.panel) and can put the subtext above the title (r.subFirst). */
 function build(el,r,sc){
-  el.innerHTML='';const W=wordsFor(r);
+  el.innerHTML='';let W=wordsFor(r);
   let T=adapt(r,'title',sc.kind);
+  /* On a card, a one-line title too wide for this look is shown on 2 balanced lines instead of shrinking. */
+  if(inCard&&!W[0].includes('\n')&&W[0].trim().split(/\s+/).length>=2&&textW(W[0],T)>TUNING.maxLine*.98){W=[balance(W[0],2),W[1]];el._split=1}
   T=withAcc(T,W[0]);
   /* At most 2 fonts per video: with an accent in its own font, the subtext uses the title's font. */
   const S=TSL.twoFonts(T,adapt(r,'sub',sc.kind));
@@ -1094,7 +1106,7 @@ function fitLines(spans){spans.forEach(sp=>{const w=sp.offsetWidth;if(w>TUNING.m
 /* look cards */
 /* Each card shows the look's own accent treatment (a script, a color or a highlight) on the creator's accent word,
    so the cards stay different from each other; the style picked in Customize applies to the look in use only. */
-let cardView=false;
+let cardView=false,inCard=false;
 function card(r,i,why){
   const b=document.createElement('button');b.className='lk';b.setAttribute('aria-pressed',r.id===st.look);
   const y=TOPS[place(r)],sc=sceneFor(y,300);
@@ -1103,14 +1115,15 @@ function card(r,i,why){
   const bgd=document.createElement('div');bgd.style.cssText='position:absolute;inset:0;'+bgCss();L.appendChild(bgd);
   const tb=document.createElement('div');tb.className='tb'+(r.align==='left'?' left':'');tb.style.left='75px';tb.style.right='75px';tb.style.top=y+'px';if(r.rotate)tb.style.transform=`rotate(${r.rotate}deg)`;
   L.appendChild(tb);m.appendChild(L);b.appendChild(m);
-  cardView=r.id!==st.look;let spans;try{spans=build(tb,withPair(r,sc),sc)}finally{cardView=false}
+  cardView=r.id!==st.look;inCard=true;let spans;try{spans=build(tb,withPair(r,sc),sc)}finally{cardView=false;inCard=false}
+  b._split=!!tb._split;
   const meta=document.createElement('div');meta.className='meta';
   meta.innerHTML=`<b></b>`;
   meta.querySelector('b').textContent=r.name;b._why=why||'';
   if(st.tunes&&st.tunes[st.cat+'/'+r.id]){const g=document.createElement('span');g.className='badge';g.textContent='Edited';meta.appendChild(g)}
   if(r.id==='signature'){const g=document.createElement('span');g.className='badge';g.textContent='Your signature';meta.appendChild(g)}
   b.appendChild(meta);
-  b.onclick=()=>pick(r);
+  b.onclick=()=>{const raw=(st.wT||'').trim();if(b._split&&raw&&!raw.includes('\n')&&r.id!==st.look){$('wT').value=balance(raw,2);$('wT').dispatchEvent(new Event('input',{bubbles:true}));toast('Split your title into 2 lines so it fits this style without shrinking.')}pick(r)};
   b._fit=()=>{fitLines(spans);const s=m.clientWidth/1080;const h=tb.offsetHeight;const top=Math.max(0,Math.min(1920-1080,y+h/2-540));L.style.transform=`scale(${s}) translateY(${-top}px)`};
   b.setAttribute('aria-label',`${r.name}: ${wordsFor(r).join(', ')}`);
   return b;
@@ -1225,7 +1238,7 @@ function renderTL(){
   $('ruler').innerHTML=rl;
   let h='';
   for(let v=top;v>=2;v--){h+=`<div class="trk${TR(v).lock?' lockd':''}" data-v="${v}">`+st.items.filter(i=>getT(i).v===v).map(it=>{const t=getT(it),lab=esc(itemLabel(it)),k=it.tm==='note'?'On-screen text':'Title';
-    return `<button type="button" class="clip ${it.tm==='note'?'note':'title'}${tlDrag&&tlDrag.id===it.id?' drag':''}${TR(v).lock?' locked':''}${TR(v).hide?' hid':''}" data-id="${it.id}" aria-pressed="${it.id===st.cur}" style="left:${t.at*pps}px;width:${Math.max(12,t.dur*pps)}px" title="${k}: ${lab}, ${tcOf(t.at)} for ${t.dur} s" aria-label="${k}: ${lab}, starts ${tfmt(t.at)}, ${t.dur} seconds${TR(v).lock?', locked':''}${TR(v).hide?', hidden':''}">${lab}<span class="eg l" data-e="l"></span><span class="eg r" data-e="r"></span></button>`}).join('')+'</div>'}
+    const slow=t.dur<minDur(it)-.001;return `<button type="button" class="clip ${it.tm==='note'?'note':'title'}${slow?' slow':''}${tlDrag&&tlDrag.id===it.id?' drag':''}${TR(v).lock?' locked':''}${TR(v).hide?' hid':''}" data-id="${it.id}" aria-pressed="${it.id===st.cur}" style="left:${t.at*pps}px;width:${Math.max(12,t.dur*pps)}px" title="${k}: ${lab}, ${tcOf(t.at)} for ${t.dur} s" aria-label="${k}: ${lab}, starts ${tfmt(t.at)}, ${t.dur} seconds${TR(v).lock?', locked':''}${TR(v).hide?', hidden':''}${slow?', too quick to read':''}">${lab}<span class="eg l" data-e="l"></span><span class="eg r" data-e="r"></span></button>`}).join('')+'</div>'}
   h+=`<div class="trk v1"><div class="clip vid" style="left:0;width:${(frames.length&&vid.duration?vid.duration:L)*pps}px">${esc(frames.length?(vid.dataset.name||'Your video'):'Sample footage')}</div></div>`;
   $('trks').innerHTML=h;
   $('tlLen').textContent=frames.length&&vid.duration?`${tfmt(vid.duration)} at ${st.fps||'30'} fps`:'Sample timeline';
@@ -1322,7 +1335,7 @@ function renderGhosts(force){
   try{on.forEach(it=>{
     const o=clone(it);Object.keys(o).forEach(k=>{if(o[k]===null)delete o[k]});
     Object.assign(st,ITEM_DEF,{tune:{}},o);
-    if(st.tm==='note'){st.mode='one';const T=titleItem();if(T&&T.font)st.noteFont=T.font}
+    if(st.tm==='note'){st.mode='one';const T=titleItem();if(T&&T.font)st.noteFont=T.nfont||T.font}
     if(!st.look||!allLooks().some(r=>r.id===st.look))return;
     const r=tuned(curRec());if(st.y==null)st.y=TOPS[place(r)];
     const g=document.createElement('div');g.className='ghost'+(st.align==='left'?' left':'');
@@ -1373,6 +1386,11 @@ function checks(){
   /* A one-line title that had to shrink (or is long) reads better on 2 lines: offer to split it at a balanced point. */
   {const raw=(st.wT||'').trim(),tS=(spans||[]).find(sp=>sp._role==='Title'),n=raw.split(/\s+/).filter(Boolean).length;
    const tip=!isNote()&&!!tS&&!raw.includes('\n')&&n>=2&&((tS._shrunk&&tS._shrunk<.9)||(raw.length>22&&n>=3));$('splitTip').classList.toggle('hidden',!tip)}
+  /* Reading time: at most 6 words a second. Offer to lengthen the clip, as far as the next text on its track allows. */
+  {const it=curItem(),need=it?minDur(it):0,d=it?noteDur():0,slow=!!it&&d<need-.001;$('readTip').classList.toggle('hidden',!slow);
+   if(slow){const a=st.nAt||0,hi=Math.min(tlLen(),...others(it,st.v||2).filter(o=>o.at>=a-.01).map(o=>o.at)),can=r1(Math.min(need,hi-a));
+     $('readTipT').innerHTML=`<b>Too quick to read.</b> ${wordsOf(it)} words need at least ${need} s on screen (6 words a second); this shows for ${d} s.`+(can<need?` There's only room for ${can} s before the next text: shorten the words or move that text.`:'');
+     $('readFix').textContent=`Make it ${can} s`;$('readFix').disabled=can<=d+.001;$('readFix').dataset.d=can}}
   let cr=99;spans.forEach(sp=>{let c=sp._cr;if(!sp._own&&frames.length){const B=bbox(sp);if(B){const b=behind(B.x0,B.x1,B.y0,B.y1);if(b)c=Math.min(...b.bg.map(g=>ratio(col(sp._spec.color,scNow),g)))}}cr=Math.min(cr,c)});
   /* A glow or double outline wraps every letter, so it counts as the background when it contrasts with the text. Plain drop shadows don't. */
   const halo=spans.filter(sp=>!sp._own&&(has(sp._spec,'glow')||has(sp._spec,'double'))).every(sp=>ratio(col(sp._spec.color,scNow),col(has(sp._spec,'glow')?(sp._spec.shc||sp._spec.fxc||'accent'):sp._spec.fxc,scNow))>=TUNING.minContrast);
@@ -1656,6 +1674,7 @@ $('addNote').onclick=addNote;$('addTitle').onclick=addTitle;$('delItem').onclick
 new ResizeObserver(()=>renderTL()).observe($('lanes'));
 vid.addEventListener('timeupdate',movePh);vid.addEventListener('durationchange',()=>renderTL());
 $('fps').value=st.fps||'30';$('fps').onchange=e=>{st.fps=e.target.value;st.fpsSet=1;expUI();renderTL();save()};
+$('readFix').onclick=e=>{const d=+e.currentTarget.dataset.d;if(!(d>0))return;pushUndo();st.nDur=d;draw();say(`Now ${d} seconds, long enough to read.`)};
 $('splitBtn2').onclick=()=>{const raw=(st.wT||'').trim();if(!raw)return;$('wT').value=balance(raw,2);$('wT').dispatchEvent(new Event('input',{bubbles:true}));$('wT').focus()};
 $('nAtSet').onclick=()=>{const it=curItem(),f=nearFree(it,r1(tNow()),noteDur(),st.v||2);if(f===null){say('No room for this text there.');return}st.nAt=f;draw()};
 $('nDur').oninput=e=>{const v=parseFloat(e.target.value);st.nDur=v>0?Math.min(20,v):null;draw()};
@@ -1979,7 +1998,10 @@ vid.addEventListener('loadeddata',async()=>{
   vid.classList.remove('hidden');$('empty').classList.add('hidden');$('tag').classList.add('hidden');$('clearVid').classList.remove('hidden');
   frames=await sampleFrames();const vc=videoColors(frames);vpal=vc.pal;vtop=vc.top;
   detectFps().then(f=>{if(!st.fpsSet){st.fps=f||'30';$('fps').value=st.fps;renderTL();expUI();save()}});
-  $('vidName').textContent=(vid.dataset.name||'Your video')+(vpal?'':' (few strong colors, so the looks use soft defaults)');
+  const ar=vid.videoWidth/vid.videoHeight,shape=!ar||Math.abs(ar-9/16)<.03?'':ar>1.05?'landscape':ar>.95?'square':'not 9:16';
+  $('vidName').textContent=(vid.dataset.name||'Your video')+(shape?` · ${shape}, so the preview shows the middle 9:16`:'')+(vpal?'':' (few strong colors, so the looks use soft defaults)');
+  $('vidName').title=$('vidName').textContent;
+  if(shape)toast(`Your video is ${shape==='not 9:16'?'not 9:16':shape} (${vid.videoWidth}x${vid.videoHeight}). The preview shows its middle 9:16; set your Resolve timeline to 1080x1920 to match.`);
   if(!Object.keys(st.tune).length&&!st.moved)restore(topPick());renderLooks();draw();
 });
 /* The video's frame rate, read by playing a few frames silently and timing them (browsers don't report it).
