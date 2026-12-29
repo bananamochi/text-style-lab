@@ -7,7 +7,7 @@ from fontTools.ttLib import TTFont
 NEED = {  # family: [(italic, weight)]; the client-approved fonts, at the weights the looks use (and the font menu offers)
  'DM Sans':[(0, 500), (0, 600), (0, 700)],
  'Manrope':[(0, 500), (0, 600), (0, 800)],
- 'Albert Sans':[(0, 500), (0, 700), (0, 900)],
+ 'Albert Sans':[(0, 500), (0, 700), (0, 900), (1, 500)],
  'Poppins':[(0, 500), (0, 600), (0, 800)],
  'Quicksand':[(0, 600), (0, 700)],
  'Outfit':[(0, 500), (0, 800)],
@@ -25,7 +25,7 @@ NEED = {  # family: [(italic, weight)]; the client-approved fonts, at the weight
  'Pacifico':[(0, 400)],
  'Parisienne':[(0, 400)],
  'Lobster':[(0, 400)],
- 'Kode Mono':[(0, 500)],
+ 'Kode Mono':[(0, 500), (0, 700)],
  'VT323':[(0, 400)],
 }
 WN = {300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'}

@@ -7,6 +7,7 @@ window.FONTFILES={
   "Manrope|500|0": "Manrope-Medium.ttf",
   "Manrope|600|0": "Manrope-SemiBold.ttf",
   "Manrope|800|0": "Manrope-ExtraBold.ttf",
+  "Albert Sans|500|1": "AlbertSans-MediumItalic.ttf",
   "Albert Sans|500|0": "AlbertSans-Medium.ttf",
   "Albert Sans|700|0": "AlbertSans-Bold.ttf",
   "Albert Sans|900|0": "AlbertSans-Black.ttf",
@@ -41,6 +42,7 @@ window.FONTFILES={
   "Parisienne|400|0": "Parisienne-Regular.ttf",
   "Lobster|400|0": "Lobster-Regular.ttf",
   "Kode Mono|500|0": "KodeMono-Medium.ttf",
+  "Kode Mono|700|0": "KodeMono-Bold.ttf",
   "VT323|400|0": "VT323-Regular.ttf"
  },
  "licenses": {

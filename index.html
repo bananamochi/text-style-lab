@@ -414,7 +414,7 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
               <span class="lbl">Accent line</span>
               <div class="seg" role="group" aria-label="Accent line" id="accLine"><button data-l="1">Line 1</button><button data-l="2">Line 2</button><button data-l="0">None</button></div>
               <p class="small" id="accHint"></p>
-              <div class="seg" role="group" aria-label="Accent style" id="accStyle"><button data-a="script">Script</button><button data-a="color">Same font</button><button data-a="hl">Highlight</button></div>
+              <div class="seg" role="group" aria-label="Accent style" id="accStyle"><button data-a="color">Yellow</button><button data-a="hl">Highlight</button></div>
               <span class="lbl" id="cAccL">Accent color</span>
               <div class="sw" id="cAcc"></div>
             </div>
@@ -527,7 +527,7 @@ const TUNING={
   /* Letter-size rule: capital letters at least 2% of the frame height (38.4 px on 1080 x 1920). */
   minCapPx:38.4,
   /* Widest a line may be, in px on 1080 x 1920 (the safe zone is 841 wide). */
-  maxLine:820,
+  maxLine:696,
   /* Text+ Size for 1 px of font size on a 1080 x 1920 timeline, for a font with a line height of 1.22 em
      (Montserrat). Other fonts scale by their line height: see LINEH and dvSizeOf. */
   dvSize:1/706,
@@ -536,7 +536,7 @@ const TUNING={
 };
 const FEEL={"books":"Storytelling and reactions. Think book covers, setlists and hot takes.","home":"Calm, clean and natural. Think soft labels and tidy lists.","gardening":"Fresh and organic. Soft serifs and handwritten notes.","diy":"Handmade and hands-on. Think markers, labels and step numbers.","food":"Warm and appetizing. Think recipe cards, handwritten notes and bold steps.","pets":"Playful and friendly. Text can sound like your pet.","outdoor":"Adventurous and editorial. Think postcards, maps and trail signs.","tech":"Clean and techy. Think specs, mono fonts and condensed labels.","education":"Clear and structured. Easy to read first, styled second.","work":"Confident and professional. Clean sans and bold numbers.","money":"Clear and trustworthy. Bold numbers, plain words.","relationships":"Warm and personal. Scripts and soft serifs for special moments.","fitness":"Energetic for workouts, calm for wellness. Match your pace.","beauty":"Soft, elegant and cute. Think magazine serifs and pretty scripts.","daily":"Casual and personal. Like a diary or a text to a friend."};
 const ORDER=['food','beauty','fitness','pets','home','books','gardening','diy','outdoor','tech','education','work','money','relationships','daily'];
-/* Text sits centered in the safe zone (x 470); these are the tops of the three places. */
+/* Text sits centered on the frame (x 540), and its lines stay narrow enough to keep inside the safe zone (x 189-891); these are the tops of the three places. */
 const TOPS={top:300,middle:700,bottom:1100};
 /* Style layers: pick up to one from each group and stack them. */
 const GROUPS=[['bg','Background',[['box','Box'],['pill','Pill'],['marker','Highlighter']]],
@@ -555,7 +555,7 @@ const capOf=f=>(window.CAPS[f]||.7);
 const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
 /* ---------- state ---------- */
-let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:470,y:null,align:'center',sample:'dark',more:false,sz:false,ui:true,tm:'title',nAt:0,nDur:null};
+let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',more:false,sz:false,ui:true,tm:'title',nAt:0,nDur:null};
 try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);st.stage=st.stage===3?1:0;st.mode=st.tm==='note'?'one':'two';st.pair=null;st.concept='';if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={};
   /* Colors saved before the house colors (they came from the footage) are dropped once, so every look shows its own yellow. */
   if(st.colorsV!==1){const CK=['color','subColor','panelColor','cBg','cEdge','cSh','cDbl','mine','subAuto','accC','base','subBase','preset','halo'],clean=t=>{if(t)CK.forEach(k=>delete t[k])};
@@ -573,7 +573,7 @@ const TM_KEYS=['look','tune','x','y','align','wT','wS','acc','accS','accLine','m
 /* The texts on the video's timeline: one title and any number of notes, each with its own words, look,
    place, start and length. The one being edited lives in st; the others wait in st.items. */
 const ITEM_KEYS=TM_KEYS.concat(['tm','nAt','nDur','noteFont','v']);
-const ITEM_DEF={look:null,tune:{},x:470,y:null,align:'center',wT:'',wS:'',acc:undefined,accS:undefined,accLine:undefined,mode:'two',more:false,dir:'all',moved:false,tm:'title',nAt:0,nDur:null,noteFont:undefined,v:2};
+const ITEM_DEF={look:null,tune:{},x:540,y:null,align:'center',wT:'',wS:'',acc:undefined,accS:undefined,accLine:undefined,mode:'two',more:false,dir:'all',moved:false,tm:'title',nAt:0,nDur:null,noteFont:undefined,v:2};
 const pickKeys=()=>clone(Object.fromEntries(ITEM_KEYS.map(k=>[k,st[k]===undefined?null:st[k]])));
 const curItem=()=>st.items.find(i=>i.id===st.cur);
 const titleItem=()=>st.items.find(i=>i.tm!=='note');
@@ -640,7 +640,7 @@ function delItem(){
 /* Long enough to read twice: about 1 second per 3 words, plus 1, and never under 2. */
 /* Measures a line in its font without needing it on the page (cards are built off the page). */
 const mctx=document.createElement('canvas').getContext('2d');
-function textW(t,T){mctx.font=`${T.i?'italic ':''}${T.w||400} ${T.px}px "${T.font}"`;return mctx.measureText(T.caps?t.toUpperCase():t).width+(T.box?T.px*.5:0)}
+function textW(t,T){mctx.font=`${T.i?'italic ':''}${T.w||400} ${T.px}px "${T.font}"`;const u=T.caps?t.toUpperCase():t;return mctx.measureText(u).width+(T.track||0)*T.px*u.length+(T.box?T.px*(T.round?.9:.5):0)}
 function balance(t,n){const w=t.trim().split(/\s+/);if(w.length<n)return w.join('\n');const tot=t.length,L=[];let cur=[];
   w.forEach(x=>{cur.push(x);if(L.length<n-1&&cur.join(' ').length>=tot/n*(1-.15)){L.push(cur.join(' '));cur=[]}});if(cur.length)L.push(cur.join(' '));return L.join('\n')}
 const noteWords=()=>((st.wT||'').trim()+' '+(isNote()?'':(st.mode==='two'?st.wS||'':''))).trim().split(/\s+/).filter(Boolean).length||(isNote()?noteLooks()[0].words[0].split(' ').length:3);
@@ -873,7 +873,7 @@ function scriptFor(T){const f=T.font,w=T.w||400;if(CURSIVE.includes(f))return{fo
 const ownScript=T=>T.acc&&T.acc.font&&SCRIPT.includes(T.acc.font);
 /* With the creator's own words, the accent starts on the last line, or the last word of a one-line title. */
 function defaultAcc(t){const L=t.trim().split('\n').map(x=>x.trim()).filter(Boolean);if(L.length>1)return L[L.length-1];const w=L[0]?L[0].split(/\s+/):[];return w.length>1?w[w.length-1]:(L[0]||'')}
-const accStyleOf=A=>!A?null:A.hl?'hl':A.font&&SCRIPT.includes(A.font)?'script':'color';
+const accStyleOf=A=>!A?null:A.hl?'hl':'color';
 /* The title's accent for this look: the creator's pick (st.acc: words, '' for none; st.accS: script, color or hl),
    else the look's own accent moved onto the last line or word of their title. Box looks have no accent: the box is the accent. */
 const isLongAcc=t=>String(t||'').trim().split(/\s+/).filter(Boolean).length>3||String(t||'').trim().length>18;
@@ -882,15 +882,16 @@ function withAcc(T,title){
   const inT=t=>!!t&&title.toLowerCase().includes(t.toLowerCase());
   let A=T.acc?Object.assign({},T.acc):null;
   if(st.acc==='')A=null;
-  else if(inT(st.acc))A=Object.assign({color:BUTTER},cardView&&!A?{}:scriptFor(T),A||{},{text:st.acc});
+  else if(inT(st.acc))A=Object.assign({color:BUTTER},A||{},{text:st.acc});
   else if(A&&!inT(A.text))A.text=defaultAcc(title);
   if(A&&st.accS&&!cardView){const k=st.accS;
-    if(k==='script'){if(!ownScript(T)){const P=scriptFor(T);A.font=P.font;A.w=P.w;A.i=0;A.scale=P.scale}if(A.hl){A.color=A.hl;delete A.hl}if(!A.color||A.color==='ink')A.color=BUTTER}
-    else if(k==='hl'){A.hl=A.hl||(A.color&&!['ink','deep'].includes(A.color)?A.color:BUTTER);A.color='ink';delete A.font;delete A.w;delete A.i;A.scale=1}
+    if(k==='hl'){A.hl=A.hl||(A.color&&!['ink','deep'].includes(A.color)?A.color:BUTTER);A.color='ink';delete A.font;delete A.w;delete A.i;A.scale=1}
     else{if(A.hl){A.color=A.hl;delete A.hl}delete A.font;delete A.w;delete A.i;A.scale=1;if(!A.color||A.color==='ink')A.color=BUTTER}}
   /* A script is for 1 to 3 words: a longer accent line shrinks below the rest of the title and loses the hierarchy,
      so it keeps its color in the title's font instead. */
   if(A&&A.font&&SCRIPT.includes(A.font)&&isLongAcc(A.text)){delete A.font;delete A.w;delete A.i;A.scale=1;A._long=1}
+  /* One type family per look (Creator-Quality Content 3.3): the accent is the title's own font, set apart by color or a highlight. */
+  if(A&&A.font&&A.font!==T.font){delete A.font;delete A.w;delete A.i;A.scale=1}
   /* One highlight per title (the research): on a highlighter look with an accent, the yellow band goes behind the
      accent only, and the rest of the title is white with a soft shadow. */
   if(A&&has(T,'marker')){T=Object.assign({},T,{fx:String(T.fx||'').split(/\s+/).filter(f=>f&&f!=='marker').join(' '),color:'white',shadow:true});A.hl=A.hl||BUTTER;A.color='ink'}
@@ -1070,6 +1071,8 @@ function tuned(r){
   if(T.halo){if(!T.subBase)T.subBase=clone(adapt(r,'sub',(scNow||{}).kind||'dark'));if(!T.subColor)o.sub=clone(T.subBase);
     [o.title,o.sub].forEach(l=>{if(l.box||l.stroke)return;l.fx=[...fxs(l).filter(f=>!['glow','hard','long'].includes(f)),'glow'].join(' ');l.shc='ink';l.shk=.8;l.shadow=false})}
   if(T.subFont){o.sub.font=T.subFont[0];o.sub.w=T.subFont[1];o.sub.i=T.subFont[2]}
+  /* One type family per look: the subtext takes the face of the title's family nearest its own weight and slant. */
+  if(o.sub&&o.sub.font!==o.title.font){const f=famFace(o.title.font,o.sub.w||400,o.sub.i?1:0);o.sub.font=f[0];o.sub.w=f[1];o.sub.i=f[2]}
   /* Locked pairings: script letters join up, so no all caps, no spacing and no outline. */
   [o.title,o.sub].forEach(l=>{if(!SCRIPT.includes(l.font))return;l.caps=0;l.track=0;if(['outline','routline','hollow'].includes(layersOf(l).edge)){l.stroke=null;l.fx=fxs(l).filter(f=>f!=='hollow').join(' ')||null}if(fxs(l).includes('wave'))l.fx=fxs(l).filter(f=>f!=='wave').join(' ')||null});
   const k=(T.size||100)/100;
@@ -1086,8 +1089,9 @@ const wordsFor=r=>{const t=st.wT.trim(),s=st.wS.trim();if(!t&&!s)return r.words;
 function build(el,r,sc){
   el.innerHTML='';let W=wordsFor(r);
   let T=adapt(r,'title',sc.kind);
-  /* On a card, a one-line title too wide for this look is shown on 2 balanced lines instead of shrinking. */
-  if(inCard&&!W[0].includes('\n')&&W[0].trim().split(/\s+/).length>=2&&textW(W[0],T)>TUNING.maxLine*.98){W=[balance(W[0],2),W[1]];el._split=1}
+  /* On a card, a one-line title too wide for this look is shown on 2 balanced lines instead of shrinking.
+     In the preview too, one that would still be too wide at its smallest size (70%) goes on 2 lines, so it stays centered inside the safe zone. */
+  if(!W[0].includes('\n')&&W[0].trim().split(/\s+/).length>=2&&textW(W[0],inCard?T:Object.assign({},T,{px:Math.max(minPx(T.font),T.px*.7)}))>TUNING.maxLine*.98){W=[balance(W[0],2),W[1]];el._split=1}
   T=withAcc(T,W[0]);
   /* At most 2 fonts per video: with an accent in its own font, the subtext uses the title's font. */
   let S=TSL.twoFonts(T,adapt(r,'sub',sc.kind));
@@ -1106,7 +1110,11 @@ function build(el,r,sc){
     if(r.subFirst){host.insertBefore(b,a);a.style.marginTop=gap}else{b.style.marginTop=gap;host.appendChild(b)}out.push(b)}
   return out;
 }
-function fitLines(spans){spans.forEach(sp=>{const w=sp.offsetWidth;if(w>TUNING.maxLine){const f=TUNING.maxLine/w;sp.style.fontSize=parseFloat(sp.style.fontSize)*f+'px';sp._shrunk=f}});spaceLines(spans)}
+/* A one-line title that would have to shrink below 75% to fit goes on 2 balanced lines instead, so it stays
+   centered on the frame and inside the safe zone. */
+function fitLines(spans){spans.forEach(sp=>{if(sp._role==='Title'&&!String(sp._text||'').includes('\n')&&String(sp._text||'').trim().split(/\s+/).length>=2&&sp.offsetWidth*.75>TUNING.maxLine&&sp._set){const t=balance(sp._text,2);sp._set(t);sp._text=t}});
+  /* A box's padding does not shrink with the letters, so measure again until the line fits. */
+  spans.forEach(sp=>{let k=1;for(let n=0;n<4;n++){const w=sp.offsetWidth;if(w<=TUNING.maxLine)break;const f=TUNING.maxLine/w*(n?.995:1);sp.style.fontSize=parseFloat(sp.style.fontSize)*f+'px';k*=f}if(k<1)sp._shrunk=k});spaceLines(spans)}
 /* Line spacing by what the eye sees, not by font boxes: each line's ink (cap tops to descenders, from canvas text
    metrics) or its highlight or box. Two rules: lines of one text never touch (a script accent's tall letters and
    descenders overflow its line box), and the subtext sits apart from the title, so the two read as two groups. */
@@ -1224,7 +1232,7 @@ $('addHere').onclick=()=>{const k=libKind();st.ltab=null;addText(k)};
 /* Edits are kept per look, so trying another look never throws them away. */
 function stash(){st.tunes=st.tunes||{};const key=st.cat+'/'+st.look;if(Object.keys(st.tune).length||st.moved)st.tunes[key]={tune:st.tune,x:st.x,y:st.y,align:st.align};else delete st.tunes[key]}
 function restore(r){const k=(st.tunes||{})[st.cat+'/'+r.id];st.look=r.id;st.moved=false;
-  if(k){st.tune=clone(k.tune);st.x=k.x;st.y=k.y;st.align=k.align;st.moved=true}else{st.tune={};st.x=470;st.y=TOPS[place(r)];st.align=r.align||'center'}}
+  if(k){st.tune=clone(k.tune);st.x=k.x;st.y=k.y;st.align=k.align;st.moved=true}else{st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center'}}
 function pick(r){
   if(r.id!==st.look){stash();restore(r);st.accS=null;applyPairToTune(r);renderLooksSoon()}
   document.querySelectorAll('.lk').forEach(b=>b.setAttribute('aria-pressed',b.querySelector('b').textContent===r.name));
@@ -1510,12 +1518,15 @@ function pickDrop(el,opts,cur,label,onPick){
   ul.onkeydown=e=>{if(e.key==='ArrowDown'){act=Math.min(items.length-1,act+1);mark();e.preventDefault()}else if(e.key==='ArrowUp'){act=Math.max(0,act-1);mark();e.preventDefault()}else if(e.key==='Enter'||e.key===' '){choose(act);e.preventDefault()}else if(e.key==='Escape'||e.key==='Tab')close(e.key==='Escape')};
   btn.onkeydown=e=>{if(e.key==='ArrowDown'&&ul.hidden){btn.click();e.preventDefault()}};
 }
+/* The faces a family has in the pack (fonts/fonts.js), and the one nearest a weight and slant. */
+const facesOf=f=>Object.keys((window.FONTFILES||{}).files||{}).map(k=>k.split('|')).filter(k=>k[0]===f).map(k=>[k[0],+k[1],+k[2]]);
+function famFace(f,w,i){const L=facesOf(f);if(!L.length)return[f,w,i];return L.slice().sort((a,b)=>(Math.abs(a[1]-w)+(a[2]!==i?150:0))-(Math.abs(b[1]-w)+(b[2]!==i?150:0)))[0]}
 function renderTune(r){
   const T=r.title,cur=[T.font,T.w,T.i?1:0].join('|');
   $('tuneSub').innerHTML=`Starting from <b>${esc(curRec().name)}</b>. Change anything; the checks under the preview update as you go.`;
   fontDrop($('fonts'),fontsOfCat(),cur,'Title font',f=>st.tune.font=f);
-  const S=r.sub,scur=[S.font,S.w,S.i?1:0].join('|'),subs=new Map();[...firstSix(),...rest()].forEach(x=>{const f=x.sub;if(!SCRIPT.includes(f.font)||f.font==='Kalam'){const k=[f.font,f.w,f.i?1:0].join('|');if(!subs.has(k))subs.set(k,[f.font,f.w,f.i?1:0])}});
-  fontDrop($('subFonts'),[...subs.values()],scur,'Subtext font',f=>st.tune.subFont=f);
+  const S=r.sub,scur=[S.font,S.w,S.i?1:0].join('|');
+  fontDrop($('subFonts'),facesOf(T.font),scur,'Subtext font',f=>st.tune.subFont=f);
   $('spaced').checked=(T.track||0)>=.08;
   const L=layersOf((spans[0]&&spans[0]._spec)||T);
   if(!$('trts').children.length){
@@ -1805,13 +1816,13 @@ $('spaced').onchange=e=>{st.tune.spaced=e.target.checked;draw()};
 $('moreBtn').onclick=()=>{st.more=!st.more;renderLooks();save()};
 $('size').oninput=e=>{st.tune.size=+e.target.value;draw()};
 $('caps').onchange=e=>{st.tune.caps=e.target.checked;draw()};
-document.querySelectorAll('#place button').forEach(b=>b.onclick=()=>{st.y=TOPS[b.dataset.p];st.x=470;st.moved=true;draw()});
+document.querySelectorAll('#place button').forEach(b=>b.onclick=()=>{st.y=TOPS[b.dataset.p];st.x=540;st.moved=true;draw()});
 $('haloBtn').onclick=()=>{if(st.tune.halo)delete st.tune.halo;else st.tune.halo=true;draw()};
 document.querySelectorAll('#subPos button').forEach(b=>b.onclick=()=>{st.tune.subPos=b.dataset.s;draw()});
 document.querySelectorAll('#align button').forEach(b=>b.onclick=()=>{st.align=b.dataset.a;st.moved=true;draw()});
 $('szOn').onchange=e=>{st.sz=e.target.checked;draw()};
 $('uiOn').onchange=e=>{st.ui=e.target.checked;draw()};
-$('reset').onclick=()=>{const r=curRec();st.tune={};st.pair=null;st.moved=false;if(st.tunes)delete st.tunes[st.cat+'/'+r.id];st.x=470;st.y=TOPS[place(r)];st.align=r.align||'center';draw();renderLooks()};
+$('reset').onclick=()=>{const r=curRec();st.tune={};st.pair=null;st.moved=false;if(st.tunes)delete st.tunes[st.cat+'/'+r.id];st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw();renderLooks()};
 /* Inside the Claude artifact viewer, files are saved through its downloads capability; opened as a plain file, a normal download link works. */
 let dl=null;if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
 /* The words of one text as Resolve gets them: the lines as the preview shows them (so its line breaks carry over),
