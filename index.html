@@ -913,7 +913,7 @@ function simplePresets(r,sc){const base=curRec(),B=adapt(base,'title',sc.kind),C
   /* A white highlight next to white letters blurs together: no plain White preset on a highlight. */
   sets.filter(([n])=>!(A&&A.hl&&n==='White')).forEach(([n,t,a])=>out.push({name:n,simple:1,t,a,box:!!B.box,s:B.box?null:n==='Cream'?'#f6efe3':'#ffffff',dots:B.box?[a,t]:[t,a]}));
   return out}
-const SERIFS=['Crimson Text','Merriweather','Balthazar','Slabo 27px','Ultra','VT323','Kode Mono'];
+const SERIFS=['Crimson Text','Merriweather','Balthazar','Slabo 27px','Ultra'];
 function lookKind(r){const t=r.title,L=layersOf(t);if(L.bg==='marker')return'marker';if(L.bg||r.panel)return'box';if(L.edge&&L.edge!=='hollow')return'outline';
   if(SCRIPT.includes(t.font)||SERIFS.includes(t.font))return'serif';if(TSL.heavy(t)&&(t.caps||['Oswald','Smooch Sans','Alumni Sans','Ultra'].includes(t.font)))return'caps';return'soft'}
 /* Moves c lighter or darker (keeping its hue) until it reaches need:1 against every color in vs. Returns null if it can't. */
@@ -1093,7 +1093,7 @@ function build(el,r,sc){
   let S=TSL.twoFonts(T,adapt(r,'sub',sc.kind));
   /* A serif subtext under a serif title reads as one block: with no script accent (so a third font is free), the
      subtext takes clean sans capitals instead. */
-  if(S&&!S._two&&SERIFS.includes(S.font)&&SERIFS.includes(T.font)&&!(T.acc&&T.acc.font&&SCRIPT.includes(T.acc.font)))S=Object.assign({},S,{font:'Manrope',w:600,i:0,caps:1,track:.12,px:Math.min(S.px,56)});
+  if(S&&!S._two&&S.font!==T.font&&SERIFS.includes(S.font)&&SERIFS.includes(T.font)&&!(T.acc&&T.acc.font&&SCRIPT.includes(T.acc.font)))S=Object.assign({},S,{font:'Manrope',w:600,i:0,caps:1,track:.12,px:Math.min(S.px,56)});
   /* Wide letter spacing suits a short label; on a longer subtext it widens the line until it shrinks too small. */
   if(S&&S.track>.03&&(W[1]||'').trim().split(/\s+/).length>4)S=Object.assign({},S,{track:.02});
   let host=el,s2=sc;
