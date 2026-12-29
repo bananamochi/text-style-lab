@@ -4,10 +4,10 @@ window.TSL = (() => {
   const FIXED = { white: '#ffffff', ink: '#1d1915', cream: '#f6efe3' };
   const LIGHT = ['white', 'cream', 'tint'];
   /* Handwritten and script fonts: outlines fill in their thin joins. */
-  const SCRIPT = ['Caveat', 'Great Vibes', 'Yellowtail', 'Petit Formal Script', 'Aguafina Script', 'Kalam', 'Permanent Marker', 'Dr Sugiyama', 'Engagement', 'Parisienne', 'Caveat Brush'];
+  const SCRIPT = ['Kalam', 'Pangolin', 'Knewave', 'Pacifico', 'Parisienne', 'Lobster'];
   /* Heavy display fonts can take an outline. Thinner or elegant letters (serifs, italics, light weights) look
      cheap with one, so on busy footage they get a soft dark halo instead. */
-  const HEAVY = ['Anton', 'Bangers', 'Bebas Neue', 'Bungee', 'Chela One', 'Climate Crisis', 'Danfo', 'Lilita One', 'Shrikhand', 'Knewave', 'Abril Fatface', 'Creepster', 'Fruktur', 'Doto'];
+  const HEAVY = ['Smooch Sans', 'Oswald', 'Alumni Sans', 'Ultra', 'Knewave', 'Lobster'];
   const heavy = sp => HEAVY.includes(sp.font) || (sp.w >= 700 && !sp.i);
   const lum = h => { const n = parseInt(h.slice(1), 16); const c = [n >> 16, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2] };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) };
@@ -55,7 +55,7 @@ window.TSL = (() => {
     const fg = col(spec.color, s), behind = spec.box ? [col(spec.box, s)] : spec.stroke ? [col(spec.stroke, s)] : F.includes('marker') ? [mc] : halo ? [hc] : s.bg;
     el._cr = Math.min(...behind.map(b => ratio(fg, b))); el._font = spec.font; el._own = !!(spec.box || spec.stroke || F.includes('marker') || halo);
     /* acc: one word or phrase of the title in its own color, font or highlight, e.g.
-       { text: 'skincare', font: 'Yellowtail', color: '#ffd84d', scale: 1.15 } or { text: 'smart', color: 'ink', hl: '#ffd84d' }. */
+       { text: 'skincare', font: 'Pacifico', color: '#ffd84d', scale: 1.15 } or { text: 'smart', color: 'ink', hl: '#ffd84d' }. */
     const A = spec.acc;
     if (A) { const ac = col(A.color || spec.color, s); el._cr = Math.min(el._cr, ...(A.hl ? [col(A.hl, s)] : behind).map(b => ratio(ac, b))) }
     const accEl = txt => {

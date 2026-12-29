@@ -4,31 +4,29 @@ Run: python3 tools/fetch-fonts.py   (needs fonttools: pip install fonttools)"""
 import json, os, re, urllib.request
 from fontTools.ttLib import TTFont
 
-NEED = {  # family: [(italic, weight)]; every font spec in looks/library.js (titles, subtext, accents, notes)
- 'Anton':[(0, 400)],
- 'Bangers':[(0, 400)],
- 'Barlow Condensed':[(0, 600), (0, 700), (1, 800)],
- 'Bebas Neue':[(0, 400)],
- 'Caveat Brush':[(0, 400)],
- 'Caveat':[(0, 500), (0, 600)],
- 'DM Serif Display':[(0, 400)],
- 'EB Garamond':[(1, 500)],
- 'Fraunces':[(0, 800)],
- 'Great Vibes':[(0, 400)],
- 'Instrument Serif':[(0, 400), (1, 400)],
- 'Inter':[(0, 500), (0, 600), (0, 700)],
- 'Kalam':[(0, 700)],
- 'League Spartan':[(0, 800)],
- 'Margarine':[(0, 400)],
- 'Montserrat':[(0, 500), (0, 600), (0, 800), (0, 900)],
- 'Nunito':[(0, 800)],
- 'Parisienne':[(0, 400)],
- 'Playfair Display':[(0, 600), (1, 600), (0, 700)],
+NEED = {  # family: [(italic, weight)]; the client-approved fonts, at the weights the looks use (and the font menu offers)
+ 'DM Sans':[(0, 500), (0, 600), (0, 700)],
+ 'Manrope':[(0, 500), (0, 600), (0, 800)],
+ 'Albert Sans':[(0, 500), (0, 700), (0, 900)],
  'Poppins':[(0, 500), (0, 600), (0, 800)],
- 'Roboto Mono':[(0, 500)],
- 'Shrikhand':[(0, 400)],
- 'Syne':[(0, 700)],
- 'Yellowtail':[(0, 400)],
+ 'Quicksand':[(0, 600), (0, 700)],
+ 'Outfit':[(0, 500), (0, 800)],
+ 'Oswald':[(0, 500), (0, 600), (0, 700)],
+ 'Smooch Sans':[(0, 700), (0, 800)],
+ 'Alumni Sans':[(0, 700), (1, 800)],
+ 'Crimson Text':[(0, 600), (0, 700), (1, 400), (1, 600)],
+ 'Merriweather':[(0, 700), (0, 900)],
+ 'Balthazar':[(0, 400)],
+ 'Slabo 27px':[(0, 400)],
+ 'Ultra':[(0, 400)],
+ 'Kalam':[(0, 400), (0, 700)],
+ 'Pangolin':[(0, 400)],
+ 'Knewave':[(0, 400)],
+ 'Pacifico':[(0, 400)],
+ 'Parisienne':[(0, 400)],
+ 'Lobster':[(0, 400)],
+ 'Kode Mono':[(0, 500)],
+ 'VT323':[(0, 400)],
 }
 WN = {300:'Light',400:'Regular',500:'Medium',600:'SemiBold',700:'Bold',800:'ExtraBold',900:'Black'}
 OUT = os.path.join(os.path.dirname(__file__), '..', 'fonts')
@@ -38,7 +36,7 @@ files, lic = {}, {}
 for fam, vs in NEED.items():
     q = fam.replace(' ', '+') + ':ital,wght@' + ';'.join(f'{i},{w}' for i, w in sorted(vs))
     css = get('https://fonts.googleapis.com/css2?family=' + q).decode()
-    for st, w, url in re.findall(r"font-style: (\w+);\s*font-weight: (\d+);\s*src: url\(([^)]+\.ttf)\)", css):
+    for st, w, url in re.findall(r"font-style: (\w+);\s*font-weight: (\d+);\s*(?:font-stretch: [^;]+;\s*)?src: url\(([^)]+\.ttf)\)", css):
         data = get(url); tmp = os.path.join(OUT, 'tmp.ttf'); open(tmp, 'wb').write(data)
         f = TTFont(tmp); nm = f['name']; ps = nm.getDebugName(6)
         if not nm.getDebugName(16):  # some static files only carry "Poppins ExtraBold / Regular": add the

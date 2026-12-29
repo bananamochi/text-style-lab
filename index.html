@@ -326,7 +326,7 @@ input[type=number]{font:16px/1.4 inherit;font-family:inherit;color:var(--ink);ba
         <div class="scene" id="scene"></div>
         <video id="vid" playsinline loop muted preload="metadata" class="hidden"></video>
         <div class="layer" id="layer">
-          <svg id="sz" viewBox="0 0 1080 1920" aria-hidden="true"><path fill="#e23b4d" fill-opacity=".25" fill-rule="evenodd" d="M0 0H1080V1920H0Z M65 269H1015V1152H853V1249H65Z"/><path fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-dasharray="18 12" d="M65 269H1015V1152H853V1249H65Z"/></svg>
+          <svg id="sz" viewBox="0 0 1080 1920" aria-hidden="true"><path fill="#e23b4d" fill-opacity=".25" fill-rule="evenodd" d="M0 0H1080V1920H0Z M50 250H891V1536H50Z"/><path fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-dasharray="18 12" d="M50 250H891V1536H50Z"/></svg>
           <div id="txt" role="img" aria-label="Text preview"></div>
           <svg id="ui" viewBox="0 0 1080 1920" aria-hidden="true" font-family="Inter, system-ui, sans-serif" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
             <defs><filter id="uish" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".45"/></filter></defs>
@@ -526,8 +526,8 @@ const TUNING={
   lightSpot:.55,
   /* Letter-size rule: capital letters at least 2% of the frame height (38.4 px on 1080 x 1920). */
   minCapPx:38.4,
-  /* Widest a line may be, in px on 1080 x 1920 (the safe zone is 950 wide). */
-  maxLine:930,
+  /* Widest a line may be, in px on 1080 x 1920 (the safe zone is 841 wide). */
+  maxLine:820,
   /* Text+ Size for 1 px of font size on a 1080 x 1920 timeline, for a font with a line height of 1.22 em
      (Montserrat). Other fonts scale by their line height: see LINEH and dvSizeOf. */
   dvSize:1/706,
@@ -536,7 +536,8 @@ const TUNING={
 };
 const FEEL={"books":"Storytelling and reactions. Think book covers, setlists and hot takes.","home":"Calm, clean and natural. Think soft labels and tidy lists.","gardening":"Fresh and organic. Soft serifs and handwritten notes.","diy":"Handmade and hands-on. Think markers, labels and step numbers.","food":"Warm and appetizing. Think recipe cards, handwritten notes and bold steps.","pets":"Playful and friendly. Text can sound like your pet.","outdoor":"Adventurous and editorial. Think postcards, maps and trail signs.","tech":"Clean and techy. Think specs, mono fonts and condensed labels.","education":"Clear and structured. Easy to read first, styled second.","work":"Confident and professional. Clean sans and bold numbers.","money":"Clear and trustworthy. Bold numbers, plain words.","relationships":"Warm and personal. Scripts and soft serifs for special moments.","fitness":"Energetic for workouts, calm for wellness. Match your pace.","beauty":"Soft, elegant and cute. Think magazine serifs and pretty scripts.","daily":"Casual and personal. Like a diary or a text to a friend."};
 const ORDER=['food','beauty','fitness','pets','home','books','gardening','diy','outdoor','tech','education','work','money','relationships','daily'];
-const TOPS={top:330,middle:640,bottom:860};
+/* Text sits centered in the safe zone (x 470); these are the tops of the three places. */
+const TOPS={top:300,middle:700,bottom:1100};
 /* Style layers: pick up to one from each group and stack them. */
 const GROUPS=[['bg','Background',[['box','Box'],['pill','Pill'],['marker','Highlighter']]],
   ['edge','Edge',[['outline','Outline']]],
@@ -554,7 +555,7 @@ const capOf=f=>(window.CAPS[f]||.7);
 const minPx=f=>Math.ceil(TUNING.minCapPx*1.03/capOf(f));
 
 /* ---------- state ---------- */
-let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:540,y:null,align:'center',sample:'dark',more:false,sz:false,ui:true,tm:'title',nAt:0,nDur:null};
+let st={pair:null,stage:0,tab:0,dir:'all',cat:'food',look:null,mode:'two',wT:'',wS:'',concept:'',tune:{},x:470,y:null,align:'center',sample:'dark',more:false,sz:false,ui:true,tm:'title',nAt:0,nDur:null};
 try{const o=JSON.parse(localStorage.getItem('tsl-app')||'null');if(o&&window.LOOKS[o.cat])st=Object.assign(st,o);st.stage=st.stage===3?1:0;st.mode=st.tm==='note'?'one':'two';st.pair=null;st.concept='';if(st.tune&&(st.tune.trt||st.tune.fxc||st.tune.wave!=null))st.tune={};
   /* Colors saved before the house colors (they came from the footage) are dropped once, so every look shows its own yellow. */
   if(st.colorsV!==1){const CK=['color','subColor','panelColor','cBg','cEdge','cSh','cDbl','mine','subAuto','accC','base','subBase','preset','halo'],clean=t=>{if(t)CK.forEach(k=>delete t[k])};
@@ -564,7 +565,7 @@ const list=k=>((window[k]||{})[st.cat]||[]);
 /* Note mode: a short note partway through the video. Its 3 quiet styles use the title look's font,
    so the video stays at 2 fonts. Words, look and position are kept separately for the title and the note. */
 const isNote=()=>st.tm==='note';
-const noteLooks=()=>window.noteLooks(st.noteFont||{font:'Inter',w:600,i:0});
+const noteLooks=()=>window.noteLooks(st.noteFont||{font:'Poppins',w:500,i:0});
 const firstSix=()=>isNote()?noteLooks():list('LOOKS');
 const rest=()=>isNote()?[]:list('MORE').concat(list('EXTRA'));
 const allLooks=()=>firstSix().concat(rest());
@@ -572,7 +573,7 @@ const TM_KEYS=['look','tune','x','y','align','wT','wS','acc','accS','accLine','m
 /* The texts on the video's timeline: one title and any number of notes, each with its own words, look,
    place, start and length. The one being edited lives in st; the others wait in st.items. */
 const ITEM_KEYS=TM_KEYS.concat(['tm','nAt','nDur','noteFont','v']);
-const ITEM_DEF={look:null,tune:{},x:540,y:null,align:'center',wT:'',wS:'',acc:undefined,accS:undefined,accLine:undefined,mode:'two',more:false,dir:'all',moved:false,tm:'title',nAt:0,nDur:null,noteFont:undefined,v:2};
+const ITEM_DEF={look:null,tune:{},x:470,y:null,align:'center',wT:'',wS:'',acc:undefined,accS:undefined,accLine:undefined,mode:'two',more:false,dir:'all',moved:false,tm:'title',nAt:0,nDur:null,noteFont:undefined,v:2};
 const pickKeys=()=>clone(Object.fromEntries(ITEM_KEYS.map(k=>[k,st[k]===undefined?null:st[k]])));
 const curItem=()=>st.items.find(i=>i.id===st.cur);
 const titleItem=()=>st.items.find(i=>i.tm!=='note');
@@ -597,10 +598,10 @@ function saveCur(){
 /* On-screen text is small, so it uses the title's font only when that font reads well small. A script, thin display
    serif or comic/condensed display font hands over to the look's subtext font (or Inter when that isn't a clear sans either), unless the title already uses 2 fonts
    (an accent in its own font), which keeps the video at 2 fonts. */
-const SMALL_OK=['Inter','Poppins','Montserrat','Nunito','League Spartan','Syne','Roboto Mono','Kalam','Caveat Brush','EB Garamond','Fraunces','Playfair Display'];
+const SMALL_OK=['DM Sans','Poppins','Manrope','Albert Sans','Quicksand','Outfit','Oswald','Kode Mono','Kalam','Pangolin','Crimson Text','Merriweather'];
 function noteFontFor(R0){const T=R0.title,F={font:T.font,w:T.w,i:T.i?1:0};if(SMALL_OK.includes(T.font)||!R0.sub)return F;
   const tS=(spans||[]).find(sp=>sp._role==='Title');if(tS&&tS._spec.acc&&tS._spec.acc.font&&tS._spec.acc.font!==T.font&&tS.querySelector('.acc'))return F;
-  const S=R0.sub;return S&&S.font&&S.font!==T.font&&SMALL_OK.includes(S.font)?{font:S.font,w:S.w||400,i:S.i?1:0}:{font:'Inter',w:600,i:0}}
+  const S=R0.sub;return S&&S.font&&S.font!==T.font&&SMALL_OK.includes(S.font)?{font:S.font,w:S.w||400,i:S.i?1:0}:{font:'DM Sans',w:600,i:0}}
 /* The words as lines: Line 1 and Line 2 make the title, and either one can be the accent line (st.accLine 1 or 2, 0 for
    none); Line 3 is the subtitle (st.wS). Each line becomes its own text in Resolve, so it keeps its style when it is
    retyped there. The accent is always a whole line: st.acc is that line's words. */
@@ -667,12 +668,12 @@ const sugg=(n,title)=>Math.max(title?3:2,Math.ceil(n/3)+1);
 const noteSugg=()=>sugg(noteWords(),!isNote());
 /* Reading time: at most 6 words a second on screen, so a text never shows for less than its words / 6 seconds
    (and never under half a second). Trims, the length box and splits stop there. */
-const READ_WPS=6;
 /* The warnings under "Edit title" (too small, shrunk, too quick to read, safe zone) are turned off while their wording
    is refined; they are still worked out, so turning this on shows them again. */
 const SHOW_CHECKS=false;
 const wordsOf=it=>it.id===st.cur?noteWords():((it.wT||'')+' '+(it.tm!=='note'&&it.mode!=='one'?it.wS||'':'')).trim().split(/\s+/).filter(Boolean).length||3;
-const minDur=it=>Math.max(.5,Math.ceil(wordsOf(it)/READ_WPS*10)/10);
+/* Client reading rule: 0.5 s to notice + 1 s per 3 words, and at least 1.5 s fully readable. */
+const minDur=it=>Math.max(1.5,Math.ceil((.5+wordsOf(it)/3)*10-1e-9)/10);
 const noteDur=()=>{const it=curItem();return it?spanOf(it).dur:(st.nDur||noteSugg())};
 const tfmt=t=>Math.floor(t/60)+':'+(t%60).toFixed(1).padStart(4,'0');
 /* While the video plays, a note only shows in its own time window; paused, it always shows so it can be edited. */
@@ -691,7 +692,7 @@ const place=r=>r.place||(window.PLACE||{})[st.cat]||'middle';
 function ranked(pool){
   pool=pool||firstSix();
   const six=new Set(firstSix().map(x=>x.id));
-  const calm=frames.length?Object.entries(TOPS).map(([k,y])=>[k,(behind(75,1005,y,y+300)||{busy:1}).busy]).sort((a,b)=>a[1]-b[1])[0][0]:null;
+  const calm=frames.length?Object.entries(TOPS).map(([k,y])=>[k,(behind(60,881,y,y+300)||{busy:1}).busy]).sort((a,b)=>a[1]-b[1])[0][0]:null;
   const S=pool.map(x=>{
     const t=x.title,L=layersOf(t),sc=sceneFor(TOPS[place(x)],300),k=sc.seen,why=[];let v=six.has(x.id)?1:.4;
     const own=!!(L.bg||['outline','routline','sticker','double'].includes(L.edge)),darkText=!isLight(t.color);
@@ -861,14 +862,13 @@ const HOUSE={accent:BUTTER,tint:BUTTER,deep:'#2a2622'};
    high-contrast serifs get a formal script, a light serif an elegant one, heavy display and comic fonts a thick brush,
    light sans and mono a casual hand, and bold sans, condensed caps and handwriting the retro Yellowtail.
    A look that was designed with its own script accent keeps it. */
-const ACC_SCRIPTS={'Great Vibes':{w:400,scale:1.3},'Parisienne':{w:400,scale:1.25},'Caveat Brush':{w:400,scale:1.05},'Caveat':{w:600,scale:1.15},'Yellowtail':{w:400,scale:1.1}};
-const CURSIVE=['Yellowtail','Parisienne','Great Vibes'];
+const ACC_SCRIPTS={'Parisienne':{w:400,scale:1.25},'Lobster':{w:400,scale:1},'Knewave':{w:400,scale:.95},'Kalam':{w:700,scale:1.05},'Pacifico':{w:400,scale:.9}};
+const CURSIVE=['Pacifico','Parisienne','Lobster'];
 function scriptFor(T){const f=T.font,w=T.w||400;if(CURSIVE.includes(f))return{font:f,w,i:T.i||0,scale:1.1};
-  const k=['DM Serif Display','Playfair Display','EB Garamond','Fraunces'].includes(f)?'Great Vibes'
-    :f==='Instrument Serif'?'Parisienne'
-    :['Bangers','Shrikhand'].includes(f)?'Caveat Brush'
-    :['Poppins','Nunito','Inter','Montserrat','League Spartan','Syne','Roboto Mono'].includes(f)&&w<700?'Caveat'
-    :'Yellowtail';
+  const k=['Merriweather','Crimson Text','Balthazar','Slabo 27px'].includes(f)?'Parisienne'
+    :['Ultra','Knewave'].includes(f)?'Lobster'
+    :['Poppins','Quicksand','DM Sans','Manrope','Albert Sans','Outfit','Kode Mono','VT323'].includes(f)&&w<700?'Kalam'
+    :'Pacifico';
   return Object.assign({font:k,i:0},ACC_SCRIPTS[k])}
 const ownScript=T=>T.acc&&T.acc.font&&SCRIPT.includes(T.acc.font);
 /* With the creator's own words, the accent starts on the last line, or the last word of a one-line title. */
@@ -913,9 +913,9 @@ function simplePresets(r,sc){const base=curRec(),B=adapt(base,'title',sc.kind),C
   /* A white highlight next to white letters blurs together: no plain White preset on a highlight. */
   sets.filter(([n])=>!(A&&A.hl&&n==='White')).forEach(([n,t,a])=>out.push({name:n,simple:1,t,a,box:!!B.box,s:B.box?null:n==='Cream'?'#f6efe3':'#ffffff',dots:B.box?[a,t]:[t,a]}));
   return out}
-const SERIFS=['Playfair Display','Instrument Serif','EB Garamond','Aboreto','Special Elite','Roboto Slab','Fraunces','DM Serif Display','Courier Prime'];
+const SERIFS=['Crimson Text','Merriweather','Balthazar','Slabo 27px','Ultra','VT323','Kode Mono'];
 function lookKind(r){const t=r.title,L=layersOf(t);if(L.bg==='marker')return'marker';if(L.bg||r.panel)return'box';if(L.edge&&L.edge!=='hollow')return'outline';
-  if(SCRIPT.includes(t.font)||SERIFS.includes(t.font))return'serif';if(TSL.heavy(t)&&(t.caps||['Bebas Neue','Anton','Bungee'].includes(t.font)))return'caps';return'soft'}
+  if(SCRIPT.includes(t.font)||SERIFS.includes(t.font))return'serif';if(TSL.heavy(t)&&(t.caps||['Oswald','Smooch Sans','Alumni Sans','Ultra'].includes(t.font)))return'caps';return'soft'}
 /* Moves c lighter or darker (keeping its hue) until it reaches need:1 against every color in vs. Returns null if it can't. */
 function shiftTo(c,vs,need){if(!vs.length||vs.every(b=>ratio(c,b)>=need))return c;const dark=vs.reduce((a,b)=>a+lum(b),0)/vs.length>.4;let q=hsv(c);
   for(let i=0;i<24;i++){q=dark?{h:q.h,s:q.s,v:Math.max(0,q.v-.04)}:{h:q.h,s:Math.max(0,q.s-.04),v:Math.min(1,q.v+.04)};const x=fromHsv(q.h,q.s,q.v);if(vs.every(b=>ratio(x,b)>=need))return x}return null}
@@ -999,7 +999,7 @@ function behind(x0,x1,y0,y1){
 function sceneFor(y,h){
   const S=(window.SCENES[st.cat]||window.SCENES.food);
   if(!frames.length){const sc=S[st.sample];return{kind:'dark',pal:HOUSE,bg:sc.bg,seen:st.sample}}
-  const b=behind(75,1005,y,y+(h||300))||{kind:'busy',bg:['#808080']};
+  const b=behind(60,881,y,y+(h||300))||{kind:'busy',bg:['#808080']};
   return{kind:'dark',pal:HOUSE,bg:b.bg,seen:b.kind};
 }
 
@@ -1093,7 +1093,7 @@ function build(el,r,sc){
   let S=TSL.twoFonts(T,adapt(r,'sub',sc.kind));
   /* A serif subtext under a serif title reads as one block: with no script accent (so a third font is free), the
      subtext takes clean sans capitals instead. */
-  if(S&&!S._two&&SERIFS.includes(S.font)&&SERIFS.includes(T.font)&&!(T.acc&&T.acc.font&&SCRIPT.includes(T.acc.font)))S=Object.assign({},S,{font:'Montserrat',w:600,i:0,caps:1,track:.12,px:Math.min(S.px,56)});
+  if(S&&!S._two&&SERIFS.includes(S.font)&&SERIFS.includes(T.font)&&!(T.acc&&T.acc.font&&SCRIPT.includes(T.acc.font)))S=Object.assign({},S,{font:'Manrope',w:600,i:0,caps:1,track:.12,px:Math.min(S.px,56)});
   /* Wide letter spacing suits a short label; on a longer subtext it widens the line until it shrinks too small. */
   if(S&&S.track>.03&&(W[1]||'').trim().split(/\s+/).length>4)S=Object.assign({},S,{track:.02});
   let host=el,s2=sc;
@@ -1224,7 +1224,7 @@ $('addHere').onclick=()=>{const k=libKind();st.ltab=null;addText(k)};
 /* Edits are kept per look, so trying another look never throws them away. */
 function stash(){st.tunes=st.tunes||{};const key=st.cat+'/'+st.look;if(Object.keys(st.tune).length||st.moved)st.tunes[key]={tune:st.tune,x:st.x,y:st.y,align:st.align};else delete st.tunes[key]}
 function restore(r){const k=(st.tunes||{})[st.cat+'/'+r.id];st.look=r.id;st.moved=false;
-  if(k){st.tune=clone(k.tune);st.x=k.x;st.y=k.y;st.align=k.align;st.moved=true}else{st.tune={};st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center'}}
+  if(k){st.tune=clone(k.tune);st.x=k.x;st.y=k.y;st.align=k.align;st.moved=true}else{st.tune={};st.x=470;st.y=TOPS[place(r)];st.align=r.align||'center'}}
 function pick(r){
   if(r.id!==st.look){stash();restore(r);st.accS=null;applyPairToTune(r);renderLooksSoon()}
   document.querySelectorAll('.lk').forEach(b=>b.setAttribute('aria-pressed',b.querySelector('b').textContent===r.name));
@@ -1371,7 +1371,7 @@ document.addEventListener('keydown',e=>{
   if(tlActive&&(e.key==='Delete'||e.key==='Backspace')){e.preventDefault();delItem()}});
 function tmUIlite(){const a=st.nAt||0,d=noteDur();$('nAt').textContent=tfmt(a);if(document.activeElement!==$('nDur'))$('nDur').value=d;
   $('editing').innerHTML=$('editing').innerHTML.replace(/\d+:\d\d\.\d to \d+:\d\d\.\d/,`${tfmt(a)} to ${tfmt(a+d)}`)}
-/* keep the text inside the safe zone: x 65-1015, y 269-1249, and out of the buttons corner (x>853, y>1152) */
+/* keep the text inside the safe zone: x 50-891, y 250-1536 (clear of the top 13%, right 17.5%, bottom 20%, left 4.6%) */
 /* Every other text showing at the playhead is drawn in the player too, as it will look in the video; click one to
    select it. Each is built by loading its settings into st for a moment, then putting the selected text's back. */
 let ghostKey='';
@@ -1399,9 +1399,8 @@ function lock(){
   const t=$('txt');t.style.left=st.x+'px';t.style.top=st.y+'px';
   const B=bbox(t);if(!B)return;
   let dx=0,dy=0;
-  if(B.x0<65)dx=65-B.x0;else if(B.x1>1015)dx=1015-B.x1;
-  if(B.y0<269)dy=269-B.y0;else if(B.y1>1249)dy=1249-B.y1;
-  if(B.x1+dx>853&&B.y1+dy>1152)dy=Math.min(dy,1152-B.y1);
+  if(B.x0<50)dx=50-B.x0;else if(B.x1>891)dx=891-B.x1;
+  if(B.y0<250)dy=250-B.y0;else if(B.y1>1536)dy=1536-B.y1;
   st.x+=dx;st.y+=dy;t.style.left=st.x+'px';t.style.top=st.y+'px';
 }
 function bbox(el){const Lr=$('layer').getBoundingClientRect(),r=el.getBoundingClientRect(),s=Lr.width/1080;if(!s)return null;return{x0:(r.left-Lr.left)/s,x1:(r.right-Lr.left)/s,y0:(r.top-Lr.top)/s,y1:(r.bottom-Lr.top)/s}}
@@ -1436,10 +1435,10 @@ function checks(){
   /* A one-line title that had to shrink (or is long) reads better on 2 lines: offer to split it at a balanced point. */
   {const raw=(st.wT||'').trim(),tS=(spans||[]).find(sp=>sp._role==='Title'),n=raw.split(/\s+/).filter(Boolean).length;
    const tip=!isNote()&&!!tS&&!raw.includes('\n')&&n>=2&&((tS._shrunk&&tS._shrunk<.9)||(raw.length>22&&n>=3));$('splitTip').classList.toggle('hidden',!tip)}
-  /* Reading time: at most 6 words a second. Offer to lengthen the clip, as far as the next text on its track allows. */
+  /* Reading time: 0.5 s to notice + 1 s per 3 words, at least 1.5 s. Offer to lengthen the clip, as far as the next text on its track allows. */
   {const it=curItem(),need=it?minDur(it):0,d=it?noteDur():0,slow=!!it&&d<need-.001;$('readTip').classList.toggle('hidden',!slow);
    if(slow){const a=st.nAt||0,hi=Math.min(tlLen(),...others(it,st.v||2).filter(o=>o.at>=a-.01).map(o=>o.at)),can=r1(Math.min(need,hi-a));
-     $('readTipT').innerHTML=`<b>Too quick to read.</b> ${wordsOf(it)} words need at least ${need} s on screen (6 words a second); this shows for ${d} s.`+(can<need?` There's only room for ${can} s before the next text: shorten the words or move that text.`:'');
+     $('readTipT').innerHTML=`<b>Too quick to read.</b> ${wordsOf(it)} words need at least ${need} s on screen (0.5 s to notice, then 1 s per 3 words); this shows for ${d} s.`+(can<need?` There's only room for ${can} s before the next text: shorten the words or move that text.`:'');
      $('readFix').textContent=`Make it ${can} s`;$('readFix').disabled=can<=d+.001;$('readFix').dataset.d=can}}
   let cr=99;spans.forEach(sp=>{let c=sp._cr;if(!sp._own&&frames.length){const B=bbox(sp);if(B){const b=behind(B.x0,B.x1,B.y0,B.y1);if(b)c=Math.min(...b.bg.map(g=>ratio(col(sp._spec.color,scNow),g)))}}cr=Math.min(cr,c)});
   /* A glow or double outline wraps every letter, so it counts as the background when it contrasts with the text. Plain drop shadows don't. */
@@ -1451,10 +1450,10 @@ function checks(){
   else out.push(cr>=TUNING.minContrast?['ok',`<b>Easy to read</b> (${cr.toFixed(1)}:1 contrast)`]:haloOnly&&halo?['ok',`<b>Easy to read</b> thanks to its glow or outer outline, which contrasts with the letters.`]:['bad',`<b>Hard to read here</b> (${cr.toFixed(1)}:1, aim for 3:1). ${st.tune.base?'Turn on a Box, Outline or Glow in Effects, or pick a color that isn\'t crossed out.':'Try Box or Outline in Effects, or set Footage behind the text to Busy.'}`]);
   const small=spans.filter(sp=>parseFloat(sp.style.fontSize)*capOf(sp._spec.font)<TUNING.minCapPx);
   out.push(small.length?['bad',`<b>Letters too small</b> in the ${small.map(s=>s._role.toLowerCase()).join(' and ')}. Capitals need to be about 38 px tall. Shorten the words or break them into fewer.`]:['ok','<b>Big enough</b> (capitals at least 2% of the frame height)']);
-  const B=bbox($('txt'));const inside=B&&B.x0>=63&&B.x1<=1017&&B.y0>=267&&B.y1<=1251&&!(B.x1>855&&B.y1>1154);
+  const B=bbox($('txt'));const inside=B&&B.x0>=48&&B.x1<=893&&B.y0>=248&&B.y1<=1538;
   out.push(inside?['ok','<b>Inside the safe zone</b>']:['bad','<b>Too big for the safe zone.</b> Shorten the words or make it smaller.']);
   /* A note is meant to be quiet, so it skips the plain check. */
-  if(!isNote()){const T=spans[0]._spec,moves=[!!(T.box||T.stroke||T.fx||T.shadow),!['Inter','Poppins','Albert Sans'].includes(T.font),!!(T.caps||T.track||T.rotate),spans[1]?spans[1]._spec.font!==T.font||!!spans[1]._spec.box!==!!T.box:false,!['white','ink','#ffffff'].includes(T.color),!!T.acc].filter(Boolean).length;
+  if(!isNote()){const T=spans[0]._spec,moves=[!!(T.box||T.stroke||T.fx||T.shadow),!['DM Sans','Poppins','Manrope'].includes(T.font),!!(T.caps||T.track||T.rotate),spans[1]?spans[1]._spec.font!==T.font||!!spans[1]._spec.box!==!!T.box:false,!['white','ink','#ffffff'].includes(T.color),!!T.acc].filter(Boolean).length;
     out.push(moves>=2?['ok',`<b>Not plain</b> (${moves} design moves)`]:['bad','<b>Looks plain.</b> Add a style, a display font or a color from your video.'])}
   {const short=st.items.filter(i=>!isHidden(i)&&getT(i).dur<minDur(i)-.001);if(short.length)out.push(['bad',`<b>Too quick to read.</b> ${short.map(i=>esc(itemLabel(i))).join(', ')}: a text needs 1 second for every 6 words. Make the clip longer or the words shorter.`])}
   /* About the creator's words only, and only past a small shrink a viewer wouldn't notice. */
@@ -1469,7 +1468,7 @@ function checks(){
 }
 
 /* ---------- fine-tune controls ---------- */
-const EXTRA_FONTS=[['Fraunces',800,0],['Great Vibes',400,0],['Syne',700,0]];
+const EXTRA_FONTS=[['Albert Sans',700,0],['Quicksand',600,0],['Outfit',500,0],['Oswald',700,0],['Smooch Sans',700,0],['Crimson Text',700,0],['Slabo 27px',400,0],['Kalam',400,0],['Lobster',400,0],['VT323',400,0]];
 function fontsOfCat(){
   const seen=new Map();[...list('LOOKS'),...list('MORE'),...list('EXTRA')].forEach(r=>{const t=r.title,k=t.font+'|'+t.w+'|'+(t.i?1:0);if(!seen.has(k))seen.set(k,[t.font,t.w,t.i?1:0])});
   /* Approved fonts in the pack that no look uses yet: always on offer. */
@@ -1515,7 +1514,7 @@ function renderTune(r){
   const T=r.title,cur=[T.font,T.w,T.i?1:0].join('|');
   $('tuneSub').innerHTML=`Starting from <b>${esc(curRec().name)}</b>. Change anything; the checks under the preview update as you go.`;
   fontDrop($('fonts'),fontsOfCat(),cur,'Title font',f=>st.tune.font=f);
-  const S=r.sub,scur=[S.font,S.w,S.i?1:0].join('|'),subs=new Map();[...firstSix(),...rest()].forEach(x=>{const f=x.sub;if(!SCRIPT.includes(f.font)||f.font==='Caveat'){const k=[f.font,f.w,f.i?1:0].join('|');if(!subs.has(k))subs.set(k,[f.font,f.w,f.i?1:0])}});
+  const S=r.sub,scur=[S.font,S.w,S.i?1:0].join('|'),subs=new Map();[...firstSix(),...rest()].forEach(x=>{const f=x.sub;if(!SCRIPT.includes(f.font)||f.font==='Kalam'){const k=[f.font,f.w,f.i?1:0].join('|');if(!subs.has(k))subs.set(k,[f.font,f.w,f.i?1:0])}});
   fontDrop($('subFonts'),[...subs.values()],scur,'Subtext font',f=>st.tune.subFont=f);
   $('spaced').checked=(T.track||0)>=.08;
   const L=layersOf((spans[0]&&spans[0]._spec)||T);
@@ -1534,7 +1533,7 @@ function renderTune(r){
   {const pal=(scNow||{}).pal||{accent:BUTTER,tint:'#fff1b8',deep:'#1d1915'},key=JSON.stringify(pal);
    if($('trts').dataset.pal!==key){$('trts').dataset.pal=key;const demo={pal,bg:['#2a2a2f']};
      $('trts').querySelectorAll('.trt').forEach(b=>{const L1={bg:null,edge:null,sh:null,mo:null};L1[b.dataset.g]=b.dataset.k||null;
-       const sp=lineEl(Object.assign(compose({font:'Inter',w:700,px:30,color:'white'},L1),{px:30}),demo);sp._set('Aa');const a=b.querySelector('.a');a.innerHTML='';a.appendChild(sp)})}}
+       const sp=lineEl(Object.assign(compose({font:'DM Sans',w:700,px:30,color:'white'},L1),{px:30}),demo);sp._set('Aa');const a=b.querySelector('.a');a.innerHTML='';a.appendChild(sp)})}}
   $('trts').querySelectorAll('.trt').forEach(b=>b.setAttribute('aria-pressed',(L[b.dataset.g]||'')===b.dataset.k));
   const sc=scNow;
   /* A color row: app colors, colors from the video, then the creator's own color (picker, hex code, eyedropper). */
@@ -1806,13 +1805,13 @@ $('spaced').onchange=e=>{st.tune.spaced=e.target.checked;draw()};
 $('moreBtn').onclick=()=>{st.more=!st.more;renderLooks();save()};
 $('size').oninput=e=>{st.tune.size=+e.target.value;draw()};
 $('caps').onchange=e=>{st.tune.caps=e.target.checked;draw()};
-document.querySelectorAll('#place button').forEach(b=>b.onclick=()=>{st.y=TOPS[b.dataset.p];st.x=540;st.moved=true;draw()});
+document.querySelectorAll('#place button').forEach(b=>b.onclick=()=>{st.y=TOPS[b.dataset.p];st.x=470;st.moved=true;draw()});
 $('haloBtn').onclick=()=>{if(st.tune.halo)delete st.tune.halo;else st.tune.halo=true;draw()};
 document.querySelectorAll('#subPos button').forEach(b=>b.onclick=()=>{st.tune.subPos=b.dataset.s;draw()});
 document.querySelectorAll('#align button').forEach(b=>b.onclick=()=>{st.align=b.dataset.a;st.moved=true;draw()});
 $('szOn').onchange=e=>{st.sz=e.target.checked;draw()};
 $('uiOn').onchange=e=>{st.ui=e.target.checked;draw()};
-$('reset').onclick=()=>{const r=curRec();st.tune={};st.pair=null;st.moved=false;if(st.tunes)delete st.tunes[st.cat+'/'+r.id];st.x=540;st.y=TOPS[place(r)];st.align=r.align||'center';draw();renderLooks()};
+$('reset').onclick=()=>{const r=curRec();st.tune={};st.pair=null;st.moved=false;if(st.tunes)delete st.tunes[st.cat+'/'+r.id];st.x=470;st.y=TOPS[place(r)];st.align=r.align||'center';draw();renderLooks()};
 /* Inside the Claude artifact viewer, files are saved through its downloads capability; opened as a plain file, a normal download link works. */
 let dl=null;if(window.claude&&typeof window.claude.use==='function')window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
 /* The words of one text as Resolve gets them: the lines as the preview shows them (so its line breaks carry over),
@@ -1833,7 +1832,7 @@ const luaStr=t=>'"'+String(t).replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(
 /* Line height (hhea ascent - descent) of each bundled font, as a share of its em. Text+ sizes a font by its line
    height, not its em as browsers do, so a font with a short line height (Bangers) comes out bigger in Resolve at
    the same Size. Rebuild with: python3 tools/font-lineheights.py */
-const LINEH={"Anton":1.505,"Bangers":1.064,"Barlow Condensed":1.2,"Bebas Neue":1.2,"Caveat":1.26,"Caveat Brush":1.26,"DM Serif Display":1.371,"EB Garamond":1.305,"Fraunces":1.233,"Great Vibes":1.252,"Instrument Serif":1.3,"Inter":1.21,"Kalam":1.594,"League Spartan":0.92,"Margarine":1.344,"Montserrat":1.219,"Nunito":1.364,"Parisienne":1.362,"Playfair Display":1.333,"Poppins":1.4,"Roboto Mono":1.319,"Shrikhand":1.458,"Syne":1.2,"Yellowtail":1.273};
+const LINEH={"Albert Sans":1.2,"Alumni Sans":1.2,"Balthazar":1.018,"Crimson Text":1.3,"DM Sans":1.302,"Kalam":1.594,"Knewave":1.554,"Kode Mono":1.28,"Lobster":1.25,"Manrope":1.366,"Merriweather":1.257,"Oswald":1.482,"Outfit":1.26,"Pacifico":1.756,"Pangolin":1.249,"Parisienne":1.362,"Poppins":1.4,"Quicksand":1.25,"Slabo 27px":1.222,"Smooch Sans":1.2,"Ultra":1.283,"VT323":1.0};
 const dvSizeOf=(font,px)=>px*(LINEH[font]||1.22)/(1080*TUNING.dvEm);
 /* Character styling codes, as Resolve saves them (tested in Resolve 21): each entry is { code, first, last, ... } with
    0-based character positions, line breaks counted. Index picks the shading element: 0 fill, 1 outline, 2 shadow,
@@ -1891,7 +1890,7 @@ function textData(name,it){
 function templateSetting(name,d){
   const f4=v=>(+v).toFixed(4),tools=[],inputs=[];let k=0;
   const inp=(op,src,extra)=>inputs.push(`\t\t\t\tInput${++k} = InstanceInput {\n\t\t\t\t\tSourceOp = "${op}",\n\t\t\t\t\tSource = "${src}",\n${extra.map(x=>'\t\t\t\t\t'+x+',').join('\n')}\n\t\t\t\t},`);
-  const EMPTY={text:'',font:'Inter',style:'Bold',size:.06,track:1,ls:1,x:.5,y:.5,left:0,color:[1,1,1],outline:{on:0,c:[0,0,0],th:.08},shadow:{on:0,c:[0,0,0],x:0,y:-.004,soft:2,op:.6},box:{on:0,c:[1,1,1],round:.3,eh:.25,ev:.12}};
+  const EMPTY={text:'',font:'DM Sans',style:'Bold',size:.06,track:1,ls:1,x:.5,y:.5,left:0,color:[1,1,1],outline:{on:0,c:[0,0,0],th:.08},shadow:{on:0,c:[0,0,0],x:0,y:-.004,soft:2,op:.6},box:{on:0,c:[1,1,1],round:.3,eh:.25,ev:.12}};
   for(let i=1;i<=3;i++){const L=d.lines[i-1]||Object.assign({},EMPTY,{y:d.lines.length?d.lines[d.lines.length-1].y-.05*(i-d.lines.length):.5}),id='Line'+i,I=[];
     const put=(a,v)=>I.push(`\t\t\t\t\t\t${a} = Input { Value = ${v}, },`),ex=(a,v,e)=>I.push(`\t\t\t\t\t\t${a} = Input { Value = ${v}, Expression = "${e}", },`);
     put('GlobalOut',149);put('Width',1080);put('Height',1920);put('UseFrameFormatSettings',1);

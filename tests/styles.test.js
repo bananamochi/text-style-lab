@@ -11,7 +11,7 @@ module.exports = { name: 'Style cards and accents', async run(t) {
   t.check(fonts.every(n => n === 4), 'every category draws 4');
   await p.click('#tab-text').catch(() => {}); await t.L.words(p, 'My day at\ndisney world');
   await lab(p, () => { const S = __lab.st; S.accLine = 1; S.accS = 'script'; __lab.sample(S.sample) });
-  for (const [look, font] of [['17 Fun - Comic', 'Caveat Brush'], ['07 Bold - Rounded with script line', 'Yellowtail'], ['19 Food and Home - Bold serif menu', 'Great Vibes']]) {
+  for (const [look, font] of [['17 Fun - Comic', 'Lobster'], ['07 Bold - Rounded with script line', 'Pacifico'], ['19 Food and Home - Bold serif menu', 'Parisienne']]) {
     await pickLook(p, look); await lab(p, () => { const S = __lab.st; S.accLine = 1; S.accS = 'script'; __lab.sample(S.sample) }); await p.waitForTimeout(200);
     const f = await p.evaluate(() => { const a = document.querySelector('#txt .acc'); return a && a.style.fontFamily.replace(/"/g, '') });
     t.check(f === font, `${look}: script accent in ${font} (got ${f})`);
@@ -26,7 +26,7 @@ module.exports = { name: 'Style cards and accents', async run(t) {
   t.check(new Set(accs).size >= 3, 'cards show different accent treatments');
   await pickLook(p, '12 Serif - With script line'); await lab(p, () => { __lab.st.accLine = 0; __lab.sample(__lab.st.sample) });
   await p.locator('.ltabs [role=tab]').nth(1).click(); await playheadAt(p, 8); await p.click('#addHere'); await p.waitForTimeout(300);
-  t.check(await p.evaluate(() => document.querySelector('#txt span').style.fontFamily) === 'Inter', 'on-screen text avoids a thin display serif');
+  t.check(await p.evaluate(() => document.querySelector('#txt span').style.fontFamily.replace(/"/g, '')) === 'DM Sans', 'on-screen text avoids a thin display serif');
   // recent styles come up less often
   let moved = 0; for (let i = 0; i < 16; i++) {
     const q = await openApp(t.browser, t.url), before = await lab(q, () => __lab.picks());

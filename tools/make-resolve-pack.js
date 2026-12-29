@@ -38,7 +38,9 @@ function zip(files) {
     for (let i = 0; i < n; i++) { await p.locator('.lk').nth(i).click(); await p.waitForTimeout(250); await take() }
   }
   /* On-screen text styles. */
-  await p.click('#addNote'); await p.waitForTimeout(600); await more(); await p.waitForTimeout(200);
+  /* On-screen text styles are exported in Poppins Medium, the plain approved sans, whatever title came last. */
+  await p.click('#addNote'); await p.waitForTimeout(600);
+  await p.evaluate(() => { __lab.st.noteFont = { font: 'Poppins', w: 500, i: 0 }; __lab.sample(__lab.st.sample) }); await more(); await p.waitForTimeout(200);
   const nn = await p.locator('.lk').count();
   for (let j = 0; j < nn; j++) { await p.locator('.lk').nth(j).click(); await p.waitForTimeout(250); await take() }
   await p.click('#delItem'); await p.waitForTimeout(400);

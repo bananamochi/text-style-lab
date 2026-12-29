@@ -13,100 +13,100 @@
    outlines are dark, and yellow is the accent and the highlighter. No colored glows. */
 (() => {
   const BUTTER = '#ffd84d';
-  const SUB = (o = {}) => Object.assign({ font: 'Inter', w: 600, px: 56, color: 'white', shadow: true, firm: 1 }, o);
+  const SUB = (o = {}) => Object.assign({ font: 'DM Sans', w: 600, px: 56, color: 'white', shadow: true, firm: 1 }, o);
   /* Small spaced capitals in yellow read thin on light footage: they are a step heavier. */
   const CAPSUB = (o = {}) => SUB(Object.assign({ caps: 1, track: .2 }, o.color === 'tint' ? { w: 700 } : {}, o));
 
   const LIB = [
     /* Boxes & labels */
     { id: 'bold-label', name: 'Bold label', direction: 'Opinion', alias: 'Strong', words: ['HOT TAKE:', 'it was worth it'],
-      title: { font: 'Montserrat', w: 800, px: 92, caps: 1, track: .04, color: 'ink', box: 'white' },
-      sub: { font: 'EB Garamond', w: 500, i: 1, px: 84, color: 'white', shadow: true, firm: 1 } },
+      title: { font: 'Manrope', w: 800, px: 92, caps: 1, track: .04, color: 'ink', box: 'white' },
+      sub: { font: 'Crimson Text', w: 400, i: 1, px: 84, color: 'white', shadow: true, firm: 1 } },
     { id: 'pill-tag', name: 'Pill tag', direction: 'Tag', alias: 'Pill', words: ['GLASS SKIN', 'my 4-step routine'],
-      title: { font: 'Montserrat', w: 800, px: 80, caps: 1, track: .04, color: 'ink', box: 'white', round: 1 },
-      sub: { font: 'Inter', w: 600, px: 69, color: 'white', shadow: true, firm: 1 } },
+      title: { font: 'Manrope', w: 800, px: 80, caps: 1, track: .04, color: 'ink', box: 'white', round: 1 },
+      sub: { font: 'DM Sans', w: 600, px: 69, color: 'white', shadow: true, firm: 1 } },
     { id: 'highlighter', name: 'Highlighter', direction: 'Note', alias: 'Highlighter', words: ['remember this', 'it matters later'],
       title: { font: 'Kalam', w: 700, px: 100, color: 'ink', fx: 'marker', fxc: 'tint' },
       sub: SUB() },
     { id: 'sticky-note', name: 'Sticky note', direction: 'Note', alias: 'Marker', rotate: -3, words: ['thrift flip', '$12 and one weekend'],
-      title: { font: 'Permanent Marker', w: 400, px: 116, color: 'ink', box: 'white' },
-      sub: { font: 'Inter', w: 600, px: 54, color: 'ink', box: 'white' } },
+      title: { font: 'Knewave', w: 400, px: 116, color: 'ink', box: 'white' },
+      sub: { font: 'DM Sans', w: 600, px: 54, color: 'ink', box: 'white' } },
 
     /* Outlines */
     { id: 'bold-outline', name: 'Bold outline', direction: 'Step', alias: 'Directional', words: ['STEP 2', "don't skip this"],
-      title: { font: 'Anton', w: 400, px: 150, caps: 1, track: .1, color: 'tint', stroke: 'ink', strokeW: .06 },
+      title: { font: 'Smooch Sans', w: 800, px: 150, caps: 1, track: .1, color: 'tint', stroke: 'ink', strokeW: .06 },
       sub: SUB({ px: 54 }) },
     { id: 'comic-outline', name: 'Comic outline', direction: 'Reaction', alias: 'Comic', rotate: -2, words: ['ZOOMIES!', 'every night at 9'],
-      title: { font: 'Bangers', w: 400, px: 140, track: .04, color: 'tint', stroke: 'ink', strokeW: .07 },
-      sub: { font: 'Inter', w: 700, px: 52, caps: 1, track: .06, color: 'ink', box: 'white' } },
+      title: { font: 'Ultra', w: 400, px: 140, track: .04, color: 'tint', stroke: 'ink', strokeW: .07 },
+      sub: { font: 'DM Sans', w: 700, px: 52, caps: 1, track: .06, color: 'ink', box: 'white' } },
     { id: 'reverse-outline', name: 'Reverse outline', direction: 'Swatch', alias: 'Reverse outline', words: ['cherry red', 'on 3 skin tones'],
-      title: { font: 'Shrikhand', w: 400, px: 116, color: 'deep', stroke: 'cream', strokeW: .06 },
+      title: { font: 'Lobster', w: 400, px: 116, color: 'deep', stroke: 'cream', strokeW: .06 },
       sub: SUB() },
     { id: 'hollow', name: 'Hollow', direction: 'Statement', alias: 'Hollow outline', words: ['RESET', 'sunday edition'],
-      title: { font: 'Climate Crisis', w: 400, px: 104, color: 'white', fx: 'hollow', strokeW: .05 },
+      title: { font: 'Albert Sans', w: 900, px: 104, color: 'white', fx: 'hollow', strokeW: .05 },
       sub: SUB() },
     { id: 'double-outline', name: 'Double outline', direction: 'Milestone', alias: 'Double outline', words: ['DONE', '30 days, every day'],
-      title: { font: 'Lilita One', w: 400, px: 136, color: 'white', stroke: 'ink', strokeW: .05, fx: 'double', fxc: 'ink' },
+      title: { font: 'Lobster', w: 400, px: 136, color: 'white', stroke: 'ink', strokeW: .05, fx: 'double', fxc: 'ink' },
       sub: SUB() },
 
     /* Shadows & glows */
     { id: 'big-number', name: 'Big number', direction: 'Count', alias: 'Bold', words: ['100 PUSH-UPS', 'day 12 of 30'],
-      title: { font: 'Bebas Neue', w: 400, px: 160, track: .02, color: 'white', shadow: true },
+      title: { font: 'Oswald', w: 600, px: 160, track: .02, color: 'white', shadow: true },
       sub: CAPSUB({ px: 54, track: .18, color: 'tint' }) },
     { id: 'strong-caps', name: 'Strong caps', direction: 'Question', alias: 'Strong', words: ['WORTH IT?', '3 months later'],
-      title: { font: 'Montserrat', w: 800, px: 120, caps: 1, track: .03, color: 'white', fx: 'long', fxc: 'deep' },
-      sub: { font: 'Montserrat', w: 600, px: 72, color: 'tint', shadow: true, firm: 1 } },
+      title: { font: 'Manrope', w: 800, px: 120, caps: 1, track: .03, color: 'white', fx: 'long', fxc: 'deep' },
+      sub: { font: 'Manrope', w: 600, px: 72, color: 'tint', shadow: true, firm: 1 } },
     { id: 'editorial-serif', name: 'Editorial serif', direction: 'Editorial', alias: 'Elegant', words: ['5-minute snack plate', 'no stove needed'],
-      title: { font: 'Playfair Display', w: 600, i: 1, px: 96, color: 'white', shadow: true },
+      title: { font: 'Crimson Text', w: 600, i: 1, px: 96, color: 'white', shadow: true },
       sub: CAPSUB({ px: 54 }) },
     { id: 'typewriter', name: 'Typewriter', direction: 'Story', alias: 'Typewriter', words: ['chapter 12. I gasped.', 'no spoilers, I promise'],
-      title: { font: 'Special Elite', w: 400, px: 114, color: 'white', shadow: true },
-      sub: { font: 'Inter', w: 500, px: 70, color: 'white', shadow: true } },
+      title: { font: 'VT323', w: 400, px: 114, color: 'white', shadow: true },
+      sub: { font: 'DM Sans', w: 500, px: 70, color: 'white', shadow: true } },
     { id: 'script-signature', name: 'Script signature', direction: 'Soft', alias: 'Signature', words: ['so glowy', 'berry tint · $8'],
-      title: { font: 'Great Vibes', w: 400, px: 136, color: 'tint', shadow: true },
-      sub: CAPSUB({ font: 'Montserrat', w: 500, px: 57 }) },
+      title: { font: 'Parisienne', w: 400, px: 136, color: 'tint', shadow: true },
+      sub: CAPSUB({ font: 'Manrope', w: 500, px: 57 }) },
     { id: 'handwritten-note', name: 'Handwritten note', direction: 'Cozy', alias: 'Handwritten', words: ['the secret is the salt', 'trust me'],
-      title: { font: 'Caveat', w: 600, px: 128, color: 'tint', shadow: true },
+      title: { font: 'Pangolin', w: 400, px: 128, color: 'tint', shadow: true },
       sub: SUB({ w: 500 }) },
     { id: 'soft-lowercase', name: 'Soft lowercase', direction: 'Calm', alias: 'Modern', align: 'left', words: ['sunday batch cook', '4 lunches, done'],
       title: { font: 'Poppins', w: 500, px: 114, lower: 1, color: 'white', shadow: true },
       sub: CAPSUB({ px: 54, track: .18, color: 'tint' }) },
     { id: 'retro-shadow', name: 'Retro shadow', direction: 'Retro', alias: 'Retro', words: ['little treat', 'the cafe edition'],
-      title: { font: 'Shrikhand', w: 400, px: 112, color: 'cream', fx: 'hard', fxc: 'ink' },
+      title: { font: 'Lobster', w: 400, px: 112, color: 'cream', fx: 'hard', fxc: 'ink' },
       sub: SUB() },
     { id: 'long-shadow', name: 'Long shadow', direction: 'Milestone', alias: 'Long shadow', words: ['BUILD IT', 'a bench for $40'],
-      title: { font: 'Bungee', w: 400, px: 108, color: 'tint', fx: 'long', fxc: 'deep' },
+      title: { font: 'Ultra', w: 400, px: 108, color: 'tint', fx: 'long', fxc: 'deep' },
       sub: SUB() },
 
     /* Fun */
     { id: 'wave', name: 'Wave', direction: 'Playful', alias: 'Wave', words: ['good mood', 'small joys of today'],
-      title: { font: 'Lilita One', w: 400, px: 120, color: 'white', stroke: 'ink', strokeW: .06, fx: 'wave' },
+      title: { font: 'Lobster', w: 400, px: 120, color: 'white', stroke: 'ink', strokeW: .06, fx: 'wave' },
       sub: SUB() },
     /* Approved from the review board: no-background and rounded-panel looks built on the type research. */
     { id: 'recipe-card', name: 'Handwritten', direction: 'Note', alias: 'Soft', place: 'middle', words: ['Red lentil soup', 'weeknight dinners'],
-      title: { font: 'Caveat', w: 600, px: 150, color: 'white', shadow: true },
-      sub: { font: 'Montserrat', w: 600, px: 58, caps: 1, track: .06, color: 'white', shadow: true } },
+      title: { font: 'Pangolin', w: 400, px: 150, color: 'white', shadow: true },
+      sub: { font: 'Manrope', w: 600, px: 58, caps: 1, track: .06, color: 'white', shadow: true } },
     { id: 'menu-plaque', name: 'Menu serif', direction: 'Editorial', alias: 'Elegant', place: 'middle', words: ['Five-minute', 'dinner sides'],
-      title: { font: 'Playfair Display', w: 700, px: 120, track: -.015, color: 'white', shadow: true },
-      sub: { font: 'Montserrat', w: 500, px: 58, caps: 1, track: .12, color: 'white', shadow: true } },
+      title: { font: 'Merriweather', w: 700, px: 120, track: -.015, color: 'white', shadow: true },
+      sub: { font: 'Manrope', w: 500, px: 58, caps: 1, track: .12, color: 'white', shadow: true } },
     { id: 'slab-badge', name: 'Warm slab', direction: 'Recipe', alias: 'Bold', place: 'middle', subFirst: 1, words: ['GINGER SOUP', '5 recipes for'],
-      title: { font: 'Roboto Slab', w: 900, px: 130, caps: 1, track: .02, color: '#f2c9a5', shadow: true },
-      sub: { font: 'Nunito', w: 800, px: 80, color: 'white', shadow: true } },
+      title: { font: 'Ultra', w: 400, px: 130, caps: 1, track: .02, color: '#f2c9a5', shadow: true },
+      sub: { font: 'Quicksand', w: 700, px: 80, color: 'white', shadow: true } },
     { id: 'mono-step', name: 'Step label', direction: 'DIY', alias: 'Guide', place: 'top', subFirst: 1, words: ['Prime the wall', 'STEP 01'],
-      title: { font: 'League Spartan', w: 800, px: 150, track: -.01, color: 'white', shadow: true },
-      sub: { font: 'Roboto Mono', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
+      title: { font: 'Outfit', w: 800, px: 150, track: -.01, color: 'white', shadow: true },
+      sub: { font: 'Kode Mono', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
     { id: 'serif-mono', name: 'Serif + mono', direction: 'Tech', alias: 'Editorial', place: 'middle', subFirst: 1, words: ['Prompt better', 'TECH TIP 04'],
-      title: { font: 'Instrument Serif', w: 400, i: 1, px: 180, track: -.01, color: 'white', shadow: true },
-      sub: { font: 'Roboto Mono', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
+      title: { font: 'Crimson Text', w: 400, i: 1, px: 180, track: -.01, color: 'white', shadow: true },
+      sub: { font: 'Kode Mono', w: 500, px: 70, caps: 1, track: .1, color: 'white', shadow: true } },
     { id: 'playful-pet', name: 'Playful pet', direction: 'Pets', alias: 'Playful', place: 'top', words: ['Meet Biscuit', 'day one at home'],
-      title: { font: 'Margarine', w: 400, px: 170, color: '#ffd166', shadow: true },
-      sub: { font: 'Nunito', w: 800, px: 74, color: 'white', shadow: true } },
+      title: { font: 'Pacifico', w: 400, px: 170, color: '#ffd166', shadow: true },
+      sub: { font: 'Quicksand', w: 700, px: 74, color: 'white', shadow: true } },
     { id: 'date-script', name: 'Script + serif caps', direction: 'Relationships', alias: 'Romantic', place: 'middle', words: ['Date night', 'IDEAS FOR FALL'],
       title: { font: 'Parisienne', w: 400, px: 180, color: 'white', shadow: true },
-      sub: { font: 'Playfair Display', w: 700, px: 72, caps: 1, track: .1, color: 'white', shadow: true, firm: 1 } },
+      sub: { font: 'Merriweather', w: 700, px: 72, caps: 1, track: .1, color: 'white', shadow: true, firm: 1 } },
     { id: 'sport-italic', name: 'Sport italic', direction: 'Fitness', alias: 'Sporty', place: 'top', words: ['LEG DAY', '5 moves, no gym'],
-      title: { font: 'Barlow Condensed', w: 800, i: 1, px: 210, caps: 1, track: .02, color: 'white', shadow: true },
-      sub: { font: 'Barlow Condensed', w: 700, px: 72, caps: 1, track: .08, color: 'ink', box: BUTTER } }
+      title: { font: 'Alumni Sans', w: 800, i: 1, px: 210, caps: 1, track: .02, color: 'white', shadow: true },
+      sub: { font: 'Alumni Sans', w: 700, px: 72, caps: 1, track: .08, color: 'ink', box: BUTTER } }
   ];
   /* Trimmed for fewer choices: rare effects (Hollow, Double outline, Long shadow, Wave, Bold outline, Reverse outline)
      and one-offs (Sticky note, Typewriter, Warm slab). The renderer still supports their effects. */
@@ -255,28 +255,28 @@
   const PINK = '#f4d6d0';
   const CANDIDATES = [
     { id: 'caps-script', name: 'Caps + script', direction: 'Destination', alias: 'Postcard', place: 'middle', gap: -30, words: ['WEEKEND IN', 'Porto'],
-      title: { font: 'Bebas Neue', w: 400, px: 150, caps: 1, track: .035, color: 'white' },
-      sub: { font: 'Caveat', w: 500, px: 126, color: PINK } },
+      title: { font: 'Oswald', w: 600, px: 150, caps: 1, track: .035, color: 'white' },
+      sub: { font: 'Kalam', w: 400, px: 126, color: PINK } },
     { id: 'big-result', name: 'Big result', direction: 'Count', alias: 'Bold', place: 'top', subFirst: 1, words: ['STRETCH', 'after every run'],
-      title: { font: 'Bebas Neue', w: 400, px: 210, caps: 1, color: '#df4942' },
-      sub: { font: 'Barlow Condensed', w: 700, px: 78, caps: 1, track: .025, color: 'white' } },
+      title: { font: 'Oswald', w: 600, px: 210, caps: 1, color: '#df4942' },
+      sub: { font: 'Alumni Sans', w: 700, px: 78, caps: 1, track: .025, color: 'white' } },
     { id: 'punchline-strip', name: 'Punchline', direction: 'Challenge', alias: 'Bold', place: 'middle', subFirst: 1, words: ['15 MIN ABS', 'for busy days'],
-      title: { font: 'Montserrat', w: 900, px: 112, caps: 1, track: -.025, color: 'white', shadow: true },
-      sub: { font: 'Barlow Condensed', w: 600, px: 72, caps: 1, track: .02, color: 'white', shadow: true } }
+      title: { font: 'Albert Sans', w: 900, px: 112, caps: 1, track: -.025, color: 'white', shadow: true },
+      sub: { font: 'Oswald', w: 500, px: 72, caps: 1, track: .02, color: 'white', shadow: true } }
   ];
   window.CANDIDATES = CANDIDATES;
   /* Second batch: new fonts (League Spartan, Syne, Instrument Serif, Margarine, Roboto Mono, Parisienne, Fraunces).
      No backgrounds. Subtext capitals at least 50 px tall and titles about twice the subtext, per the type research. */
   const CANDIDATES2 = [
     { id: 'spartan-hook', name: 'Geometric hook', direction: 'Money', alias: 'Bold', place: 'top', gap: -20, words: ['3 MONEY HABITS', 'that actually stuck'],
-      title: { font: 'League Spartan', w: 800, px: 150, caps: 1, track: .03, color: 'white', shadow: true },
-      sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
+      title: { font: 'Outfit', w: 800, px: 150, caps: 1, track: .03, color: 'white', shadow: true },
+      sub: { font: 'DM Sans', w: 600, px: 70, color: 'white', shadow: true } },
     { id: 'syne-wide', name: 'Wide statement', direction: 'Daily', alias: 'Trendy', place: 'middle', words: ['New desk', 'a slow Sunday reset'],
-      title: { font: 'Syne', w: 700, px: 150, track: -.01, color: 'white', shadow: true },
-      sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } },
+      title: { font: 'Outfit', w: 800, px: 150, track: -.01, color: 'white', shadow: true },
+      sub: { font: 'DM Sans', w: 600, px: 70, color: 'white', shadow: true } },
     { id: 'cozy-serif', name: 'Cozy serif', direction: 'Food', alias: 'Cozy', place: 'top', words: ['Sunday soup', 'one pot, 30 minutes'],
-      title: { font: 'Fraunces', w: 800, px: 160, track: -.01, color: '#ffe3b3', shadow: true },
-      sub: { font: 'Nunito', w: 800, px: 74, color: 'white', shadow: true } }
+      title: { font: 'Merriweather', w: 900, px: 160, track: -.01, color: '#ffe3b3', shadow: true },
+      sub: { font: 'Quicksand', w: 700, px: 74, color: 'white', shadow: true } }
   ];
   window.CANDIDATES2 = CANDIDATES2;
 
@@ -288,26 +288,26 @@
   /* The accent word defaults to a yellow script (Highlight one word keeps its highlight: that is the look). */
   const STYLES = [
     { id: 's-serif-script', name: 'Serif + script word', direction: 'Statement', alias: 'Elegant', words: ['Postcards\nfrom Japan', 'day 2, Kamakura'],
-      title: { font: 'Instrument Serif', w: 400, px: 170, color: 'white', shadow: true, lh: .98, acc: { text: 'Japan', font: 'Yellowtail', w: 400, i: 0, color: BUTTER, scale: 1.1 } },
-      sub: { font: 'Instrument Serif', w: 400, px: 78, caps: 1, track: .1, color: 'white', shadow: true, firm: 1 } },
+      title: { font: 'Balthazar', w: 400, px: 170, color: 'white', shadow: true, lh: .98, acc: { text: 'Japan', font: 'Pacifico', w: 400, i: 0, color: BUTTER, scale: 1.1 } },
+      sub: { font: 'Balthazar', w: 400, px: 78, caps: 1, track: .1, color: 'white', shadow: true, firm: 1 } },
     { id: 's-lead-big', name: 'Lead-in + big word', direction: 'Reveal', alias: 'Big word', subFirst: 1, gap: -4, words: ['Porto', 'hidden gem in'],
-      title: { font: 'DM Serif Display', w: 400, px: 250, track: -.01, color: 'white', shadow: true },
-      sub: { font: 'Inter', w: 600, px: 76, color: 'white', shadow: true } },
+      title: { font: 'Merriweather', w: 900, px: 250, track: -.01, color: 'white', shadow: true },
+      sub: { font: 'DM Sans', w: 600, px: 76, color: 'white', shadow: true } },
     { id: 's-rounded', name: 'Heavy rounded', direction: 'List', alias: 'Bold', words: ['5 best budget\ntravel tips', 'save this for later'],
-      title: { font: 'Poppins', w: 800, px: 130, track: -.015, color: 'white', shadow: true, lh: 1.02, acc: { text: 'travel tips', font: 'Yellowtail', w: 400, i: 0, color: BUTTER, scale: 1.35 } },
+      title: { font: 'Poppins', w: 800, px: 130, track: -.015, color: 'white', shadow: true, lh: 1.02, acc: { text: 'travel tips', font: 'Pacifico', w: 400, i: 0, color: BUTTER, scale: 1.35 } },
       sub: { font: 'Poppins', w: 600, px: 72, color: 'white', shadow: true } },
     { id: 's-condensed', name: 'Condensed caps', direction: 'Workout', alias: 'Sporty', words: ['Full body\n30 minutes', 'no equipment'],
-      title: { font: 'Anton', w: 400, px: 190, caps: 1, track: .01, color: 'white', shadow: true, lh: 1, acc: { text: 'Full body', font: 'Yellowtail', w: 400, i: 0, color: BUTTER, scale: 1 } },
-      sub: { font: 'Anton', w: 400, px: 64, caps: 1, track: .06, color: 'white', shadow: true } },
+      title: { font: 'Smooch Sans', w: 800, px: 190, caps: 1, track: .01, color: 'white', shadow: true, lh: 1, acc: { text: 'Full body', font: 'Pacifico', w: 400, i: 0, color: BUTTER, scale: 1 } },
+      sub: { font: 'Smooch Sans', w: 800, px: 64, caps: 1, track: .06, color: 'white', shadow: true } },
     { id: 's-marker', name: 'Marker handwriting', direction: 'Notes', alias: 'Handwritten', words: ['how to\nlearn faster', 'the best free resources'],
-      title: { font: 'Caveat Brush', w: 400, px: 170, color: 'white', shadow: true, lh: .98, acc: { text: 'learn faster', font: 'Yellowtail', w: 400, i: 0, color: BUTTER, scale: 1.2 } },
-      sub: { font: 'Caveat Brush', w: 400, px: 76, color: 'white', shadow: true } },
+      title: { font: 'Knewave', w: 400, px: 170, color: 'white', shadow: true, lh: .98, acc: { text: 'learn faster', font: 'Pacifico', w: 400, i: 0, color: BUTTER, scale: 1.2 } },
+      sub: { font: 'Knewave', w: 400, px: 76, color: 'white', shadow: true } },
     { id: 's-caption', name: 'Caption box', direction: 'Talking', alias: 'Caption', words: ['All of psychology\nin 1 minute', 'part 1'],
-      title: { font: 'Inter', w: 700, px: 92, track: -.01, color: 'ink', box: 'white', perLine: 1 },
-      sub: { font: 'Inter', w: 600, px: 70, color: 'ink', box: 'white' } },
+      title: { font: 'DM Sans', w: 700, px: 92, track: -.01, color: 'ink', box: 'white', perLine: 1 },
+      sub: { font: 'DM Sans', w: 600, px: 70, color: 'ink', box: 'white' } },
     { id: 's-highlight', name: 'Highlight one word', direction: 'Tip', alias: 'Highlight', words: ['smart money\nhabits', '5 signs you have them'],
-      title: { font: 'Montserrat', w: 800, px: 118, track: -.01, color: 'white', shadow: true, lh: 1.08, acc: { text: 'smart money', color: 'ink', hl: BUTTER } },
-      sub: { font: 'Inter', w: 600, px: 70, color: 'white', shadow: true } }
+      title: { font: 'Manrope', w: 800, px: 118, track: -.01, color: 'white', shadow: true, lh: 1.08, acc: { text: 'smart money', color: 'ink', hl: BUTTER } },
+      sub: { font: 'DM Sans', w: 600, px: 70, color: 'white', shadow: true } }
   ];
   /* Each category: its 4 styles in order, with sample words [style, title, subtext, accent word]. */
   /* Preset names: a number, then the group, then what the look shows. The same name is the card in the app, the
