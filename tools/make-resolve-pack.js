@@ -30,14 +30,16 @@ function zip(files) {
   p.on('pageerror', e => errs.push(e.message));
   await p.goto(url.pathToFileURL(path.join(ROOT, 'index.html')).href); await p.evaluate(() => localStorage.clear()); await p.reload(); await p.waitForTimeout(2500);
   const more = () => p.evaluate(() => { const m = document.getElementById('moreBtn'); if (m && /More/.test(m.textContent)) m.click() });
-  const tpl = {}, take = async () => { const [n, s] = await p.evaluate(() => [__lab.tplName(), __lab.template()]); if (!tpl[n]) tpl[n] = s };
+  /* Keep the sample that fills the most lines, so every title has its yellow line and its subtext styled and ready
+     (some samples are the title only). The first one wins a tie. */
+  const filled = s => (s.match(/StyledText = Input \{ Value = "(?!")/g) || []).length;
+  const tpl = {}, take = async () => { const [n, s] = await p.evaluate(() => [__lab.tplName(), __lab.template()]); if (!tpl[n] || filled(s) > filled(tpl[n])) tpl[n] = s };
   const cats = await p.$$eval('#cat option', x => x.map(o => o.value).filter(Boolean));
   for (const c of cats) {
     await p.selectOption('#cat', c); await p.waitForTimeout(600); await more(); await p.waitForTimeout(200);
     const n = await p.locator('.lk').count();
     for (let i = 0; i < n; i++) { await p.locator('.lk').nth(i).click(); await p.waitForTimeout(250); await take() }
   }
-  /* On-screen text styles. */
   /* On-screen text styles are exported in Poppins Medium, the plain approved sans, whatever title came last. */
   await p.click('#addNote'); await p.waitForTimeout(600);
   await p.evaluate(() => { __lab.st.noteFont = { font: 'Poppins', w: 500, i: 0 }; __lab.sample(__lab.st.sample) }); await more(); await p.waitForTimeout(200);
