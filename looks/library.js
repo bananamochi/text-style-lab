@@ -1,5 +1,5 @@
 /* Shared look library. One design per look, reused across categories.
-   Each category recommends 4 simplified looks (STYLES and SIMPLE_CATS, below). Its earlier picks (CATLOOKS, with its
+   Each category recommends 6 looks (SIMPLE_CATS, below), approved on real footage. Its earlier picks (CATLOOKS, with its
    own sample words) and the one-niche SPECIALS make up its library.
 
    Recipe fields are described in docs/design/03-look-recipes.md:
@@ -341,36 +341,21 @@
   };
   [...LIB, ...STYLES].forEach(r => { if (NAMES[r.id]) r.name = NAMES[r.id] });
   const SIMPLE_CATS = {
-    food: [['s-serif-script', 'Sunday\nsoup', 'one pot, 30 min', 'soup'], ['s-marker', 'jasmine\nlatte', 'at home, 5 minutes', 'latte'],
-      ['s-rounded', 'salmon\nrice bowl', 'my weeknight dinner', 'rice bowl'], ['s-lead-big', 'Noodles', 'the 10-minute']],
-    beauty: [['s-serif-script', 'MUST HAVE\nskincare', 'for dry skin', 'skincare'], ['s-rounded', 'steal my\n3 hooks', 'beauty creator edition', '3 hooks'],
-      ['s-lead-big', 'Makeup', 'my everyday'], ['s-caption', 'Get ready\nwith me', 'soft glam, 10 min']],
-    fitness: [['s-condensed', 'Full body\n30 minutes', 'no equipment', 'Full body'], ['s-lead-big', 'Mobility', '5 moves for'],
-      ['s-rounded', 'full body\nin 10 minutes', 'follow along', 'in 10 minutes'], ['s-caption', 'Leg day\nfor beginners', 'save this one']],
-    pets: [['s-serif-script', 'Life with\nHer', 'a rescue story', 'Her'], ['s-rounded', 'cat products\nworth it', 'under $20 each', 'worth it'],
-      ['s-marker', 'hi, my name\nis Bentley', 'day one at home', 'Bentley'], ['s-lead-big', 'Biscuit', 'meet']],
-    home: [['s-rounded', 'my current\nobsession', 'the checkered rug', 'obsession'], ['s-serif-script', 'Home\ndiaries', 'reno, part 3', 'diaries'],
-      ['s-lead-big', 'Kitchen', 'a tour of my'], ['s-marker', 'cozy corner\nunder $100', 'rug, lamp, throw', 'under $100']],
-    books: [['s-serif-script', 'Currently\nreading', 'page 112 of 380', 'reading'], ['s-lead-big', 'Fantasy', 'my top 5'],
-      ['s-caption', 'Unpopular opinion:\nthe sequel won', 'hear me out'], ['s-marker', 'five stars\nwould reread', 'no spoilers', 'five stars']],
-    gardening: [['s-serif-script', 'Garden\nwisdom', 'my 10-year notes', 'wisdom'], ['s-rounded', '5 plant tips\nfor beginners', 'save this one', '5 plant tips'],
-      ['s-marker', 'first\nharvest', 'from 2 seeds', 'harvest'], ['s-lead-big', 'Basil', 'week 6 of']],
-    diy: [['s-marker', 'DIY for actual\nbeginners', 'no experience needed', 'beginners'], ['s-rounded', 'DIY gifts\nthey\'ll use', 'part 2', 'they\'ll use'],
-      ['s-serif-script', 'Restock my\nbookmarks', 'print with me', 'bookmarks'], ['s-condensed', 'Make a\nmini zine', 'in 10 minutes', 'mini zine']],
-    outdoor: [['s-serif-script', 'Postcards\nfrom Japan', 'day 2, Kamakura', 'Japan'], ['s-lead-big', 'Porto', 'hidden gem in'],
-      ['s-rounded', '5 best budget\ntravel tips', 'save this for later', 'travel tips'], ['s-marker', 'my trip,\nmapped', 'every stop', 'mapped']],
-    tech: [['s-rounded', 'FIVE favorite\npieces of tech', 'in 2026', 'FIVE'], ['s-serif-script', 'My everyday\ntech essentials', 'carefully chosen', 'essentials'],
-      ['s-lead-big', 'Setup', 'my desk'], ['s-caption', 'What if tech felt\nwhimsical again?', 'a new wave of creators']],
-    education: [['s-marker', 'how to\nlearn faster', 'the best free resources', 'learn faster'], ['s-highlight', 'how not to\nfall behind', 'back to school edition', 'fall behind'],
-      ['s-condensed', 'How to get\nsmarter', 'and think critically', 'smarter'], ['s-caption', 'All of psychology\nin 1 minute', 'part 1']],
-    work: [['s-rounded', 'my day\nin the life', 'as a 25 year old', 'in the life'], ['s-serif-script', 'Day in\nmy life', 'office job edition', 'my life'],
-      ['s-caption', 'How I plan\nmy week', '15 min every Sunday'], ['s-highlight', '5 habits that\nchanged work', 'small, but they add up', 'changed work']],
-    money: [['s-highlight', 'smart money\nhabits', '5 signs you have them', 'smart money'], ['s-rounded', '5 cash rules\nby 30', 'the simple version', 'by 30'],
-      ['s-lead-big', '25 vs 35', 'retirement account'], ['s-serif-script', '5 funds for\nmonthly cash', 'beginner friendly', 'monthly']],
-    relationships: [['s-serif-script', 'Date night\nideas', 'for fall', 'ideas'], ['s-caption', 'Guy friendships\nbe like:', 'part 2'],
-      ['s-rounded', 'how we\nmet', 'a group chat accident', 'met'], ['s-marker', 'bestie\ntest', 'who knows me better?', 'test']],
-    daily: [['s-serif-script', 'a slow\nmorning', 'no plans till noon', 'morning'], ['s-rounded', 'late night\nstudy vlog', 'with snacks', 'study vlog'],
-      ['s-marker', 'a day\nin Kyoto', 'slow travel', 'Kyoto'], ['s-caption', '3 things that\nmade today', '#2 was a nap']]
+    books: [['s-caption', 'the book I finished\nin one night', '5 stars · would reread'], ['editorial-serif', 'the night they\nplayed it live', ''], ['menu-plaque', 'crate digging,\nround 2', 'found 3 for $12'], ['s-highlight', 'one line I keep\nrereading', 'chapter 3'], ['recipe-card', 'learning it\nby ear', 'day 12 of practice'], ['label-yellow', 'TOP 5 SONGS', '#3 surprised me']],
+    home: [['s-caption', 'bedroom reset', 'under $90'], ['s-lead-big', 'Reading nook', 'a tour of my'], ['bold-label', 'PANTRY RESET', 'before and after'], ['outline-caps', 'SAGE OR CREAM?', 'help me pick'], ['s-serif-script', 'swapped the\nknobs', '$4 each, 10 minutes'], ['soft-lowercase', 'cozy corner,\nfinally', '']],
+    gardening: [['recipe-card', 'roots in\n2 weeks', ''], ['big-number', 'DAY 1 TO DAY 30', 'under grow lights'], ['pill-tag', 'MARKET HAUL', '$20, all of it'], ['editorial-serif', 'first tomato\nof the season', 'grown from seed'], ['soft-lowercase', 'pinch it here', 'it grows bushier'], ['s-serif-script', 'water the roots,\nnot the leaves', 'early morning']],
+    diy: [['outline-caps', 'STEP 01', 'trace the petals first'], ['s-marker', 'carved a\ntiny bear', ''], ['comic-outline', 'BEAD NIGHT', '3 bracelets, 1 hour'], ['strong-caps', 'I MADE THIS MUG', 'first one off the wheel'], ['mono-step', 'STEP 3', 'topstitch the hem'], ['s-condensed', 'thrift chair\nmakeover', '$12 and one coat']],
+    food: [['highlighter', 'iced matcha\nat home', '3 ingredients'], ['editorial-serif', 'butter-basted\nsteak', '4 minutes a side'], ['bold-label', 'YOU\'LL NEED:', 'tortillas, salsa, lime'], ['outline-caps', 'STEP 2', 'fold, don\'t stir'], ['retro-shadow', 'mash it\nby hand', 'no mixer needed'], ['s-condensed', 'low and\nslow', '']],
+    pets: [['comic-outline', 'MEET MOCHI', '8 weeks, all fluff'], ['playful-pet', 'Meet Olive', 'she runs this house'], ['s-marker', '*blub blub*', 'feeding time'], ['recipe-card', 'me: one more\ntreat?', 'him: absolutely'], ['pill-tag', 'WALK TIME', 'she knows the word'], ['s-rounded', 'zoomies\nin the yard', '']],
+    outdoor: [['date-script', 'hello, coast', ''], ['menu-plaque', 'night train,\nwindow seat', '6 hours to go'], ['playful-pet', 'market day', 'hidden gem in the old town'], ['big-number', 'MILE 4 · 5,280 FT', 'the steep part'], ['sport-italic', 'CREEK CROSSING', '3 miles in'], ['s-serif-script', 'worth the\nearly start', 'camp for 2, night 1']],
+    tech: [['label-yellow', 'UNBOXING', 'the first 10 minutes'], ['serif-mono', 'my first\nPC build', 'parts list below'], ['s-caption', 'cable mess,\nfixed', ''], ['soft-lowercase', 'worth it after\n6 months?', 'honest review'], ['s-condensed', 'swapped\nswitches', 'blue, so loud'], ['s-lead-big', 'Drone', 'first flight with my']],
+    education: [['mono-step', 'STEP 1', 'fold on the lines'], ['editorial-serif', 'why the moon\nhas phases', ''], ['s-highlight', 'color-code\nyour notes', 'one color per subject'], ['big-number', 'MYTH VS FACT', 'the equator isn\'t the hottest'], ['label-yellow', 'DON\'T SKIP THIS', 'count by tens first'], ['recipe-card', 'look closer', 'leaves have veins too']],
+    work: [['s-lead-big', 'Monday', 'how I plan my'], ['serif-mono', '11:48 PM', 'last email, I promise'], ['bold-label', 'ORDER DAY', '40 packed by noon'], ['soft-lowercase', 'my commute\npep talk', 'day 3 of the new job'], ['label-yellow', 'HAND-STAMPED', 'every single bag'], ['s-highlight', 'first pop-up\nmarket', '']],
+    money: [['s-caption', 'the cash envelope\nmethod', 'what I cut'], ['serif-mono', 'cash only\nthis month', 'week 2: $140 left'], ['outline-caps', '$62 FOR THE WEEK', 'family of 3'], ['strong-caps', 'THE 50/30/20 RULE', 'in one minute'], ['date-script', 'money diary', 'week 2: what I saved'], ['s-rounded', 'thrifted it all\nfor $40', '']],
+    relationships: [['date-script', 'the ceremony', 'Saturday, 5 pm'], ['retro-shadow', 'SURPRISE!', ''], ['pill-tag', 'FESTIVAL DAY', 'food from 20 countries'], ['s-caption', 'telling my best\nfriend the plan', 'she had notes'], ['highlighter', 'for my sister\'s\nbig day', '(she cried)'], ['s-serif-script', 'our little\npicnic', '6 of us']],
+    fitness: [['outline-caps', '10-MIN STRETCH', 'breathe in, hold'], ['s-condensed', 'knees over\ntoes', 'not past them'], ['comic-outline', 'GAME DAY', ''], ['sport-italic', '5K · 34:12', 'new personal best'], ['s-rounded', 'first run\nin a month', 'slow, but I went'], ['menu-plaque', 'serve practice,\nday 12', 'toss, reach, swing']],
+    beauty: [['s-rounded', 'fall fits,\nday 1', 'all neutrals'], ['date-script', 'get ready\nwith me', ''], ['big-number', '$8 VS $38', 'can you tell which?'], ['s-serif-script', 'Berry Glow\nTint', ''], ['editorial-serif', 'chrome nails\nat home', 'no lamp needed'], ['s-lead-big', 'Denim', 'styling my']],
+    daily: [['big-number', '6:30 AM', 'slow start, no phone'], ['retro-shadow', 'a slow\nevening', ''], ['playful-pet', 'my pin\ncollection', '42 and counting'], ['soft-lowercase', '6:30am, again', 'small wins today'], ['s-marker', '3 pages\nevery morning', 'part 3'], ['menu-plaque', 'sunday skate', '6 miles by the river']]
   };
   /* At most 2 fonts per video: title, accent and subtext together. */
   STYLES.forEach(r => { if (window.TSL.fontsOf(r.title, r.sub).length > 2) throw new Error(r.id + ' uses more than 2 fonts') });
@@ -386,10 +371,11 @@
   };
   window.STYLES = STYLES; window.SIMPLE = {};
   const styleBy = Object.fromEntries(STYLES.map(r => [r.id, r]));
-  for (const c in SIMPLE_CATS) window.SIMPLE[c] = SIMPLE_CATS[c].map(([id, t, sw, a]) => {
-    const r = clone(styleBy[id]); r.words = [t, sw]; r.shared = 1; r.simple = 1;
-    /* Multi-line titles are too tall for the low spot; beauty titles in the study sat mid-frame. */
-    if (c === 'beauty') r.place = 'middle';
+  for (const c in SIMPLE_CATS) window.SIMPLE[c] = SIMPLE_CATS[c].map(([id, t, sw]) => {
+    const base = styleBy[id] || byId[id]; if (!base) throw new Error(c + ' has no ' + id);
+    const r = clone(base); r.words = [t, sw]; r.shared = 1; r.simple = 1;
+    /* The accent is the title's second line, as in the approved samples; a one-line title has none. */
+    const a = t.includes('\n') ? t.split('\n')[1] : '';
     if (r.title.acc) { if (a) r.title.acc.text = a; else delete r.title.acc }
     if (a && !t.toLowerCase().includes(a.toLowerCase())) throw new Error(c + ': accent "' + a + '" is not in the title');
     return r;
@@ -405,7 +391,7 @@
     window.MORE[c] = list.slice(6).concat(clone(SPECIALS[c] || []));
     window.EXTRA[c] = []; window.BENCH[c] = [];
   }
-  /* Approved from the screenshot study: each category's 4 simplified looks are its recommended set.
+  /* Approved from the footage review: each category's 6 looks are its recommended set.
      Its earlier six move to the front of its library, so nothing is lost. */
   for (const c in window.SIMPLE) { window.MORE[c] = window.LOOKS[c].concat(window.MORE[c]); window.LOOKS[c] = window.SIMPLE[c] }
 })();
