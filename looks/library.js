@@ -19,6 +19,13 @@
 
   const LIB = [
     /* Boxes & labels */
+    { id: 'label-yellow', name: 'Yellow label', direction: 'Ranking', alias: 'Label', words: ['TOP 5 ALBUMS', '#3 surprised me'],
+      title: { font: 'Oswald', w: 600, px: 120, caps: 1, track: .04, color: 'ink', box: BUTTER },
+      sub: { font: 'Oswald', w: 500, px: 70, color: 'white', stroke: 'ink', strokeW: .06, shadow: true } },
+    /* Outlines: white capitals with a dark edge read on bright and busy footage alike. */
+    { id: 'outline-caps', name: 'Outline caps', direction: 'Count', alias: 'Outline', words: ['100 PUSH-UPS', 'day 12 of 30'],
+      title: { font: 'Smooch Sans', w: 800, px: 170, caps: 1, track: .01, color: 'white', stroke: 'ink', strokeW: .045, shadow: true, lh: .95 },
+      sub: { font: 'Smooch Sans', w: 700, px: 84, caps: 1, track: .04, color: 'white', stroke: 'ink', strokeW: .06, shadow: true } },
     { id: 'bold-label', name: 'Bold label', direction: 'Opinion', alias: 'Strong', words: ['HOT TAKE:', 'it was worth it'],
       title: { font: 'Manrope', w: 800, px: 92, caps: 1, track: .04, color: 'ink', box: 'white' },
       sub: { font: 'Manrope', w: 600, px: 72, color: 'white', shadow: true, firm: 1 } },
@@ -222,6 +229,14 @@
   ['food', 'beauty', 'gardening', 'education', 'relationships'].forEach(c => { CATLOOKS[c] = CATLOOKS[c].filter(e => e[0] !== 'wave') });
   CATLOOKS.pets.push(['highlighter', 'good boy', 'first time off leash']); CATLOOKS.diy.push(['retro-shadow', 'weekend build', 'a bench for $40']);
   CATLOOKS.tech.push(['highlighter', 'setup in 3 steps', 'no extra apps needed']);
+  /* Outline caps and the yellow label, in the categories that use them, with their words. */
+  [['fitness', 'outline-caps', '100 PUSH-UPS', 'day 12 of 30'], ['outdoor', 'outline-caps', 'WORTH THE CLIMB', '3 miles, 1 view'],
+   ['money', 'outline-caps', '$1,200 SAVED', 'in 3 months'], ['home', 'outline-caps', 'DONE IN 20 MIN', 'one shelf at a time'],
+   ['diy', 'outline-caps', 'STEP 01', 'sand it smooth first'], ['food', 'outline-caps', 'STEP 2', "fold, don't stir"],
+   ['books', 'label-yellow', 'TOP 5 ALBUMS', '#3 surprised me'], ['fitness', 'label-yellow', 'ROUND 3 · 0:45', 'keep your back flat'],
+   ['tech', 'label-yellow', 'UNBOXING', 'the first 10 minutes'], ['education', 'label-yellow', "DON'T SKIP THIS", 'it changes the result'],
+   ['work', 'label-yellow', '5 MIN', 'before every meeting'], ['daily', 'label-yellow', '7:15 AM', 'journal, then the walk']
+  ].forEach(([c, id, t, sw]) => CATLOOKS[c].push([id, t, sw]));
   const SIDELINED = {};
   for (const c in CATLOOKS) {
     /* The handwritten look replaces the older handwritten note, keeping the category's words. */
@@ -321,7 +336,8 @@
     'date-script': '13 Script - Elegant', 'recipe-card': '14 Handwritten - Casual', 's-marker': '15 Handwritten - Marker',
     'highlighter': '16 Handwritten - Yellow highlighter', 'comic-outline': '17 Fun - Comic', 'retro-shadow': '18 Fun - Retro',
     'menu-plaque': '19 Food and Home - Slab serif menu', 'sport-italic': '20 Fitness and Outdoor - Sporty italic',
-    'playful-pet': '21 Pets and Daily - Bubbly', 'mono-step': '22 DIY and Education - Step number', 'serif-mono': '23 Tech and Work - Pixel tech label'
+    'playful-pet': '21 Pets and Daily - Bubbly', 'mono-step': '22 DIY and Education - Step number', 'serif-mono': '23 Tech and Work - Pixel tech label',
+    'outline-caps': '24 Bold - Outline caps', 'label-yellow': '25 Box - Yellow label'
   };
   [...LIB, ...STYLES].forEach(r => { if (NAMES[r.id]) r.name = NAMES[r.id] });
   const SIMPLE_CATS = {
@@ -364,9 +380,9 @@
     const cap = (window.CAPS || {})[F.font] || .7, px = Math.ceil(50 / cap), W = ['the step most people skip', ''], sfx = tag ? '-' + tag : '';
     const base = o => Object.assign({ font: F.font, w: F.w, i: F.i || 0, px, lh: 1.08 }, o), sub = base({ color: 'white', shadow: true });
     return [
-      { id: 'n-plain' + sfx, name: '24 On-screen - Plain', direction: 'Note', alias: 'Plain', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true }), sub },
-      { id: 'n-caption' + sfx, name: '25 On-screen - Box', direction: 'Note', alias: 'Caption box', simple: 1, place: 'bottom', words: W, title: base({ color: 'ink', box: 'white', perLine: 1 }), sub },
-      { id: 'n-highlight' + sfx, name: '26 On-screen - Highlighted', direction: 'Note', alias: 'Highlight', simple: 1, place: 'bottom', words: W, title: base({ color: 'ink', fx: 'marker', fxc: 'tint' }), sub }];
+      { id: 'n-plain' + sfx, name: '26 On-screen - Plain', direction: 'Note', alias: 'Plain', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true }), sub },
+      { id: 'n-caption' + sfx, name: '27 On-screen - Box', direction: 'Note', alias: 'Caption box', simple: 1, place: 'bottom', words: W, title: base({ color: 'ink', box: 'white', perLine: 1 }), sub },
+      { id: 'n-highlight' + sfx, name: '28 On-screen - Highlighted', direction: 'Note', alias: 'Highlight', simple: 1, place: 'bottom', words: W, title: base({ color: 'ink', fx: 'marker', fxc: 'tint' }), sub }];
   };
   window.STYLES = STYLES; window.SIMPLE = {};
   const styleBy = Object.fromEntries(STYLES.map(r => [r.id, r]));

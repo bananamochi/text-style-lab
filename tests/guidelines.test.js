@@ -47,7 +47,7 @@ module.exports = { name: 'Text guidelines', async run(t) {
   await p.evaluate(() => { __lab.st.noteFont = { font: 'Poppins', w: 500, i: 0 }; __lab.sample(__lab.st.sample) }); await openLibrary(p);
   const nn = await p.locator('.lk').count();
   for (let i = 0; i < nn; i++) { await p.locator('.lk').nth(i).click(); await p.waitForTimeout(200); const nm = await p.evaluate(() => __lab.tplName()); if (!seen[nm]) { seen[nm] = 1; audit(nm, await read()) } }
-  t.check(Object.keys(seen).length === 26, `all 26 looks checked (${Object.keys(seen).length})`);
+  t.check(Object.keys(seen).length === 28, `all 28 looks checked (${Object.keys(seen).length})`);
   t.check(!bad.length, `every look follows the text guidelines${bad.length ? ': ' + bad.join('; ') : ''}`);
   const unused = APPROVED.filter(f => !used.has(f));
   t.check(!unused.length, `every approved font is used${unused.length ? ' (unused: ' + unused.join(', ') + ')' : ''}`);

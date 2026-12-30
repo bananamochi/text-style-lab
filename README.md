@@ -6,7 +6,7 @@ Everything runs locally in the browser; videos are never uploaded.
 
 ## Run it
 
-Open `index.html` in a browser (Chrome works best). It loads the files in `looks/`, so keep the folder together. Fonts load from Google Fonts, so you need an internet connection for them. Every look uses only the client-approved fonts: DM Sans, Manrope, Albert Sans, Poppins, Quicksand, Outfit, Oswald, Smooch Sans, Alumni Sans, Crimson Text, Merriweather, Balthazar, Slabo 27px, Ultra, Kalam, Pangolin, Knewave, Pacifico, Parisienne, Lobster, Kode Mono and VT323. Each look keeps to one type family (Creator-Quality Content 3.3): its lines differ by weight, slant, case, yellow or a highlight, never by a second font. Text is centered on the frame (x 540) with lines narrow enough to stay inside the safe zone. `node tests/run.js guidelines` checks all 26 looks against these rules.
+Open `index.html` in a browser (Chrome works best). It loads the files in `looks/`, so keep the folder together. Fonts load from Google Fonts, so you need an internet connection for them. Every look uses only the client-approved fonts: DM Sans, Manrope, Albert Sans, Poppins, Quicksand, Outfit, Oswald, Smooch Sans, Alumni Sans, Crimson Text, Merriweather, Balthazar, Slabo 27px, Ultra, Kalam, Pangolin, Knewave, Pacifico, Parisienne, Lobster, Kode Mono and VT323. Each look keeps to one type family (Creator-Quality Content 3.3): its lines differ by weight, slant, case, yellow or a highlight, never by a second font. Text is centered on the frame (x 540) with lines narrow enough to stay inside the safe zone. `node tests/run.js guidelines` checks all 28 looks against these rules.
 
 ## Tests
 
