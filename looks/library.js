@@ -23,7 +23,7 @@
       title: { font: 'Manrope', w: 800, px: 92, caps: 1, track: .04, color: 'ink', box: 'white' },
       sub: { font: 'Manrope', w: 600, px: 72, color: 'white', shadow: true, firm: 1 } },
     { id: 'pill-tag', name: 'Pill tag', direction: 'Tag', alias: 'Pill', words: ['GLASS SKIN', 'my 4-step routine'],
-      title: { font: 'Quicksand', w: 700, px: 84, caps: 1, track: .04, color: 'ink', box: 'white', round: 1 },
+      title: { font: 'Quicksand', w: 700, px: 118, caps: 1, track: .03, color: 'white', shadow: true },
       sub: { font: 'Quicksand', w: 700, px: 69, color: 'white', shadow: true, firm: 1 } },
     { id: 'highlighter', name: 'Highlighter', direction: 'Note', alias: 'Highlighter', words: ['remember this', 'it matters later'],
       title: { font: 'Kalam', w: 700, px: 100, color: 'ink', fx: 'marker', fxc: 'tint' },
@@ -68,7 +68,7 @@
     { id: 'handwritten-note', name: 'Handwritten note', direction: 'Cozy', alias: 'Handwritten', words: ['the secret is the salt', 'trust me'],
       title: { font: 'Pangolin', w: 400, px: 128, color: 'tint', shadow: true },
       sub: SUB({ w: 500 }) },
-    { id: 'soft-lowercase', name: 'Soft lowercase', direction: 'Calm', alias: 'Modern', align: 'left', words: ['sunday batch cook', '4 lunches, done'],
+    { id: 'soft-lowercase', name: 'Soft lowercase', direction: 'Calm', alias: 'Modern', words: ['sunday batch cook', '4 lunches, done'],
       title: { font: 'Outfit', w: 500, px: 114, lower: 1, color: 'white', shadow: true },
       sub: CAPSUB({ font: 'Outfit', w: 800, px: 54, track: .18, color: 'tint' }) },
     { id: 'retro-shadow', name: 'Retro shadow', direction: 'Retro', alias: 'Retro', words: ['little treat', 'the cafe edition'],
@@ -314,7 +314,7 @@
      title in DaVinci's Titles list (sorted by its number) and the line in Export. Looks made for two categories are
      named for them. */
   const NAMES = {
-    's-caption': '01 Box - White caption', 'bold-label': '02 Box - Label with caption', 'pill-tag': '03 Box - Rounded pill',
+    's-caption': '01 Box - White caption', 'bold-label': '02 Box - Label with caption', 'pill-tag': '03 Bold - Rounded caps',
     'big-number': '04 Bold - Tall caps', 'strong-caps': '05 Bold - Caps with long shadow', 's-condensed': '06 Bold - Condensed with yellow line',
     's-rounded': '07 Bold - Rounded with yellow line', 's-highlight': '08 Bold - Highlighted line', 'soft-lowercase': '09 Clean - Lowercase',
     'editorial-serif': '10 Serif - Classic', 's-lead-big': '11 Serif - Big word with intro', 's-serif-script': '12 Serif - With yellow line',
@@ -366,7 +366,7 @@
     return [
       { id: 'n-plain' + sfx, name: '24 On-screen - Plain', direction: 'Note', alias: 'Plain', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true }), sub },
       { id: 'n-caption' + sfx, name: '25 On-screen - Box', direction: 'Note', alias: 'Caption box', simple: 1, place: 'bottom', words: W, title: base({ color: 'ink', box: 'white', perLine: 1 }), sub },
-      { id: 'n-highlight' + sfx, name: '26 On-screen - Highlighted', direction: 'Note', alias: 'Highlight', simple: 1, place: 'bottom', words: W, title: base({ color: 'white', shadow: true, acc: { text: 'skip', color: 'ink', hl: BUTTER } }), sub }];
+      { id: 'n-highlight' + sfx, name: '26 On-screen - Highlighted', direction: 'Note', alias: 'Highlight', simple: 1, place: 'bottom', words: W, title: base({ color: 'ink', fx: 'marker', fxc: 'tint' }), sub }];
   };
   window.STYLES = STYLES; window.SIMPLE = {};
   const styleBy = Object.fromEntries(STYLES.map(r => [r.id, r]));
