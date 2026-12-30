@@ -51,5 +51,7 @@ module.exports = { name: 'Text guidelines', async run(t) {
   t.check(!bad.length, `every look follows the text guidelines${bad.length ? ': ' + bad.join('; ') : ''}`);
   const unused = APPROVED.filter(f => !used.has(f));
   t.check(!unused.length, `every approved font is used${unused.length ? ' (unused: ' + unused.join(', ') + ')' : ''}`);
+  const twice = await p.evaluate(() => Object.keys(SIMPLE).filter(c => new Set(SIMPLE[c].map(r => r.title.font)).size !== 6));
+  t.check(!twice.length, `each category recommends 6 looks in 6 fonts${twice.length ? ' (not: ' + twice.join(', ') + ')' : ''}`);
   t.eq(p.errors, [], 'no page errors');
 }};

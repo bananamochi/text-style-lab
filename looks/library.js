@@ -24,8 +24,8 @@
       sub: { font: 'Oswald', w: 500, px: 70, color: 'white', stroke: 'ink', strokeW: .06, shadow: true } },
     /* Outlines: white capitals with a dark edge read on bright and busy footage alike. */
     { id: 'outline-caps', name: 'Outline caps', direction: 'Count', alias: 'Outline', words: ['100 PUSH-UPS', 'day 12 of 30'],
-      title: { font: 'Smooch Sans', w: 800, px: 170, caps: 1, track: .01, color: 'white', stroke: 'ink', strokeW: .045, shadow: true, lh: .95 },
-      sub: { font: 'Smooch Sans', w: 700, px: 84, caps: 1, track: .04, color: 'white', stroke: 'ink', strokeW: .06, shadow: true } },
+      title: { font: 'Alumni Sans', w: 700, px: 178, caps: 1, track: .01, color: 'white', stroke: 'ink', strokeW: .045, shadow: true, lh: .95 },
+      sub: { font: 'Alumni Sans', w: 700, px: 88, caps: 1, track: .04, color: 'white', stroke: 'ink', strokeW: .06, shadow: true } },
     { id: 'bold-label', name: 'Bold label', direction: 'Opinion', alias: 'Strong', words: ['HOT TAKE:', 'it was worth it'],
       title: { font: 'Manrope', w: 800, px: 92, caps: 1, track: .04, color: 'ink', box: 'white' },
       sub: { font: 'Manrope', w: 600, px: 72, color: 'white', shadow: true, firm: 1 } },
@@ -349,11 +349,11 @@
     pets: [['comic-outline', 'MEET MOCHI', '8 weeks, all fluff'], ['playful-pet', 'Meet Olive', 'she runs this house'], ['s-marker', '*blub blub*', 'feeding time'], ['recipe-card', 'me: one more\ntreat?', 'him: absolutely'], ['pill-tag', 'WALK TIME', 'she knows the word'], ['s-rounded', 'zoomies\nin the yard', '']],
     outdoor: [['date-script', 'hello, coast', ''], ['menu-plaque', 'night train,\nwindow seat', '6 hours to go'], ['playful-pet', 'market day', 'hidden gem in the old town'], ['big-number', 'MILE 4 · 5,280 FT', 'the steep part'], ['sport-italic', 'CREEK CROSSING', '3 miles in'], ['s-serif-script', 'worth the\nearly start', 'camp for 2, night 1']],
     tech: [['label-yellow', 'UNBOXING', 'the first 10 minutes'], ['serif-mono', 'my first\nPC build', 'parts list below'], ['s-caption', 'cable mess,\nfixed', ''], ['soft-lowercase', 'worth it after\n6 months?', 'honest review'], ['s-condensed', 'swapped\nswitches', 'blue, so loud'], ['s-lead-big', 'Drone', 'first flight with my']],
-    education: [['mono-step', 'STEP 1', 'fold on the lines'], ['editorial-serif', 'why the moon\nhas phases', ''], ['s-highlight', 'color-code\nyour notes', 'one color per subject'], ['big-number', 'MYTH VS FACT', 'the equator isn\'t the hottest'], ['label-yellow', 'DON\'T SKIP THIS', 'count by tens first'], ['recipe-card', 'look closer', 'leaves have veins too']],
-    work: [['s-lead-big', 'Monday', 'how I plan my'], ['serif-mono', '11:48 PM', 'last email, I promise'], ['bold-label', 'ORDER DAY', '40 packed by noon'], ['soft-lowercase', 'my commute\npep talk', 'day 3 of the new job'], ['label-yellow', 'HAND-STAMPED', 'every single bag'], ['s-highlight', 'first pop-up\nmarket', '']],
+    education: [['mono-step', 'STEP 1', 'fold on the lines'], ['editorial-serif', 'why the moon\nhas phases', ''], ['s-highlight', 'color-code\nyour notes', 'one color per subject'], ['strong-caps', 'MYTH VS FACT', 'hottest place on earth'], ['label-yellow', 'DON\'T SKIP THIS', 'count by tens first'], ['recipe-card', 'look closer', 'leaves have veins too']],
+    work: [['s-lead-big', 'Monday', 'how I plan my'], ['serif-mono', '11:48 PM', 'last email, I promise'], ['strong-caps', 'ORDER DAY', '40 packed by noon'], ['soft-lowercase', 'my commute\npep talk', 'day 3 of the new job'], ['label-yellow', 'HAND-STAMPED', 'every single bag'], ['s-highlight', 'first pop-up\nmarket', '']],
     money: [['s-caption', 'the cash envelope\nmethod', 'what I cut'], ['serif-mono', 'cash only\nthis month', 'week 2: $140 left'], ['outline-caps', '$62 FOR THE WEEK', 'family of 3'], ['strong-caps', 'THE 50/30/20 RULE', 'in one minute'], ['date-script', 'money diary', 'week 2: what I saved'], ['s-rounded', 'thrifted it all\nfor $40', '']],
     relationships: [['date-script', 'the ceremony', 'Saturday, 5 pm'], ['retro-shadow', 'SURPRISE!', ''], ['pill-tag', 'FESTIVAL DAY', 'food from 20 countries'], ['s-caption', 'telling my best\nfriend the plan', 'she had notes'], ['highlighter', 'for my sister\'s\nbig day', '(she cried)'], ['s-serif-script', 'our little\npicnic', '6 of us']],
-    fitness: [['outline-caps', '10-MIN STRETCH', 'breathe in, hold'], ['s-condensed', 'knees over\ntoes', 'not past them'], ['comic-outline', 'GAME DAY', ''], ['sport-italic', '5K · 34:12', 'new personal best'], ['s-rounded', 'first run\nin a month', 'slow, but I went'], ['menu-plaque', 'serve practice,\nday 12', 'toss, reach, swing']],
+    fitness: [['pill-tag', '10-MIN STRETCH', 'breathe in, hold'], ['s-condensed', 'knees over\ntoes', 'not past them'], ['comic-outline', 'GAME DAY', ''], ['sport-italic', '5K · 34:12', 'new personal best'], ['s-rounded', 'first run\nin a month', 'slow, but I went'], ['menu-plaque', 'serve practice,\nday 12', 'toss, reach, swing']],
     beauty: [['s-rounded', 'fall fits,\nday 1', 'all neutrals'], ['date-script', 'get ready\nwith me', ''], ['big-number', '$8 VS $38', 'can you tell which?'], ['s-serif-script', 'Berry Glow\nTint', ''], ['editorial-serif', 'chrome nails\nat home', 'no lamp needed'], ['s-lead-big', 'Denim', 'styling my']],
     daily: [['big-number', '6:30 AM', 'slow start, no phone'], ['retro-shadow', 'a slow\nevening', ''], ['playful-pet', 'my pin\ncollection', '42 and counting'], ['soft-lowercase', '6:30am, again', 'small wins today'], ['s-marker', '3 pages\nevery morning', 'part 3'], ['menu-plaque', 'sunday skate', '6 miles by the river']]
   };
@@ -381,6 +381,8 @@
     return r;
   });
 
+  /* A category's 6 looks never share a title font. */
+  for (const c in window.SIMPLE) { const f = window.SIMPLE[c].map(r => r.title.font); if (new Set(f).size !== f.length) throw new Error(c + ' recommends a title font twice') }
   const byIdAll = Object.fromEntries(LIB.map(r => [r.id, r])); checkFonts();
   [...Object.values(SPECIALS).flat(), ...CANDIDATES, ...CANDIDATES2, ...STYLES, ...Object.values(window.SIMPLE).flat()].forEach(r => { if (!r.sub) return; const need = Math.ceil(SUB_CAP / ((window.CAPS || {})[r.sub.font] || .7)); if (r.sub.px < need) r.sub.px = need });
   window.LIB = LIB; window.SPECIALS = SPECIALS; window.CATLOOKS = CATLOOKS; window.SIDELINED = SIDELINED; window.KIND = KIND;
