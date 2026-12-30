@@ -69,7 +69,7 @@ window.TSL = (() => {
         /* A hard or long offset shadow muddies thin script strokes: a soft one instead. */
         else if (F.includes('hard') || F.includes('long')) a.style.textShadow = `0 ${o(.03)}px ${o(.1)}px rgba(0,0,0,.45)`;
       }
-      if (A.hl) { a.style.background = `linear-gradient(transparent 0 12%,${col(A.hl, s)} 12% 96%,transparent 96%)`; a.style.padding = `0 ${o(.1)}px`; a.style.textShadow = 'none'; a.style.webkitTextStroke = '0'; a.style.borderRadius = o(.08) + 'px' }
+      if (A.hl) { a.style.background = `linear-gradient(transparent 0 12%,${col(A.hl, s)} 12% 96%,transparent 96%)`; a.style.padding = `0 ${o(.1)}px`; a.style.textShadow = 'none'; a.style.webkitTextStroke = '0'; a.style.borderRadius = o(.2) + 'px' }
       return a;
     };
     el._set = t => {
@@ -84,6 +84,15 @@ window.TSL = (() => {
         t.split('\n').forEach((line, i) => { const l = document.createElement('span'); l.className = 'ln'; l.textContent = line;
           l.style.cssText = `background:${col(spec.box, s)};padding:${Math.round(px * .08 * pd2)}px ${Math.round(px * .28 * pd2)}px;border-radius:${Math.round(px * .26 * pd2)}px;line-height:1.1;align-self:center`;
           if (i) l.style.marginTop = Math.round(-px * .04) + 'px'; el.appendChild(l) });
+        return;
+      }
+      /* A highlighter over several lines gets one band per line, with clear space between them (as Resolve draws
+         a Level Line background), not one block behind them all. */
+      if (F.includes('marker') && t.includes('\n')) {
+        const bgc = el.style.background, pad = el.style.padding; el.style.background = ''; el.style.padding = '';
+        el.style.display = 'inline-flex'; el.style.flexDirection = 'column'; el.style.alignItems = 'center';
+        t.split('\n').forEach(line => { const l = document.createElement('span'); l.textContent = line;
+          l.style.cssText = `background:${bgc};padding:${pad};line-height:1.2;white-space:pre`; el.appendChild(l) });
         return;
       }
       /* The wave sets each letter on its own; it works on one line of one font, so a title with a line break or an

@@ -1145,7 +1145,7 @@ function spaceLines(spans){
        closing a loose title up as well as opening a crowded one. A box or highlighter band only opens. */
     const bg=sp._spec&&(sp._spec.box||/marker/.test(sp._spec.fx||''));
     for(let n=0;n<5;n++){const L=inkLines(sp);if(L.length<2)break;let gap=Infinity;for(let i=1;i<L.length;i++)gap=Math.min(gap,L[i].top-L[i-1].bot);
-      let need=(px(sp)*(bg?.07:.09)*k-gap)/k;if(bg)need=Math.max(0,need);if(Math.abs(need)<=.5)break;
+      let need=(px(sp)*((sp._spec&&sp._spec.gap)||(bg?.07:.09))*k-gap)/k;if(bg)need=Math.max(0,need);if(Math.abs(need)<=.5)break;
       const lh=(L[L.length-1].mid-L[0].mid)/(L.length-1)/k;const v=Math.max(.6,(lh+need+(need>0?.5:0))/px(sp));sp.style.lineHeight=v+'';
       /* The accent is its own inline block with its own line height, so it opens up too (relative to its size). */
       sp.querySelectorAll('span:not(.ch)').forEach(c=>{c.style.lineHeight=v+''})}
@@ -1705,7 +1705,7 @@ function prRows(r){
     if(r&&r.rotate)rows.push(['Rotation',`${r.rotate}°`]);
     const ae=sp.querySelector('.acc');
     if(ae&&p.acc){const A=p.acc,w=`“${esc(p.caps&&!A.font?ae.textContent.toUpperCase():ae.textContent)}”`;
-      rows.push([A.hl?'Highlighted line':'Accent line',`Put ${w} in its own text layer: ${[A.font?`font <b>${esc(A.font)}</b>`:'',A.color?`fill ${sw(c(A.color))}`:'',A.hl?`background ${sw(c(A.hl))}, opacity 100%`:'',A.scale&&A.scale!==1?`font size ${Math.round(px*A.scale)}`:''].filter(Boolean).join(', ')}`])}
+      rows.push([A.hl?'Highlighted line':'Accent line',`Put ${w} in its own text layer: ${[A.font?`font <b>${esc(A.font)}</b>`:'',A.color?`fill ${sw(c(A.color))}`:'',A.hl?`background ${sw(c(A.hl))}, opacity 100%, rounded corners`:'',A.scale&&A.scale!==1?`font size ${Math.round(px*A.scale)}`:''].filter(Boolean).join(', ')}`])}
   });
   return rows;
 }
@@ -1883,7 +1883,7 @@ function blockData(B){
     :scr&&(has(p,'hard')||has(p,'long'))?{on:1,c:[0,0,0],x:0,y:r4(-.03*fpx/1920),soft:4,op:.45}
     :{on:sh?1:0,c:sh&&!p.shadow?rgb(c(p.shc||p.fxc||'ink')):[0,0,0],x:r4(off[0]*k2*fpx/1080),y:r4(-off[1]*k2*fpx/1920),soft:has(p,'hard')||has(p,'long')?0:has(p,'glow')?8:p.firm?1:2,op:p.shadow?(p.firm?.85:.6):!sh?0.6:1};
   const bg=A&&A.hl?A.hl:(p.box||(has(p,'marker')?(p.hl||p.fxc):null));
-  const box={on:bg?1:0,c:bg?rgb(c(bg)):rgb(c('white')),round:A&&A.hl?.3:p.round?1:.3,eh:A&&A.hl?.12:p.round?.7:.25,ev:A&&A.hl?.06:.12};
+  const box={on:bg?1:0,c:bg?rgb(c(bg)):rgb(c('white')),round:A&&A.hl?.6:p.round?1:.3,eh:A&&A.hl?.12:p.round?.7:.25,ev:A&&A.hl?.06:.12};
   return {text,font:f.font,style:FACE(f),size:r4(dvSizeOf(f.font,fpx)),track:r4(p.track&&!(A&&A.font)?1+p.track:1),ls:r4(ls),
     x:r4((left?x0:(x0+x1)/2)/1080),y:r4(1-cy/1920),left:left?1:0,color:rgb(c(A?(A.hl?(A.color||'ink'):(A.color||p.color)):p.color)),outline,shadow,box};
 }
